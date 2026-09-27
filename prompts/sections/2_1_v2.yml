@@ -1,0 +1,446 @@
+spec_version: "2.2-draft"
+section_id: "2.1"
+title: "School Infrastructure Institutional Framework"
+
+section_question: >
+  Which organizations are responsible for school infrastructure,
+  how are responsibilities allocated by institutional mandate, and how do
+  actors coordinate across levels of government and the school infrastructure
+  cycle?
+
+scope:
+  include:
+    - physical school buildings and facilities
+    - school sites, classrooms, utilities, equipment, safety, accessibility, and building systems
+    - school infrastructure planning, school mapping, prioritization, and investment programming
+    - technical regulation, standard designs, building codes, safety standards, climate resilience, and design review
+    - procurement, construction, rehabilitation, supervision, inspection, quality assurance, and handover
+    - preventive maintenance, corrective maintenance, repairs, facility upkeep, and recurrent maintenance financing
+    - day-to-day operation and management of physical school facilities
+    - financing, budgeting, procurement, monitoring, reporting, oversight, and coordination when tied to school infrastructure responsibilities
+    - mandates assigned through laws, decrees, orders, regulations, policies, ministry organization texts, decentralization texts, and national programs
+  exclude:
+    - curriculum
+    - pedagogy
+    - teaching and learning
+    - learning outcomes
+    - teacher management
+    - student orientation
+    - accelerated schooling
+    - enrollment initiatives without a physical-infrastructure responsibility
+    - general education administration without a physical-infrastructure connection
+    - educational service delivery without a physical-facility responsibility
+    - individual office-holders, position titles, and personnel (ministers, directors, heads of unit, chargés, technicians) except as evidence of the mandate of the body they head or belong to
+    - internal administrative management of a service not tied to school infrastructure
+
+key_definitions:
+  - term: "Institution or body"
+    definition: >
+      An institution or body is a permanent organizational entity such as a
+      ministry, directorate, department, service, specialized agency, national
+      program, committee, commission, decentralized service, regional or
+      district office, local government, school, or school management body. An
+      individual office-holder or position title is not an institution or body.
+      A responsibility assigned to an office-holder is treated as a
+      responsibility of the institution that office heads or belongs to.
+  - term: "Institutional mandate"
+    definition: >
+      An institutional mandate is a legally or formally assigned mission,
+      attribution, competence, function, responsibility, power, authority, or
+      role given to a national ministry, high-level ministry, directorate,
+      department, specialized agency, national program, decentralized service,
+      regional directorate, district office, provincial office, commune,
+      municipality, local government, school, or school management body. In
+      legal and regulatory texts, relevant passages may describe the
+      organization of a ministry, the responsibilities of departments, the
+      attributions of services, or the competence of decentralized and local
+      authorities. A responsibility assigned to an individual office-holder or
+      position title is treated as a responsibility of the institution that
+      office heads or belongs to; the office-holder is not itself an institution
+      or body.
+  - term: "School infrastructure"
+    definition: >
+      School infrastructure means the physical assets and systems that support
+      education facilities, including school buildings, classrooms, school
+      sites, land, utilities, water and sanitation facilities, accessibility,
+      safety systems, equipment fixed to facilities, standard school designs,
+      construction works, rehabilitation works, repairs, maintenance, operation,
+      and the planning, financing, procurement, monitoring, supervision, and
+      oversight connected to those physical facilities.
+  - term: "National and central-level actors"
+    definition: >
+      National and central-level actors include the Ministry of Education or
+      equivalent central education ministry, high-level ministries with
+      education infrastructure roles, directorates, departments, technical
+      services, specialized agencies, national programs, public works bodies,
+      procurement authorities, finance or planning ministries, and central
+      units responsible for policy, planning, prioritization, budgeting,
+      implementation, construction, technical standards, oversight, monitoring,
+      maintenance policy, or coordination of school infrastructure.
+  - term: "Subnational and decentralized actors"
+    definition: >
+      Subnational and decentralized actors include regional, provincial,
+      district, municipal, commune, local-government, and school-level entities;
+      decentralized services of the education ministry; regional directorates;
+      inspections or academies; local authorities; school management
+      committees; and other bodies assigned planning, prioritization,
+      implementation, construction, oversight, maintenance, operation,
+      reporting, supervision, or coordination responsibilities for school
+      infrastructure.
+  - term: "Planning phase"
+    definition: >
+      Planning is the foundational phase of the school infrastructure project
+      cycle in which needs assessment, school mapping, demographic demand
+      projections, enrollment pressure, existing deficits, facility condition,
+      utilization, site selection, hazard exposure, financial capacity,
+      prioritization criteria, resource allocation, strategies, investment
+      plans, and intervention programs are developed to guide future school
+      building, rehabilitation, maintenance, and facility investment decisions.
+  - term: "Design phase"
+    definition: >
+      Design is the phase in which physical and technical specifications for
+      school buildings and facilities are prepared. It includes engineering and
+      geotechnical studies, architectural and engineering designs, standard
+      school plans, prototype designs, building codes, national standards,
+      safety requirements, accessibility, environmental and climate resilience
+      measures, natural hazard protection, cost implications, technical review,
+      and compliance approval before construction or rehabilitation.
+  - term: "Construction phase"
+    definition: >
+      Construction is the implementation phase in which school buildings,
+      classrooms, facilities, and rehabilitation works are procured, built,
+      supervised, inspected, quality assured, accepted, and handed over. It
+      includes bidding, contractor selection, works mobilization, site
+      supervision, technical control, quality assurance, fraud and corruption
+      controls, accountability, completion certification, and transfer to the
+      project owner or facility operator.
+  - term: "Operation and maintenance phase"
+    definition: >
+      Operation and maintenance covers the day-to-day physical use, management,
+      safety, utilities, environmental controls, health and safety compliance,
+      preventive maintenance, corrective maintenance, recurrent upkeep,
+      non-structural repairs, maintenance financing, preservation of building
+      condition and functionality, protection of capital investment, and
+      reduction of long-term facility costs after completion and handover.
+
+sub_sections:
+  - id: national_central_mandates
+    order: 1
+    output_heading: false
+    sub_section_question: >
+      What are national and central-level actors' roles and responsibilities
+      for school infrastructure based on their institutional mandates?
+    key_definition_terms:
+      - "Institution or body"
+      - "Institutional mandate"
+      - "School infrastructure"
+      - "National and central-level actors"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: mandate
+          source_types: [legislation, regulation, institutional_organization]
+          weight: 3
+        - name: programme
+          source_types: [policy_strategy, strategic_plan, project_donor_document]
+          weight: 2
+
+    paragraphs:
+      - id: central_legal_instruments
+        order: 1
+        purpose: >
+          Identify the legal, regulatory, and policy instruments that define
+          national-level school infrastructure responsibilities.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name the law, decree, order, policy, strategy, ministry organization text, or national program when the source title is available.
+          - Focus on instruments that define the organization or responsibilities of the Ministry of Education or equivalent central and high-level ministries.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What are the primary laws, regulations, decrees, orders, and policy instruments that define national-level responsibilities for school infrastructure?
+          - Which instruments define the organization and responsibilities of the Ministry of Education or equivalent central and high-level ministries for school infrastructure?
+
+      - id: central_actor_mandates
+        order: 2
+        purpose: >
+          Explain which national or central government institutions or bodies
+          have formal school infrastructure mandates and what responsibilities
+          are assigned to them.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Focus on the Ministry of Education or equivalent central and high-level ministries, including directorates, departments, services, agencies, and national programs where supported.
+          - Cover planning, prioritization, implementation, oversight, construction, and maintenance only when the evidence assigns those responsibilities.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - Which national or central government institutions or bodies have a formal mandate related to school infrastructure?
+          - What school infrastructure responsibilities related to planning, prioritization, implementation, oversight, construction, and maintenance are assigned to national or central government institutions or bodies?
+
+      - id: central_division_coordination
+        order: 3
+        purpose: >
+          Explain how school infrastructure responsibilities are divided and
+          coordinated among central-level institutions or bodies.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Emphasize divisions of responsibility, oversight relationships, reporting lines, and coordination mechanisms.
+          - Do not infer hierarchy or coordination if it is not supported by the legal or policy source.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - How are responsibilities for school infrastructure divided among the Ministry of Education or equivalent central ministries, departments, specialized agencies, and national programs?
+          - What coordination, supervision, reporting, or oversight relationships exist among national-level institutions or bodies for school infrastructure?
+
+  - id: subnational_decentralized_mandates
+    order: 2
+    output_heading: false
+    sub_section_question: >
+      What are subnational and decentralized-level actors' roles and
+      responsibilities for school infrastructure based on their institutional
+      mandates?
+    key_definition_terms:
+      - "Institution or body"
+      - "Institutional mandate"
+      - "School infrastructure"
+      - "Subnational and decentralized actors"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: mandate
+          source_types: [legislation, regulation, institutional_organization]
+          weight: 3
+        - name: programme
+          source_types: [policy_strategy, strategic_plan, project_donor_document]
+          weight: 2
+
+    paragraphs:
+      - id: regional_intermediate_mandates
+        order: 1
+        purpose: >
+          Explain formal school infrastructure mandates assigned to regional or
+          intermediate-level institutions or bodies and their coordination with
+          local governments.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Distinguish regional, provincial, district, or intermediate institutions or bodies when the source supports the level.
+          - Cover planning, prioritization, implementation, oversight, construction, and maintenance only where assigned.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - Which regional or intermediate-level institutions or bodies have formal school infrastructure mandates?
+          - What school infrastructure responsibilities related to planning, prioritization, implementation, oversight, construction, and maintenance are assigned to regional or intermediate-level institutions or bodies?
+          - How are regional or intermediate-level institutions or bodies expected to coordinate with local governments on school infrastructure?
+
+      - id: local_school_mandates
+        order: 2
+        purpose: >
+          Explain school infrastructure responsibilities assigned to local
+          governments, schools, and school-level management bodies.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Separate local-government responsibilities from school-level responsibilities when the source supports the distinction.
+          - Mention maintenance and day-to-day operation if those responsibilities are assigned locally or at school level.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What school infrastructure responsibilities are assigned to local governments?
+          - What school infrastructure responsibilities are assigned directly to schools or school-level management bodies?
+
+
+  - id: infrastructure_cycle_roles
+    order: 3
+    output_heading: false
+    sub_section_question: >
+      What are the roles and responsibilities of the identified actors across
+      the school infrastructure cycle: planning, design, construction,
+      maintenance, and operation?
+    key_definition_terms:
+      - "Institution or body"
+      - "School infrastructure"
+      - "Planning phase"
+      - "Design phase"
+      - "Construction phase"
+      - "Operation and maintenance phase"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: mandate
+          source_types: [legislation, regulation, institutional_organization]
+          weight: 3
+        - name: programme
+          source_types: [policy_strategy, strategic_plan, project_donor_document]
+          weight: 2
+        - name: technical
+          source_types: [standards_norms, technical_specification, manual_implementation_guide]
+          weight: 1
+
+    paragraphs:
+      - id: planning_phase_roles
+        order: 1
+        purpose: >
+          Explain which institutions are involved in the planning phase and
+          what planning activities they are responsible for.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Planning phase key definition to interpret planning-related responsibilities.
+          - Focus on needs assessment, prioritization, site selection, strategies, programs, and investment planning when supported.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What institutions are involved in the planning phase of school infrastructure?
+          - What planning activities are those institutions responsible for?
+
+      - id: design_phase_roles
+        order: 2
+        purpose: >
+          Explain which institutions are involved in the design phase and what
+          design-related activities they are responsible for.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Design phase key definition to interpret design-related responsibilities.
+          - Include standards, studies, designs, technical review, safety, accessibility, and climate resilience where supported.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What institutions are involved in the design phase of school infrastructure?
+          - What design-related activities are those institutions responsible for?
+
+      - id: construction_phase_roles
+        order: 3
+        purpose: >
+          Explain which institutions are involved in the construction phase and
+          what construction-related activities they are responsible for.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Construction phase key definition to interpret construction-related responsibilities.
+          - Include procurement, contractor selection, site supervision, inspection, quality assurance, acceptance, and handover where supported.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What institutions are involved in the construction phase of school infrastructure?
+          - What construction-related activities are those institutions responsible for?
+
+      - id: operation_maintenance_phase_roles
+        order: 4
+        purpose: >
+          Explain which institutions are involved in operation and maintenance
+          and what activities they are responsible for.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Operation and maintenance phase key definition to interpret O&M responsibilities.
+          - Distinguish operation, preventive maintenance, corrective maintenance, recurrent upkeep, repairs, and financing where the evidence supports the distinction.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What institutions are involved in the operation and maintenance phase of school infrastructure?
+          - What operation and maintenance activities are those institutions responsible for?
+    tables:
+      - id: education_actor_mandates_table
+        order: 1
+        position: after_paragraph:operation_maintenance_phase_roles
+        include_sub_sections:
+          - national_central_mandates
+          - subnational_decentralized_mandates
+          - infrastructure_cycle_roles
+        title: "Education Institutional Mandates for School Infrastructure"
+        table_question: >
+          Which education institutions have formal mandates related to school
+          infrastructure, and what general and infrastructure-specific
+          functions are assigned to each institution?
+        row_definition: >
+          One top-level education institution or body with a source-supported
+          mandate or role related to school infrastructure. Sub-units of a
+          listed institution (directorates, divisions, cells, bureaux, sections)
+          do not get their own row; their functions roll up to the parent.
+          Do not create a row for an individual office-holder or position title.
+        columns:
+          - id: level
+            label: "Level"
+            content: >
+              Classify the institution's government or actor level as National,
+              Regional, Local, School, External, or Unclear based only on the
+              supplied facts and source excerpts.
+          - id: actor
+            label: "Institution or Body"
+            content: >
+              The official institution or body name in the source language.
+          - id: general_functions
+            label: "General Functions"
+            content: >
+              Bullet direct source-language quotes or truncated excerpts from
+              the law, decree, or source describing the institution's general
+              functions.
+          - id: infrastructure_specific_functions
+            label: "Infrastructure-Specific Functions"
+            content: >
+              Bullet direct source-language quotes or truncated excerpts from
+              the law, decree, or source describing school buildings,
+              education facilities, construction, rehabilitation, maintenance,
+              operation, planning, oversight, or related infrastructure
+              responsibilities.
+          - id: decree_source_reference
+            label: "Decree/Source reference"
+            content: >
+              The document title and location for the law, decree, regulation,
+              or policy source supporting the row.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create exactly one row per entry in table_actors; do not create rows for bodies absent from that list.
+          - Do not create a row for a sub-unit listed only under rolled_up_from.
+          - >-
+              When a fact's actor is a rolled_up_from child, place the function
+              in the parent's row and name the sub-unit inline (for example,
+              through its Direction des Marchés publics (DMP): "...").
+          - Do not create a row for an individual office-holder or position title.
+          - Multiple institutions may appear at the same level.
+          - Order rows National, then Regional, then Local, then School, then External, then Unclear.
+          - Use direct source-language quotes from source_excerpt for the function columns.
+          - Use concise bullet fragments inside function cells, separated with <br>.
+          - Truncate quotes only with contiguous source text and an ellipsis.
+          - Use source_document and source_location for the Decree/Source reference column.
+
+narrative:
+  organization: sub_sections
+  relationship_to_tables: >
+    Use tables to present institution-by-institution mandate details and
+    source-language function excerpts. Narrative paragraphs should synthesize
+    patterns, divisions of responsibility, and coordination relationships
+    rather than repeat each table row.
+  paragraph_rules:
+    - Name institutions and bodies as the actors.
+    - Do not name individual office-holders or position titles as actors.
+    - When requires_institution_actor is true, exclude only individual_role actors; category actors such as collectivités territoriales remain eligible.

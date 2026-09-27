@@ -7,11 +7,19 @@ authors = [
     { name = "Lauren Dahlin", email = "31387755+LaurenDahlin1@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "databricks-connect==16.4.9",
+    "databricks-vectorsearch>=0.40",
+    "mlflow>=3.0",
+    "openpyxl>=3.1.0",
+    "excalidraw-render>=0.3.0",
+    "ipykernel>=7.2.0",
+    "ipywidgets>=8.0.0",
+    "nbformat>=5.10.4",
+    "openai>=2.46.0",
+    "papermill>=2.6.0",
+    "pypandoc>=1.17",
+]
 
-[project.scripts]
-rsrs-parse-demo-databricks = "rsrs_parse_demo_databricks:main"
-
-[build-system]
-requires = ["uv_build>=0.9.18,<0.10.0"]
-build-backend = "uv_build"
+[tool.uv]
+package = false

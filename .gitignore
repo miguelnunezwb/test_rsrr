@@ -12,5 +12,47 @@ wheels/
 # Copilot Instructions
 .github/copilot-instructions.md
 
+# Environment variables
+.env
+.env.*
+!.env.example
+
 # Local data
-.local_data/*
+.local_data/
+.databricks
+
+# MLflow (local tracing)
+mlruns/
+mlflow.db
+
+# OS
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.log
+
+# Notebook examples and scratch
+notebooks/example_code
+notebooks/archive
+notebooks/scratch/
+example_code
+scratch
+
+# Notes
+notes
+
+# Agent planning and scratch work
+agents
+
+# Source documents — track top-level files and subfolder structure, not document contents
+\!source_documents/**/*
+!\!source_documents/*
+!\!source_documents/**/.gitkeep

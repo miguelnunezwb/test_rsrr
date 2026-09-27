@@ -1,0 +1,209 @@
+spec_version: "1.0"
+section_id: "2.1"
+title: "School Infrastructure Institutional Framework"
+
+section_question: >
+  Which organizations are responsible for school infrastructure,
+  how are responsibilities allocated, and how do the actors coordinate?
+
+scope:
+  include:
+    - physical school buildings and facilities
+    - infrastructure planning
+    - technical regulation and design
+    - construction and rehabilitation
+    - physical facility maintenance
+    - day-to-day physical facility operation
+    - financing, budgeting, procurement, monitoring, and coordination when connected to one or more responsibility areas
+
+  exclude:
+    - curriculum
+    - pedagogy
+    - teaching and learning
+    - learning outcomes
+    - teacher management
+    - student orientation
+    - accelerated schooling
+    - enrollment initiatives without a physical-infrastructure responsibility
+    - general education administration without a physical-infrastructure connection
+    - educational service delivery without a physical-facility responsibility
+
+table:
+  include: true
+  position: second
+  title: "Institutional Responsibilities for School Infrastructure"
+  row_definition: >
+    One distinct, source-supported responsibility within one
+    responsibility area. A responsibility area may have multiple rows.
+  columns:
+    - id: responsibility_area
+      label: "Responsibility area"
+      content: >
+        The label of the applicable table-outline item.
+    - id: responsibility
+      label: "Responsibility"
+      content: >
+        One distinct responsibility supported by the usable facts.
+    - id: actors
+      label: "Actor(s)"
+      content: >
+        Combine lead and supporting actors in one cell. Label an actor
+        as Lead or Supporting only when the usable facts establish that
+        role.
+  require_citations: true
+  missing_evidence_text: "N/A"
+  drafting_rules:
+    - Create rows according to `row_definition`.
+    - A table-outline item may produce zero, one, or several supported rows.
+    - When an item has zero coverage, create one placeholder row with its label and `N/A` in the other cells.
+    - Do not infer an actor, responsibility, or actor role merely to complete a row.
+    - Keep cells concise.
+    - Place detailed actor-responsibility information in the table.
+
+table_outline:
+  - id: planning
+    label: "Planning"
+    definition: >
+      Assessing infrastructure needs, estimating demand, selecting
+      priorities or sites, analyzing existing facilities, coordinating
+      agencies, allocating resources, and preparing strategies or
+      investment plans.
+    analytical_question: >
+      What information is available about how school infrastructure
+      needs, demand, priorities, sites, existing facilities, agency
+      coordination, resource allocation, strategies, and investment
+      plans are addressed?
+    retrieval:
+      queries:
+        - "How are school infrastructure needs and demand assessed?"
+        - "How are school sites and infrastructure priorities selected?"
+        - "How are agencies coordinated and resources allocated for school infrastructure planning?"
+        - "What strategies or investment plans govern school infrastructure?"
+
+  - id: regulation_design
+    label: "Regulation and design"
+    definition: >
+      Developing or enforcing architectural, engineering, technical,
+      safety, accessibility, environmental, or building standards;
+      preparing standard designs; or reviewing compliance with
+      applicable requirements.
+    analytical_question: >
+      What information is available about school infrastructure
+      standards, standard designs, and review or enforcement of
+      applicable requirements?
+    retrieval:
+      queries:
+        - "What architectural, engineering, or technical standards apply to school facilities?"
+        - "What safety, accessibility, environmental, or building requirements apply to school infrastructure?"
+        - "How are standard school designs prepared?"
+        - "How is compliance with school infrastructure requirements reviewed or enforced?"
+
+  - id: construction
+    label: "Construction"
+    definition: >
+      Procuring, building, rehabilitating, supervising, inspecting,
+      assuring quality, or handing over school facilities.
+    analytical_question: >
+      What information is available about the procurement, building,
+      rehabilitation, supervision, inspection, quality assurance, and
+      handover of school facilities?
+    retrieval:
+      queries:
+        - "How are school construction and rehabilitation procured and implemented?"
+        - "How are school infrastructure works supervised and inspected?"
+        - "How is construction quality assured for school facilities?"
+        - "How are completed school facilities accepted and handed over?"
+
+  - id: maintenance
+    label: "Maintenance"
+    definition: >
+      Organizing or financing preventive or corrective activities that
+      preserve the physical condition and functionality of school
+      facilities.
+    analytical_question: >
+      What information is available about how preventive and corrective
+      school facility maintenance is organized and financed?
+    retrieval:
+      queries:
+        - "How is preventive maintenance of school buildings organized?"
+        - "How are school building repairs and corrective maintenance implemented?"
+        - "How is maintenance of school facilities financed?"
+        - "What arrangements preserve the physical condition and functionality of school facilities?"
+
+  - id: operation
+    label: "Operation"
+    definition: >
+      Managing the day-to-day physical use of schools and educational
+      facilities, including premises, utilities, facility equipment,
+      access, security, safety procedures, and continuity of facility
+      functions.
+    analytical_question: >
+      What information is available about the day-to-day physical
+      management and safe functioning of school facilities?
+    retrieval:
+      queries:
+        - "How are physical school premises managed day to day?"
+        - "How are utilities and facility equipment managed in schools?"
+        - "How are access, security, and facility safety procedures managed?"
+        - "How is continuity of physical school facility functions maintained?"
+
+main_outline:
+  - id: central_roles
+    label: "Central roles"
+    purpose: >
+      Explain how the principal central institutions divide leadership
+      and responsibilities across the five school infrastructure areas.
+    analytical_question: >
+      What information is available about the allocation of school
+      infrastructure responsibilities among central institutions?
+    retrieval:
+      queries:
+        - "How are school infrastructure responsibilities divided among central ministries, agencies, and directorates?"
+        - "What is the central government institutional framework for school infrastructure?"
+
+  - id: decentralized_roles
+    label: "Subnational, local, and school-level roles"
+    purpose: >
+      Explain which school infrastructure responsibilities are assigned
+      or delegated to regional, provincial, district, municipal, local,
+      and school-level entities.
+    analytical_question: >
+      What information is available about school infrastructure
+      responsibilities below the central level?
+    retrieval:
+      queries:
+        - "Which school infrastructure responsibilities are assigned to regional and local governments?"
+        - "What school infrastructure roles do decentralized education offices have?"
+        - "What physical facility responsibilities belong to municipalities and school-level management bodies?"
+
+  - id: coordination
+    label: "Coordination"
+    purpose: >
+      Explain how authority, funding, technical assistance, reporting,
+      monitoring, and implementation move between central and
+      decentralized entities.
+    analytical_question: >
+      What information is available about coordination between central,
+      subnational, local, and school-level entities for school
+      infrastructure?
+    retrieval:
+      queries:
+        - "How do central and decentralized institutions coordinate school infrastructure?"
+        - "How are school infrastructure authority and funds transferred between levels of government?"
+        - "What reporting, supervision, monitoring, and technical-support relationships connect levels of government?"
+        - "How does government coordinate external partners involved in school infrastructure?"
+
+narrative:
+  organization: main_outline
+  paragraph_count: 3
+  target_words: 350
+  maximum_words: 450
+  relationship_to_table: >
+    Synthesize the institutional patterns shown in the table. Do not
+    repeat each table row or list every actor again.
+  paragraph_rules:
+    - Write one paragraph for each main-outline item.
+    - Give each paragraph one clear analytical purpose.
+    - Emphasize patterns, divisions of responsibility, and relationships.
+    - Mention only the entities needed to explain the institutional structure.
+    - Do not fill evidence gaps through inference.

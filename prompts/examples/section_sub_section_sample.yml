@@ -1,0 +1,166 @@
+spec_version: "2.0-draft"
+section_id: "2.1"
+title: "School Infrastructure Institutional Framework"
+
+section_question: >
+  Which organizations are responsible for school infrastructure,
+  how are responsibilities allocated, and how do the actors coordinate?
+
+scope:
+  include:
+    - physical school buildings and facilities
+    - infrastructure planning
+    - technical regulation and design
+    - construction and rehabilitation
+    - physical facility maintenance
+    - day-to-day physical facility operation
+    - financing, budgeting, procurement, monitoring, and coordination when connected to one or more responsibility areas
+  exclude:
+    - curriculum
+    - pedagogy
+    - teaching and learning
+    - teacher management
+    - enrollment initiatives without a physical-infrastructure responsibility
+    - general education administration without a physical-infrastructure connection
+
+key_definitions:
+  - term: "Institutional mandate"
+    definition: >
+      An institutional mandate is a legally or formally assigned mission,
+      attribution, competence, function, responsibility, or authority given to
+      a ministry, directorate, department, agency, program, decentralized
+      service, local government, commune, municipality, or school-level
+      management body.
+  - term: "School infrastructure"
+    definition: >
+      School infrastructure includes physical school buildings, classrooms,
+      school sites, education facilities, school construction, rehabilitation,
+      maintenance, operation, utilities, safety systems, accessibility,
+      technical standards, and related public works for education facilities.
+
+sub_sections:
+  - id: institutional_roles
+    order: 1
+    output_heading: false
+    sub_section_question: >
+      How are school infrastructure responsibilities allocated across
+      central, subnational, local, school-level, and external actors?
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      table_questions: true
+
+    paragraphs:
+      - id: central_roles
+        order: 1
+        purpose: >
+          Explain how central institutions divide leadership and
+          responsibilities across school infrastructure functions.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Emphasize the division of responsibility across central actors.
+          - Mention only the institutions needed to explain the institutional structure.
+        maximum_words: 170
+        paragraph_questions:
+          - Which central institutions have school infrastructure responsibilities?
+          - How are planning, financing, implementation, regulation, or oversight responsibilities allocated among central institutions?
+
+      - id: local_roles
+        order: 2
+        purpose: >
+          Explain which infrastructure responsibilities are assigned or
+          delegated below the central level.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Distinguish assigned responsibilities from implementation support when the evidence allows.
+        maximum_words: 170
+        paragraph_questions:
+          - Which school infrastructure responsibilities are assigned to regional, district, municipal, local, or school-level entities?
+          - How do subnational, local, or school-level actors participate in facility planning, construction, maintenance, or operation?
+
+      - id: coordination
+        order: 3
+        purpose: >
+          Explain how authority, funding, technical assistance, reporting,
+          monitoring, and implementation move between actors.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+        maximum_words: 170
+        paragraph_questions:
+          - How do central and decentralized institutions coordinate school infrastructure responsibilities?
+          - How are school infrastructure authority, funds, reporting, monitoring, or technical support transferred between levels of government?
+          - How does government coordinate external partners involved in school infrastructure?
+
+    tables:
+      - id: responsibilities_table
+        order: 1
+        position: after_paragraph:central_roles
+        title: "Institutional Responsibilities for School Infrastructure"
+        table_question: >
+          Which actors are responsible for each school infrastructure function?
+        row_definition: >
+          One distinct, source-supported responsibility within one
+          responsibility area. A responsibility area may have multiple rows.
+        columns:
+          - id: responsibility_area
+            label: "Responsibility area"
+            content: >
+              The applicable responsibility area.
+          - id: responsibility
+            label: "Responsibility"
+            content: >
+              One distinct responsibility supported by the usable facts.
+          - id: actors
+            label: "Actor(s)"
+            content: >
+              Combine lead and supporting actors in one cell. Label an actor
+              as Lead or Supporting only when the usable facts establish that
+              role.
+        items:
+          - id: planning
+            label: "Planning"
+            definition: >
+              Assessing infrastructure needs, estimating demand, selecting
+              priorities or sites, coordinating agencies, allocating resources,
+              and preparing strategies or investment plans.
+          - id: regulation_design
+            label: "Regulation and design"
+            definition: >
+              Developing or enforcing architectural, engineering, technical,
+              safety, accessibility, environmental, or building standards;
+              preparing standard designs; or reviewing compliance.
+          - id: construction
+            label: "Construction"
+            definition: >
+              Procuring, building, rehabilitating, supervising, inspecting,
+              assuring quality, or handing over school facilities.
+          - id: maintenance
+            label: "Maintenance"
+            definition: >
+              Organizing or financing preventive or corrective activities that
+              preserve the physical condition and functionality of school
+              facilities.
+          - id: operation
+            label: "Operation"
+            definition: >
+              Managing the day-to-day physical use of schools and educational
+              facilities, including premises, utilities, access, security,
+              safety procedures, and continuity of facility functions.
+        require_citations: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create rows according to row_definition.
+          - An item may produce zero, one, or several supported rows.
+          - When an item has zero coverage, create one placeholder row with its label and missing evidence text in the other cells.
+          - Do not infer an actor, responsibility, or actor role merely to complete a row.
+          - Keep cells concise.
+
+narrative:
+  organization: sub_sections
+  relationship_to_tables: >
+    Synthesize the institutional patterns shown in the tables. Do not
+    repeat each table row or list every actor again.
+  paragraph_rules:
+    - Emphasize patterns, divisions of responsibility, and relationships.
