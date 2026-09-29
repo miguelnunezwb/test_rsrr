@@ -1,0 +1,55 @@
+---
+description: Notebook step text explains the work, then names inputs, outputs, and helpers
+globs: notebooks/**/*.ipynb,src/**/*.py
+alwaysApply: false
+---
+
+# Step explanations
+
+Write notebook step prose and `src` comments so a reader knows what the code does.
+Name the function, the module, the inputs, and the outputs.
+Also say what those inputs and outputs are.
+A table name alone does not explain the step.
+A function name alone does not explain the step.
+
+## Notebook headers
+
+- A step header (`## Step 3: ...`) and a substep header (`### 3.1 ...`) name the work as a clear verb phrase.
+- The text under the header says what the step accomplishes.
+- Then name the inputs and the outputs, and say what each one holds.
+- If the step only sets names in memory, say those names and say that it writes no table.
+- If the step calls a function from a Python module, name the function and the module, such as `rsrs.linkkg.pipeline.replace_mapping_rows`.
+- A notebook title cell (`# ...`) states the notebook purpose and what its inputs and outputs hold.
+- Prose follows `plain-writing.mdc`. Keep table names, function names, and other technical terms.
+
+## Example
+
+Before:
+
+```markdown
+### 5.1 Replace document rows in mappings and memory tables
+
+This substep calls `replace_mapping_rows` and `replace_memory_rows` from `rsrs.linkkg.pipeline`.
+It writes `silver_linkkg_mappings` and `silver_linkkg_memory`.
+When `STEP1_AUTHORING_ONLY` is True, it skips the writes.
+```
+
+After:
+
+```markdown
+### 5.1 Save this document's entity links and identity memory
+
+This substep stores how each mention maps to a canonical entity.
+It also stores the entities seen so far, so later chunks can reuse them.
+`silver_linkkg_mappings` holds one row per mention-to-entity link.
+`silver_linkkg_memory` holds a snapshot of those known entities for this document.
+This substep calls `replace_mapping_rows` and `replace_memory_rows` from `rsrs.linkkg.pipeline`.
+It replaces earlier rows for this document.
+When `STEP1_AUTHORING_ONLY` is True, it skips the writes.
+```
+
+## Python modules
+
+Module and function docstrings say what the code does, what it takes in, and what it returns.
+Say what those inputs and outputs mean, not only their names.
+Inline comments follow the same plain-writing rules.

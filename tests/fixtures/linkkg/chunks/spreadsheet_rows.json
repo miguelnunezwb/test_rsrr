@@ -1,0 +1,12 @@
+{
+  "chunk_id": "chunk-ss-rows-001",
+  "document_id": "doc-ss-budget-001",
+  "country": "CA",
+  "source_title": "Capital Works Budget Extract",
+  "sheet_name": "Budget_Lines",
+  "row_range": "12:14",
+  "page_start": null,
+  "chunk_order": 3,
+  "chunk_char_start": 0,
+  "chunk_text": "Ministry of Education\tSchool Construction Unit\tBudget line 4210\nNational Agency\tWorks Division\tBudget line 4211"
+}

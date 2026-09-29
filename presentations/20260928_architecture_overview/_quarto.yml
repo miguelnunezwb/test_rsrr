@@ -1,0 +1,16 @@
+project:
+  type: default
+
+format:
+  clean-revealjs:
+    slide-number: true
+    embed-resources: true
+    transition: slide
+    code-block-font-size: 0.62em
+
+execute:
+  echo: false
+  engine: jupyter
+
+jupyter:
+  kernelname: python3

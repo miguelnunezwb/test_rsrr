@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rsrs.local/schemas/contracts/linkkg/identity_memory.schema.json",
+  "title": "IdentityMemory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "country",
+    "document_id",
+    "entity_category",
+    "processing_mode",
+    "ontology_fingerprint",
+    "prompt_fingerprint",
+    "model",
+    "reasoning_effort",
+    "version",
+    "entities"
+  ],
+  "properties": {
+    "country": { "type": "string" },
+    "document_id": { "type": "string", "minLength": 1 },
+    "entity_category": { "type": "string", "minLength": 1 },
+    "processing_mode": {
+      "type": "string",
+      "enum": ["identity", "controlled", "hybrid"]
+    },
+    "ontology_fingerprint": { "type": "string" },
+    "prompt_fingerprint": { "type": "string" },
+    "model": { "type": "string" },
+    "reasoning_effort": { "type": "string" },
+    "version": { "type": "string", "minLength": 1 },
+    "after_chunk_id": { "type": ["string", "null"] },
+    "entities": {
+      "type": "array",
+      "items": { "$ref": "canonical_entity.schema.json" }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "prompt_id": "linkkg.stage_b.actors",
+  "chunk_id": "chunk-fr-inst-001",
+  "document_id": "doc-fr-decree-001",
+  "mappings": [
+    {
+      "mention_id": "5998664fd669f48c18bd0fa8",
+      "canonical_entity_id": "120957d7f51f4301301563c3",
+      "status": "mapped",
+      "confidence": 0.91,
+      "evidence_basis": "acronym_expansion",
+      "memory_version": "v0",
+      "provenance": {
+        "prompt_id": "linkkg.stage_b.actors",
+        "prompt_fingerprint": "fake-stage-b-fp",
+        "project_context_fingerprint": "fake-project-fp",
+        "locale_fingerprint": "fake-locale-fp",
+        "model": "fake-model",
+        "reasoning_effort": "medium",
+        "ontology_fingerprint": "fake-ontology-fp",
+        "predicate_fingerprint": "fake-predicate-fp",
+        "input_table_version": "v0",
+        "memory_version": "v0"
+      }
+    },
+    {
+      "mention_id": "5556406300e0e8f715d9cb0a",
+      "canonical_entity_id": "658fe2967c42854690789b93",
+      "status": "mapped",
+      "confidence": 0.94,
+      "evidence_basis": "exact_name",
+      "memory_version": "v0",
+      "provenance": {
+        "prompt_id": "linkkg.stage_b.actors",
+        "prompt_fingerprint": "fake-stage-b-fp",
+        "project_context_fingerprint": "fake-project-fp",
+        "locale_fingerprint": "fake-locale-fp",
+        "model": "fake-model",
+        "reasoning_effort": "medium",
+        "ontology_fingerprint": "fake-ontology-fp",
+        "predicate_fingerprint": "fake-predicate-fp",
+        "input_table_version": "v0",
+        "memory_version": "v0"
+      }
+    },
+    {
+      "mention_id": "5a53857d6fd4df97a28e7442",
+      "canonical_entity_id": null,
+      "status": "unresolved",
+      "confidence": 0.2,
+      "evidence_basis": "insufficient",
+      "memory_version": "v0",
+      "provenance": {
+        "prompt_id": "linkkg.stage_b.actors",
+        "prompt_fingerprint": "fake-stage-b-fp",
+        "project_context_fingerprint": "fake-project-fp",
+        "locale_fingerprint": "fake-locale-fp",
+        "model": "fake-model",
+        "reasoning_effort": "medium",
+        "ontology_fingerprint": "fake-ontology-fp",
+        "predicate_fingerprint": "fake-predicate-fp",
+        "input_table_version": "v0",
+        "memory_version": "v0"
+      }
+    },
+    {
+      "mention_id": "c75e83831dace4b81747bd86",
+      "canonical_entity_id": "3b31ede6f3857de46790ec59",
+      "status": "mapped",
+      "confidence": 0.88,
+      "evidence_basis": "controlled_concept",
+      "memory_version": "v0",
+      "provenance": {
+        "prompt_id": "linkkg.stage_b.concepts",
+        "prompt_fingerprint": "fake-stage-b-fp",
+        "project_context_fingerprint": "fake-project-fp",
+        "locale_fingerprint": "fake-locale-fp",
+        "model": "fake-model",
+        "reasoning_effort": "medium",
+        "ontology_fingerprint": "fake-ontology-fp",
+        "predicate_fingerprint": "fake-predicate-fp",
+        "input_table_version": "v0",
+        "memory_version": "v0"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "120957d7f51f4301301563c3",
+      "canonical_name": "Ministère de l'Éducation nationale",
+      "entity_category": "1. Institutional Actor",
+      "entity_sub_category": "Institution or public body",
+      "processing_mode": "identity",
+      "node_origin": "extracted_instance",
+      "aliases": ["MEN"],
+      "country": "FR",
+      "administrative_level": "national",
+      "description": "National education ministry referenced by acronym MEN.",
+      "status": "provisional",
+      "source_mention_ids": ["5998664fd669f48c18bd0fa8"],
+      "source_chunk_ids": ["chunk-fr-inst-001"],
+      "memory_version": "v0",
+      "provenance": {
+        "prompt_id": "linkkg.stage_b.actors",
+        "prompt_fingerprint": "fake-stage-b-fp",
+        "project_context_fingerprint": "fake-project-fp",
+        "locale_fingerprint": "fake-locale-fp",
+        "model": "fake-model",
+        "reasoning_effort": "medium",
+        "ontology_fingerprint": "fake-ontology-fp",
+        "predicate_fingerprint": "fake-predicate-fp",
+        "input_table_version": "v0",
+        "memory_version": "v0"
+      }
+    },
+    {
+      "entity_id": "658fe2967c42854690789b93",
+      "canonical_name": "Direction des Infrastructures scolaires",
+      "entity_category": "1. Institutional Actor",
+      "entity_sub_category": "Institution or public body",
+      "processing_mode": "identity",
+      "node_origin": "extracted_instance",
+      "aliases": [],
+      "country": "FR",
+      "administrative_level": "national",
+      "description": "Directorate for school infrastructure.",
+      "status": "provisional",
+      "source_mention_ids": ["5556406300e0e8f715d9cb0a"],
+      "source_chunk_ids": ["chunk-fr-inst-001"],
+      "memory_version": "v0",
+      "provenance": {
+        "prompt_id": "linkkg.stage_b.actors",
+        "prompt_fingerprint": "fake-stage-b-fp",
+        "project_context_fingerprint": "fake-project-fp",
+        "locale_fingerprint": "fake-locale-fp",
+        "model": "fake-model",
+        "reasoning_effort": "medium",
+        "ontology_fingerprint": "fake-ontology-fp",
+        "predicate_fingerprint": "fake-predicate-fp",
+        "input_table_version": "v0",
+        "memory_version": "v0"
+      }
+    }
+  ]
+}

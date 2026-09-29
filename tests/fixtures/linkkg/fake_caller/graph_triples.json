@@ -1,0 +1,53 @@
+{
+  "prompt_id": "linkkg.graph.extract",
+  "chunk_id": "chunk-fr-inst-001",
+  "document_id": "doc-fr-decree-001",
+  "triples": [
+    {
+      "relationship_id": "rel-men-planning-001",
+      "subject_entity_id": "120957d7f51f4301301563c3",
+      "predicate": "responsible_for",
+      "object_entity_id": "3b31ede6f3857de46790ec59",
+      "source_chunk_id": "chunk-fr-inst-001",
+      "document_id": "doc-fr-decree-001",
+      "excerpt": "Le MEN assure la planification des infrastructures scolaires.",
+      "confidence": 0.9,
+      "status": "accepted",
+      "provenance": {
+        "prompt_id": "linkkg.graph.extract",
+        "prompt_fingerprint": "fake-graph-fp",
+        "project_context_fingerprint": "fake-project-fp",
+        "locale_fingerprint": "fake-locale-fp",
+        "model": "fake-model",
+        "reasoning_effort": "medium",
+        "ontology_fingerprint": "fake-ontology-fp",
+        "predicate_fingerprint": "fake-predicate-fp",
+        "input_table_version": "v0",
+        "memory_version": null
+      }
+    },
+    {
+      "relationship_id": "rel-dir-reports-001",
+      "subject_entity_id": "658fe2967c42854690789b93",
+      "predicate": "reports_to",
+      "object_entity_id": "120957d7f51f4301301563c3",
+      "source_chunk_id": "chunk-fr-inst-001",
+      "document_id": "doc-fr-decree-001",
+      "excerpt": "La Direction des Infrastructures scolaires et l'Office régional Zeta appliquent le décret en vigueur.",
+      "confidence": 0.72,
+      "status": "accepted",
+      "provenance": {
+        "prompt_id": "linkkg.graph.extract",
+        "prompt_fingerprint": "fake-graph-fp",
+        "project_context_fingerprint": "fake-project-fp",
+        "locale_fingerprint": "fake-locale-fp",
+        "model": "fake-model",
+        "reasoning_effort": "medium",
+        "ontology_fingerprint": "fake-ontology-fp",
+        "predicate_fingerprint": "fake-predicate-fp",
+        "input_table_version": "v0",
+        "memory_version": null
+      }
+    }
+  ]
+}

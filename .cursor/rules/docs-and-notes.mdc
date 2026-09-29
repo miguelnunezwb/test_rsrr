@@ -1,0 +1,33 @@
+---
+description: Reserve docs for an external audience and keep notes local and gitignored
+alwaysApply: true
+---
+
+# Docs and notes
+
+`docs/` is for documentation an outside reader should see.
+Track files in `docs/` in git.
+Use `docs/` for durable explanations of how the system works.
+
+`notes/` is for handoff notes, plans, reviews, and other working write-ups.
+Keep `notes/` in `.gitignore`.
+Do not commit files under `notes/`.
+Do not link to `notes/` from the README or from `docs/`.
+
+## Where to put a new file
+
+- A reader outside this project can use it: put it in `docs/`.
+- It is a handoff, a plan, or a working note: put it in `notes/`.
+
+## Examples
+
+External documentation (`docs/`):
+
+- How a pipeline stage works
+- Where a third-party research snapshot comes from
+
+Internal notes (`notes/`):
+
+- A handoff for the next session
+- An implementation plan
+- A review of notebook output

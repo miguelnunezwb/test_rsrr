@@ -1,0 +1,40 @@
+{
+  "document_id": "doc-ov-001",
+  "country": "FR",
+  "overlap_chars": 270,
+  "shared_surface": "Direction provinciale de l'éducation",
+  "chunks": [
+    {
+      "chunk_id": "chunk-ov-a",
+      "document_id": "doc-ov-001",
+      "country": "FR",
+      "page_start": 4,
+      "chunk_order": 1,
+      "chunk_char_start": 0,
+      "chunk_text": "Article 12. Les autorités compétentes veillent à la sécurité des établissements. La Direction provinciale de l'éducation coordonne la maintenance des écoles et rend compte au ministère de tutelle selon le calendrier annuel fixé. Les inspections périodiques portent sur la solidité des bâtiments scolaires. Suite: les communes assurent le suivi local. "
+    },
+    {
+      "chunk_id": "chunk-ov-b",
+      "document_id": "doc-ov-001",
+      "country": "FR",
+      "page_start": 4,
+      "chunk_order": 2,
+      "chunk_char_start": 81,
+      "chunk_text": "La Direction provinciale de l'éducation coordonne la maintenance des écoles et rend compte au ministère de tutelle selon le calendrier annuel fixé. Les inspections périodiques portent sur la solidité des bâtiments scolaires. Suite: les communes assurent le suivi local. La Direction provinciale de l'éducation publie le rapport annuel."
+    }
+  ],
+  "document_absolute_mentions": [
+    {
+      "surface_text": "Direction provinciale de l'éducation",
+      "char_start": 84,
+      "char_end": 120,
+      "note": "Occurs in the shared overlap region; appears in both chunk texts."
+    },
+    {
+      "surface_text": "Direction provinciale de l'éducation",
+      "char_start": 354,
+      "char_end": 390,
+      "note": "Second document occurrence outside the first chunk; distinct absolute position."
+    }
+  ]
+}

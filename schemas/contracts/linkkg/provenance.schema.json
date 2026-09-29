@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rsrs.local/schemas/contracts/linkkg/provenance.schema.json",
+  "title": "Provenance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prompt_id",
+    "prompt_fingerprint",
+    "project_context_fingerprint",
+    "locale_fingerprint",
+    "model",
+    "reasoning_effort",
+    "ontology_fingerprint",
+    "predicate_fingerprint",
+    "input_table_version"
+  ],
+  "properties": {
+    "prompt_id": { "type": "string" },
+    "prompt_fingerprint": { "type": "string" },
+    "project_context_fingerprint": { "type": "string" },
+    "locale_fingerprint": { "type": "string" },
+    "model": { "type": "string" },
+    "reasoning_effort": { "type": "string" },
+    "ontology_fingerprint": { "type": "string" },
+    "predicate_fingerprint": { "type": "string" },
+    "input_table_version": { "type": "string" },
+    "memory_version": { "type": ["string", "null"] }
+  }
+}

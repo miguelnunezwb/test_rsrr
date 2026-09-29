@@ -1,0 +1,9 @@
+flowchart LR
+    ret["Retrieval JSON"] --> extract["Extract\ngpt-5.4-mini"]
+    extract --> citReg["Citation\nRegistry\n(code only)"]
+    citReg --> actReg["Actor\nRegistry\ngpt-5.4-mini"]
+    actReg --> coverage["Coverage\ngpt-5.4-mini"]
+    coverage --> tbl["Table\ngpt-5.4-mini"]
+    tbl --> write["Write\ngpt-5.4-mini"]
+    write --> edit["Edit\ngpt-5.4-nano"]
+    edit --> gold["Gold\nMarkdown"]

@@ -1,0 +1,24 @@
+{
+  "prompt_id": "linkkg.stage_c.resolve",
+  "chunk_id": "chunk-fr-inst-001",
+  "document_id": "doc-fr-decree-001",
+  "unresolved_mention_ids": ["5a53857d6fd4df97a28e7442"],
+  "replacements": [
+    {
+      "original_start": 3,
+      "original_end": 6,
+      "original_surface": "MEN",
+      "canonical_entity_id": "120957d7f51f4301301563c3",
+      "canonical_name": "Ministère de l'Éducation nationale",
+      "replacement_text": "Ministère de l'Éducation nationale"
+    },
+    {
+      "original_start": 17,
+      "original_end": 30,
+      "original_surface": "planification",
+      "canonical_entity_id": "3b31ede6f3857de46790ec59",
+      "canonical_name": "Planning",
+      "replacement_text": "planification"
+    }
+  ]
+}

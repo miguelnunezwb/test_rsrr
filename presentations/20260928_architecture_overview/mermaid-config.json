@@ -1,0 +1,16 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#107895",
+    "primaryTextColor": "#ffffff",
+    "primaryBorderColor": "#107895",
+    "lineColor": "#131516",
+    "secondaryColor": "#e8f4f8",
+    "tertiaryColor": "#f5f5f5",
+    "fontFamily": "Roboto, sans-serif",
+    "fontSize": "16px",
+    "edgeLabelBackground": "#ffffff",
+    "clusterBkg": "#e8f4f8",
+    "clusterBorder": "#107895"
+  }
+}

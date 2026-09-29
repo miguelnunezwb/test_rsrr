@@ -42,12 +42,15 @@ htmlcov/
 # Notebook examples and scratch
 notebooks/example_code
 notebooks/archive
-notebooks/scratch/
+notebooks/scratch
 example_code
 scratch
 
-# Notes
-notes
+# Local handoff notes and planning (not published documentation)
+notes/
+
+# Reference materials
+reference/
 
 # Agent planning and scratch work
 agents

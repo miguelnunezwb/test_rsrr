@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rsrs.local/schemas/contracts/linkkg/canonical_entity.schema.json",
+  "title": "CanonicalEntity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entity_id",
+    "canonical_name",
+    "entity_category",
+    "entity_sub_category",
+    "processing_mode",
+    "node_origin",
+    "aliases",
+    "description",
+    "status",
+    "source_mention_ids",
+    "source_chunk_ids",
+    "memory_version",
+    "provenance"
+  ],
+  "properties": {
+    "entity_id": { "type": "string", "minLength": 1 },
+    "canonical_name": { "type": "string", "minLength": 1 },
+    "entity_category": { "type": "string", "minLength": 1 },
+    "entity_sub_category": { "type": "string" },
+    "processing_mode": {
+      "type": "string",
+      "enum": ["identity", "controlled", "hybrid"]
+    },
+    "node_origin": {
+      "type": "string",
+      "enum": ["extracted_instance", "controlled_ontology"]
+    },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "country": { "type": ["string", "null"] },
+    "administrative_level": { "type": ["string", "null"] },
+    "description": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["provisional", "confirmed", "ambiguous", "rejected"]
+    },
+    "source_mention_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "source_chunk_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "memory_version": { "type": "string" },
+    "provenance": { "$ref": "provenance.schema.json" }
+  }
+}

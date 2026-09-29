@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rsrs.local/schemas/contracts/linkkg/property_assertion.schema.json",
+  "title": "PropertyAssertion",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assertion_id",
+    "property_label",
+    "property_value",
+    "source_chunk_id",
+    "document_id",
+    "excerpt",
+    "provenance"
+  ],
+  "properties": {
+    "assertion_id": { "type": "string", "minLength": 1 },
+    "subject_entity_id": { "type": ["string", "null"] },
+    "property_label": { "type": "string", "minLength": 1 },
+    "property_value": { "type": "string" },
+    "source_chunk_id": { "type": "string", "minLength": 1 },
+    "document_id": { "type": "string", "minLength": 1 },
+    "excerpt": { "type": "string" },
+    "provenance": { "$ref": "provenance.schema.json" }
+  }
+}

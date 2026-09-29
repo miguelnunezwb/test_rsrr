@@ -6,25 +6,36 @@ The project uses the Roadmap for Safer and Resilient Schools (RSRS) as a core ex
 
 ## Project structure
 
-Use the existing structure:
+Use this layout:
 
-- `.local_data/`: local PDFs, test files, downloaded samples. Never commit this folder.
-- `notebooks/`: exploratory and demo notebooks. Notebooks orchestrate workflows and are the primary place for initial development.
-- `notebooks/scratch/`: throwaway `.py` scaffolding used to author new notebooks. Gitignored. Never referenced by a notebook at runtime.
-- `src/`: reusable Python package code (only after notebook validation).
-- `tests/`: unit tests for code in `src/`.
-- `resources/`: Databricks job, workflow, and bundle resources.
+- `notebooks/`: phase entry points. The notebook is the primary runnable artifact. Grouped as `00_orchestration/`, `10_lakehouse/`, `20_ingestion/`, `30_chunking/`, `40_linkkg/`, `50_retrieval/`, `60_reporting/`, `70_publishing/`, `90_development/`.
+- `notebooks/scratch/`: temporary `.py` scripts used to develop and debug notebook code. Gitignored. Remove them after migration. Never import or `%run` them from a notebook.
+- `notebooks/example_code/`: ignored Databricks example notebooks for reference only. Do not import or depend on them.
+- `notebooks/40_linkkg/`: LINK-KG Stages A–C, graph construction, and read-only visualization (06a–06e). Step 1 authors modules under `src/rsrs/linkkg/`, prompts, contracts, and notebook callers. Do not add these notebooks to `PIPELINE_NOTEBOOKS`, run them, call models, or write Delta until Step 2 is explicitly authorized.
+- `src/rsrs/`: importable Python modules for reusable logic. Notebooks put `src/` on `sys.path` and import. Add a module when logic is reused or needs a test; do not create empty packages for future stages.
+- `assets/`: source-controlled prompts, shared components, section specifications, templates, and examples. Runtime code loads these; it must not edit them.
+- `assets/prompts/registry.yml`: logical prompt ids → versioned files. Notebooks select prompts by id. Never hard-code prompt paths or auto-scan `assets/prompts/retired/` or archive directories.
+- `assets/prompts/linkkg/`: LINK-KG prompt families (stage, shared, locales, project). Register logical ids as `experimental` in `registry.yml`.
+- `schemas/ontology/`: authoritative entity and relationship taxonomy CSVs. The v2 entity file is the only active taxonomy; older files live under `schemas/archive/`.
+- `schemas/contracts/linkkg/`: machine-readable LINK-KG record contracts and unexecuted DDL for stage tables / deferred gold column extensions.
+- `resources/`: Databricks Asset Bundle job YAML only, when a bundle-managed job is introduced. Notebook `00_orchestration/00_run_pipeline` remains the current sync and execution adapter.
+- `setup.py`: shared Databricks configuration bootstrap (catalog, schema, tables, volumes, chunking, Vector Search). Uploaded as workspace notebook `setup` and loaded with `%run ../../setup`. Do not treat it as a second importable config module.
+- `tests/`: local unit tests for code in `src/rsrs/`.
+- `tools/`: maintained evaluation CLI under `tools/evaluation/`; one-off historical patchers under `tools/archive/`.
+- `!source_documents/`: local source document staging by country code (contents mostly gitignored).
+- `.local_data/`: local generated artifacts. Never commit this folder.
 - `databricks.yml`: Databricks Asset Bundle configuration.
-- `pyproject.toml`: Python and uv dependency configuration.
-- `uv.lock`: locked dependencies.
+- `pyproject.toml` / `uv.lock`: Python and uv dependency configuration.
 - `README.md`: project overview and setup notes.
+- `docs/`: documentation for an external audience. Tracked. Use it for durable explanations an outside reader should see. See `.cursor/rules/docs-and-notes.mdc`.
+- `notes/`: handoff notes, planning, and other working write-ups. Gitignored. Do not put these in `docs/`, and do not link to `notes/` from the README or from `docs/`.
 
 ## Development environment
 
 - Use Python 3.12.
-- Manage the local virtual environment with `uv`.
+- Manage the local virtual environment with `uv` (`uv sync --group dev` for pytest).
 - Prefer code that works both locally and when run on Databricks through the VS Code extension.
-- Avoid hard-coded local paths. Use configuration variables or clearly named constants.
+- Avoid hard-coded local paths. Use `rsrs.platform.runtime.find_repo_root()` and related helpers, or walk parents for `setup.py`.
 - Never assume `.local_data/` exists in Databricks.
 
 ## Coding style
@@ -37,55 +48,28 @@ Use the existing structure:
 - Do not add production complexity unless it helps the demo.
 - Keep code readable for someone learning Databricks, RAG, and document processing.
 
-## Notebook-first development
+## Editing and creating notebooks
 
-Use a notebook-first workflow.
+When working on a Jupyter notebook, develop and debug the code in a temporary `.py` script first. This reduces notebook tool calls.
 
-- Prototype and test all new logic in `notebooks/` first.
-- Do not write new reusable code directly in `src/` before testing it in a notebook.
-- Once notebook code works and has a clear reusable purpose, refactor it into `src/`.
-- After refactoring, update the notebook to call the new function or class from `src/`.
-- Keep notebook cells clear and readable so they show how the logic was developed and validated.
+- Put the temporary script in `notebooks/scratch/`.
+- Once the code works, migrate the analysis-oriented code into logical notebook cells.
+- Keep long, reusable, or self-contained functions in `.py` modules under `src/rsrs/` and import them into the notebook.
+- The notebook remains the primary final artifact: configure, call modules, write outputs, and display QA.
+- Remove the temporary script after migration. Do not keep it as a second source of truth, and do not reference it from the notebook.
 
 ## Notebook style
 
 Notebooks should:
 
-- Be organized as step-by-step demos.
+- Be organized as step-by-step demos under the correct phase directory.
 - Use markdown cells to explain the purpose of each section.
-- Prototype and validate workflow logic before it is moved into `src/`.
-- Call reusable functions from `src/` only after the logic has already been tested in a notebook.
-- Keep exploratory code minimal and readable.
-- Avoid embedding large prompts, parsing logic, or transformation logic directly in notebook cells once it has been validated and moved to `src/`.
+- Give each step and substep a header that names what the code does. Under the header, say what the work accomplishes. Then name the inputs, outputs, and any helper, and say what those inputs and outputs hold. See `.cursor/rules/step-explanations.mdc`.
+- Keep analysis cells minimal and readable, and call long or reusable functions from `src/rsrs/`.
+- Avoid embedding large prompts in notebook cells. Load prompts through `rsrs.prompting` and the registry.
+- Load shared Databricks defaults with `%run ../../setup` (one level up from the phase directory to the repo root workspace notebook `setup`).
 - Make it easy to run one notebook at a time.
-
-## Authoring new notebooks
-
-Draft a new notebook as a Databricks source-format `.py` file in `notebooks/scratch/`, then convert it to `.ipynb` in `notebooks/`. Do not build a new notebook cell by cell. Writing the whole file in one pass is faster, keeps imports and helper functions consistent, and lets the draft be syntax-checked and linted before it touches a cluster.
-
-Source format:
-
-- `# Databricks notebook source` as line 1.
-- `# COMMAND ----------` on its own line between cells.
-- `# MAGIC %md` followed by `# MAGIC ` prefixed lines for markdown cells.
-
-Convert with `nbformat`: split on `# COMMAND ----------`, strip the `# MAGIC ` prefix to recover markdown cells, write the `.ipynb`.
-
-The delivered `.ipynb` must stand alone:
-
-- No import of, `%run` of, or any other reference to anything under `notebooks/scratch/`.
-- No `sys.path` manipulation pointing at the scratch folder.
-- Every helper function, constant, and config value the notebook uses is defined inside the notebook itself.
-- After conversion, grep the `.ipynb` for `scratch` and confirm no path references, and confirm no cell uses a name that no earlier cell defines.
-
-The scratch `.py` is stale the moment the `.ipynb` is run. It is scaffolding, not a mirror.
-
-- Do not update it to track later notebook edits.
-- Do not treat it as a source of truth in any follow-up task.
-- Edit the `.ipynb` directly for later changes; targeted cell edits are appropriate once the notebook exists.
-- `notebooks/scratch/` is gitignored so stale drafts are never committed.
-
-Place cell boundaries deliberately. Where a notebook builds interactive widgets, the widget construction belongs in its own cell so re-running an earlier section does not tear down and rebuild the UI.
+- Place cell boundaries deliberately. Where a notebook builds interactive widgets, put widget construction in its own cell so re-running an earlier section does not tear down and rebuild the UI.
 
 ## Databricks conventions
 
@@ -94,22 +78,23 @@ Place cell boundaries deliberately. Where a notebook builds interactive widgets,
 - Use Databricks Vector Search for retrieval workflows.
 - Use MLflow tracing when building or testing agentic workflows.
 - Prefer Databricks-native APIs when they simplify deployment, governance, or observability.
-- Keep Databricks workspace paths, catalog names, schema names, volume names, and endpoints configurable.
+- Keep Databricks workspace paths, catalog names, schema names, volume names, and endpoints configurable via `setup.py` and notebook parameters.
+- Preserve the existing vector endpoint, index, and embedding model constants in `setup.py` unless evaluation supports a deliberate change.
 
 ## RAG and document-processing conventions
 
-The core workflow should generally follow this order:
+The core workflow follows this order:
 
-0. Set up lakehouse (volumes, tables).
-1. Ingest documents from a Unity Catalog Volume.
-2. Parse documents into structured content.
-3. Clean and normalize parsed content.
-4. Chunk content with source metadata.
-5. Store chunks in Delta.
-6. Build or update a vector search index.
-7. Test retrieval quality.
-8. Add RAG or agent behavior.
-9. Evaluate outputs and inspect traces.
+0. Lakehouse setup (`10_lakehouse/01b_setup_lakehouse`); optional wipe is separate and opt-in.
+1. Ingest documents from a Unity Catalog Volume (`20_ingestion/02`–`03`).
+2. Parse and normalize content (`20_ingestion/04a`–`04b`).
+3. Extract document metadata (`20_ingestion/05_process_docs`).
+4. Chunk content with source metadata (`30_chunking/06_create_chunks`).
+5. LINK-KG entity stages after chunking (`40_linkkg/06a`–`06e`): authored under Step 1 of the methodology plan; not on the automatic pipeline until Step 2 gates pass. `06e` is read-only visualization.
+6. Prepare retrieval chunks and sync the vector index (`50_retrieval/07_prepare_retrieval_chunks`).
+7. Retrieve evidence for section specs (`50_retrieval/08_retrieve`).
+8. Generate section artifacts (`60_reporting/09_generate_sections`).
+9. Publish Markdown, DOCX, documents, and diagrams (`70_publishing/10`–`13`).
 
 All chunks should preserve useful provenance metadata, such as:
 
@@ -120,23 +105,33 @@ All chunks should preserve useful provenance metadata, such as:
 - section or heading, if available
 - extraction method, if relevant
 
-## Knowledge graph conventions
+## Knowledge graph conventions (LINK-KG Step 1)
 
-When adding knowledge graph functionality:
+- Implement under `src/rsrs/linkkg/` and `notebooks/40_linkkg/`, with prompts under `assets/prompts/linkkg/`.
+- Step 1 is code-only: author prompts, contracts, modules, notebooks, and unexecuted tests. Do not run pytest, notebooks, model calls, Spark, or Databricks jobs for LINK-KG until Step 2 is authorized.
+- Do not add `40_linkkg/*` to `PIPELINE_NOTEBOOKS`. Do not change notebook 09, retrieval, or live lakehouse `CREATE TABLE` statements during Step 1.
+- Preserve the link between extracted entities, relationships, and source chunks. Never overwrite `silver_docs_chunked.chunk_text`.
+- Prefer high-recall mention detection, then mapping and resolution. Use ontology CSV processing modes (identity / controlled / hybrid; exclude categories 10 and 12 from canonical entities).
+- Keep schemas under `schemas/ontology/` and contracts under `schemas/contracts/linkkg/`.
+- Prefer structured outputs from LLMs; validate spans, ontology membership, and Stage C fidelity in application code.
+- Do not import `reference/third_party/linkkg/` into production code. Do not add GraphRAG, Nomic, Node2Vec, or UMAP.
+- Prompts must be region-neutral; French/RSRS specifics live in locale components and project config, not stage prompt bodies or Python defaults.
 
-- Preserve the link between extracted entities, relationships, and source chunks.
-- Do not extract unsupported relationships.
-- Favor high-recall extraction for institutions and actors, then classify entities in a later step.
-- Keep schemas explicit.
-- Store intermediate extraction outputs so they can be inspected and evaluated.
-- Prefer structured outputs from LLMs when generating entities, relationships, or graph-ready records.
+## Prompts and assets
+
+- Select prompts by logical id from `assets/prompts/registry.yml`.
+- Shared instruction fragments live under `assets/prompts/shared/`.
+- Section YAML lives under `assets/specifications/sections/`.
+- Retired prompts and draft specs stay under `retired/` directories and are not auto-loaded.
+- Record prompt fingerprints for runs when the notebook already does so.
 
 ## Testing
 
-- Add tests for reusable code in `src/`.
+- Add tests for reusable code in `src/rsrs/`.
 - Prefer small unit tests over large integration tests.
 - Use sample text fixtures rather than large PDFs.
 - Do not require Databricks access for basic unit tests unless explicitly testing integration behavior.
+- Run `uv run pytest tests/unit -q`.
 
 ## Data and secrets
 
@@ -152,15 +147,17 @@ When adding knowledge graph functionality:
 - Use plain language in markdown and README text.
 - Avoid over-engineering the demo.
 - Prefer practical, working examples over generic architecture descriptions.
+- Put handoff notes, plans, and other working write-ups in `notes/`. Reserve `docs/` for documentation an external audience should read. Keep `notes/` gitignored. See `.cursor/rules/docs-and-notes.mdc`.
 
 ## When generating code
 
 Before writing code, consider:
 
-- Should this live in a notebook or in `src/`?
-- Has this logic already been tested in a notebook?
+- Is this analysis-oriented notebook code, or a long, reusable, or self-contained function that belongs in a `.py` module under `src/rsrs/`?
+- Has this been developed and debugged in a temporary `.py` script before notebook cells are edited?
 - Does this need to run locally, on Databricks, or both?
 - Are paths and Databricks resources configurable?
+- Are prompts loaded by registry id rather than hard-coded paths?
 - Is provenance preserved?
 - Is the output inspectable?
 - Could this be tested with a small fixture?
@@ -202,7 +199,7 @@ The `notebooks/example_code/` directory contains example notebooks and code for 
 When using ideas from this directory:
 
 - Adapt them to fit the project structure and conventions
-- Re-implement logic in project notebooks first (notebook-first workflow)
-- Move reusable logic to `src/` only after validation
+- Develop and debug new logic in a temporary `.py` script, then migrate analysis-oriented code into a notebook
+- Keep long, reusable, or self-contained functions in `src/rsrs/` and import them into the notebook
 
 Do not import or depend directly on files in `notebooks/example_code/`.

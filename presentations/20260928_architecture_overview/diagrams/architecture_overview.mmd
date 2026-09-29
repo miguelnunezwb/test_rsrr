@@ -1,0 +1,24 @@
+flowchart TD
+    srcDocs["Source Docs\n(PDF / DOCX / XLSX)"] --> ingestion["Ingestion\n(parse + metadata)"]
+    ingestion --> chunking["Chunking\n(page_window_v1)"]
+    chunking --> linkkg["LINK-KG\n(Stages A / B / C / Graph)"]
+    chunking --> vecIdx["Vector Index\n(embedding)"]
+    linkkg --> graphExp["Graph Expansion"]
+    vecIdx --> retrieval["Retrieval\n(vector search)"]
+    graphExp --> retrieval
+
+    retrieval --> entry["Entry"]
+
+    subgraph reportingGroup ["Reporting"]
+        direction LR
+        entry --> extract["Extract"]
+        extract --> citReg["Citation\nRegistry"]
+        citReg --> actReg["Actor\nRegistry"]
+        actReg --> coverage["Coverage"]
+        coverage --> tbl["Table"]
+        tbl --> write["Write"]
+        write --> edit["Edit"]
+    end
+
+    reportingGroup --> publishing["Publishing\n(Markdown)"]
+    publishing --> docx["DOCX Output"]

@@ -1,0 +1,290 @@
+# Hand-written expected set for Création CADDE.pdf (ML).
+# document_id: db59dcab21e655194e1e70a70edca707
+# Used by notebooks/90_development/linkkg_diagnose_cadde.ipynb.
+
+document_id: db59dcab21e655194e1e70a70edca707
+country: ML
+source_name: Création CADDE.pdf
+
+entities:
+  - id: cadde
+    category: "1. Institutional Actor"
+    sub_category: Institution or public body
+    canonical_name: "Cellule d'Appui à la Décentralisation/Déconcentration de l'Education (CAD/DE)"
+    aliases:
+      - CAD/DE
+      - CADDE
+      - "Cellule d'Appui à la Décentralisation/Déconcentration de l'Education"
+      - "Cellule d'Appui à la Décentralisation et à la Déconcentration de l'Education"
+
+  - id: primature
+    category: "1. Institutional Actor"
+    sub_category: Institution or public body
+    canonical_name: PRIMATURE
+    aliases:
+      - Primature
+
+  - id: sgg
+    category: "1. Institutional Actor"
+    sub_category: Institution or public body
+    canonical_name: "SECRETARIAT GENERAL DU GOUVERNEMENT"
+    aliases:
+      - "Secrétariat Général du Gouvernement"
+      - SGG
+
+  - id: premier_ministre
+    category: "1. Institutional Actor"
+    sub_category: Individual role
+    canonical_name: "Le Premier Ministre"
+    aliases:
+      - "LE PREMIER MINISTRE"
+      - "Premier Ministre"
+      - "Le Premier ministre"
+
+  - id: ministre_education_base
+    category: "1. Institutional Actor"
+    sub_category: Individual role
+    canonical_name: "Ministre chargé de l'Education de Base"
+    aliases:
+      - "ministre chargé de l'Education de Base"
+      - "Ministre de l'Education de Base, de l'Alphabétisation et des Langues Nationales"
+      - "Le Ministre de l'Education de Base, de l'Alphabétisation et des Langues Nationales"
+
+  - id: ministre_secondaire
+    category: "1. Institutional Actor"
+    sub_category: Individual role
+    canonical_name: "Ministre des Enseignements Secondaire, Supérieur et de la Recherche Scientifique"
+    aliases:
+      - "le Ministre des Enseignements Secondaire, Supérieur et de la Recherche Scientifique"
+
+  - id: ministre_finances
+    category: "1. Institutional Actor"
+    sub_category: Individual role
+    canonical_name: "Ministre des Finances"
+    aliases:
+      - "le Ministre des Finances"
+      - "Le Ministre des Finances"
+
+  - id: chef_de_cellule
+    category: "1. Institutional Actor"
+    sub_category: Individual role
+    canonical_name: "Chef de Cellule"
+    aliases:
+      - "un Chef de Cellule"
+      - "Le Chef de Cellule"
+
+  - id: etat
+    category: "1. Institutional Actor"
+    sub_category: Institution or public body
+    canonical_name: "l'Etat"
+    aliases:
+      - "l'Etat"
+      - Etat
+
+  - id: collectivites
+    category: "1. Institutional Actor"
+    sub_category: Institution or public body
+    canonical_name: "Collectivités Territoriales"
+    aliases:
+      - "collectivités territoriales"
+      - "Collectivités"
+
+  - id: ptf
+    category: "1. Institutional Actor"
+    sub_category: Development partner
+    canonical_name: "partenaires techniques et financiers"
+    aliases:
+      - PTF
+
+  - id: comites_gestion
+    category: "1. Institutional Actor"
+    sub_category: Community or school body
+    canonical_name: "comités de gestion scolaires"
+    aliases:
+      - "comites de gestion scolaires"
+
+  - id: republique_mali
+    category: "4. Location"
+    sub_category: Administrative area
+    canonical_name: "République du Mali"
+    aliases:
+      - "REPUBLIQUE DU MALI"
+      - Mali
+
+  - id: bamako
+    category: "4. Location"
+    sub_category: Administrative area
+    canonical_name: Bamako
+    aliases:
+      - "District de Bamako"
+
+  - id: decret_08_224
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Décret N°08-224/PM-RM du 9 AVR 2008"
+    aliases:
+      - "DECRET N°08- 224 /PM-RM Dui 9 AVR 2008"
+      - "Décret N°08-224"
+      - "N°08-224"
+      - "08-224"
+
+  - id: constitution
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: Constitution
+    aliases:
+      - "la Constitution"
+
+  - id: loi_93_008
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Loi N°93-008 du 11 février 1993"
+    aliases:
+      - "Loi N°93-008"
+      - "93-008"
+
+  - id: loi_95_034
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Loi N°95-034 du 12 avril 1995"
+    aliases:
+      - "Loi N°95-034"
+      - "95-034"
+
+  - id: loi_99_046
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Loi N°99-046 du 28 décembre 1999"
+    aliases:
+      - "Loi N°99-046"
+      - "99-046"
+
+  - id: decret_02_313
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Décret N°02-313/P-RM du 4 juin 2002"
+    aliases:
+      - "Décret N°02-313"
+      - "02-313"
+
+  - id: decret_07_380
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Décret N°07-380/P-RM du 28 septembre 2007"
+    aliases:
+      - "Décret N°07-380"
+      - "07-380"
+
+  - id: decret_07_383
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Décret N°07-383/P-RM du 3 octobre 2007"
+    aliases:
+      - "Décret N°07-383"
+      - "07-383"
+
+  - id: decret_07_388
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Décret N°07-388/P-RM du 15 octobre 2007"
+    aliases:
+      - "Décret N°07-388"
+      - "07-388"
+
+  - id: decret_01_543
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "Décret N°01-543/P-RM du 19 novembre 2001"
+    aliases:
+      - "Décret N°01-543"
+      - "01-543"
+
+  - id: arrete_organisation
+    category: "2. Governing Instrument"
+    sub_category: Law or regulation
+    canonical_name: "arrêté du Ministre chargé de l'Education de Base"
+    aliases:
+      - "Un arrêté du Ministre chargé de l'Education de Base"
+
+relationships:
+  - id: creates_cadde
+    subject: decret_08_224
+    predicate: governs
+    object: cadde
+    note: Article 1 creates CAD/DE. Closest allowlisted predicate is governs.
+
+  - id: cadde_under_minister
+    subject: cadde
+    predicate: part_of
+    object: ministre_education_base
+    note: Article 1 places the Cellule auprès du ministre chargé de l'Education de Base.
+
+  - id: based_on_constitution
+    subject: decret_08_224
+    predicate: based_on
+    object: constitution
+
+  - id: based_on_loi_93
+    subject: decret_08_224
+    predicate: based_on
+    object: loi_93_008
+
+  - id: based_on_loi_95
+    subject: decret_08_224
+    predicate: based_on
+    object: loi_95_034
+
+  - id: based_on_loi_99
+    subject: decret_08_224
+    predicate: based_on
+    object: loi_99_046
+
+  - id: based_on_decret_02
+    subject: decret_08_224
+    predicate: based_on
+    object: decret_02_313
+
+  - id: based_on_decret_07_380
+    subject: decret_08_224
+    predicate: based_on
+    object: decret_07_380
+
+  - id: based_on_decret_07_383
+    subject: decret_08_224
+    predicate: based_on
+    object: decret_07_383
+
+  - id: based_on_decret_07_388
+    subject: decret_08_224
+    predicate: based_on
+    object: decret_07_388
+
+  - id: repeals_01_543
+    subject: decret_08_224
+    predicate: builds_on
+    object: decret_01_543
+    note: Article 5 abroge 01-543. Ontology has no repeals predicate. Score by endpoints.
+
+  - id: chef_reports_to_pm
+    subject: chef_de_cellule
+    predicate: reports_to
+    object: premier_ministre
+    note: Article 3 Chef de Cellule nommé par décret du Premier Ministre.
+
+  - id: chef_leads_cadde
+    subject: chef_de_cellule
+    predicate: responsible_for
+    object: cadde
+    note: Article 3 Cellule dirigée par un Chef de Cellule.
+
+  - id: ministers_execute
+    subject: ministre_education_base
+    predicate: responsible_for
+    object: decret_08_224
+    note: Article 6 execution charge. Soft match.
+
+  - id: cadde_supports_collectivites
+    subject: cadde
+    predicate: supports
+    object: collectivites
+    note: Article 2 mission and Article list of charges.

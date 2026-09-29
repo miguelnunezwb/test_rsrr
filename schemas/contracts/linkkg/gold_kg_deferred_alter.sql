@@ -1,0 +1,38 @@
+-- =============================================================================
+-- UNEEXECUTED / Step 2 only
+-- Deferred ALTER statements for gold_kg_entities / gold_kg_relationships.
+-- Do NOT run during Step 1. Do NOT edit notebooks/10_lakehouse/01b_setup_lakehouse.ipynb
+-- for these columns until Step 2 authorizes a live migration.
+-- =============================================================================
+
+-- ALTER TABLE `${catalog}.${schema}.gold_kg_entities`
+--   ADD COLUMNS (
+--     schema_category        STRING COMMENT 'Ontology entity_category',
+--     subcategory            STRING COMMENT 'Ontology entity_sub_category',
+--     processing_mode        STRING COMMENT 'identity|controlled|hybrid',
+--     node_origin            STRING COMMENT 'extracted_instance|controlled_ontology',
+--     country                STRING,
+--     administrative_level   STRING,
+--     description            STRING,
+--     status                 STRING COMMENT 'provisional|confirmed|ambiguous|rejected',
+--     source_mention_ids     ARRAY<STRING>,
+--     memory_version         STRING,
+--     ontology_fingerprint   STRING,
+--     prompt_id              STRING,
+--     prompt_fingerprint     STRING,
+--     model                  STRING,
+--     updated_at             TIMESTAMP
+--   );
+
+-- ALTER TABLE `${catalog}.${schema}.gold_kg_relationships`
+--   ADD COLUMNS (
+--     excerpt                STRING COMMENT 'Supporting source excerpt',
+--     confidence             DOUBLE,
+--     status                 STRING,
+--     ontology_fingerprint   STRING,
+--     predicate_fingerprint  STRING,
+--     prompt_id              STRING,
+--     prompt_fingerprint     STRING,
+--     model                  STRING,
+--     updated_at             TIMESTAMP
+--   );

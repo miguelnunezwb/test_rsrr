@@ -1,0 +1,112 @@
+-- =============================================================================
+-- Column mirror for LINK-KG silver stage tables.
+-- Live CREATE TABLE statements live in:
+--   notebooks/10_lakehouse/01b_setup_lakehouse.ipynb (section 4.7)
+-- Wipe support lives in:
+--   notebooks/10_lakehouse/01a_wipe_existing_tables.ipynb
+-- Shared name constants live in setup.py (TABLE_SILVER_LINKKG_*).
+-- Keep this file commented so it is not a second create path.
+-- Column shapes align with src/rsrs/linkkg/records.py.
+-- =============================================================================
+
+-- CREATE TABLE IF NOT EXISTS `${catalog}.${schema}.silver_linkkg_mentions` (
+--   mention_id              STRING,
+--   chunk_id                STRING,
+--   document_id             STRING,
+--   country                 STRING,
+--   surface_text            STRING,
+--   char_start              INT,
+--   char_end                INT,
+--   entity_category         STRING,
+--   entity_sub_category     STRING,
+--   processing_mode         STRING,
+--   mention_kind            STRING,
+--   description             STRING,
+--   administrative_level    STRING,
+--   confidence              DOUBLE,
+--   reason_code             STRING,
+--   candidate_concept_id    STRING,
+--   prompt_id               STRING,
+--   prompt_fingerprint      STRING,
+--   ontology_fingerprint    STRING,
+--   model                   STRING,
+--   reasoning_effort        STRING,
+--   input_table_version     STRING,
+--   created_at              TIMESTAMP
+-- )
+-- USING DELTA
+-- COMMENT 'Silver LINK-KG mentions: Stage A entity mentions per chunk';
+
+-- CREATE TABLE IF NOT EXISTS `${catalog}.${schema}.silver_linkkg_mappings` (
+--   mention_id              STRING,
+--   canonical_entity_id     STRING,
+--   status                  STRING,
+--   confidence              DOUBLE,
+--   evidence_basis          STRING,
+--   memory_version          STRING,
+--   chunk_id                STRING,
+--   document_id             STRING,
+--   entity_category         STRING,
+--   prompt_id               STRING,
+--   prompt_fingerprint      STRING,
+--   ontology_fingerprint    STRING,
+--   model                   STRING,
+--   reasoning_effort        STRING,
+--   created_at              TIMESTAMP
+-- )
+-- USING DELTA
+-- COMMENT 'Silver LINK-KG mappings: Stage B mention-to-entity mappings';
+
+-- CREATE TABLE IF NOT EXISTS `${catalog}.${schema}.silver_linkkg_memory` (
+--   memory_version          STRING,
+--   country                 STRING,
+--   document_id             STRING,
+--   entity_category         STRING,
+--   processing_mode         STRING,
+--   after_chunk_id          STRING,
+--   ontology_fingerprint    STRING,
+--   prompt_fingerprint      STRING,
+--   model                   STRING,
+--   reasoning_effort        STRING,
+--   entities_json           STRING       COMMENT 'JSON array of CanonicalEntity records',
+--   created_at              TIMESTAMP
+-- )
+-- USING DELTA
+-- COMMENT 'Silver LINK-KG memory: versioned Stage B identity memory snapshots';
+
+-- CREATE TABLE IF NOT EXISTS `${catalog}.${schema}.silver_linkkg_resolved` (
+--   chunk_id                STRING,
+--   resolved_version        STRING,
+--   resolved_text           STRING,
+--   ledger_json             STRING       COMMENT 'JSON array of Replacement records',
+--   unresolved_mention_ids  ARRAY<STRING>,
+--   fidelity_ok             BOOLEAN,
+--   rejection_reason        STRING,
+--   document_id             STRING,
+--   memory_version          STRING,
+--   prompt_id               STRING,
+--   prompt_fingerprint      STRING,
+--   ontology_fingerprint    STRING,
+--   model                   STRING,
+--   reasoning_effort        STRING,
+--   created_at              TIMESTAMP
+-- )
+-- USING DELTA
+-- COMMENT 'Silver LINK-KG resolved: Stage C resolved derivatives and replacement ledger';
+
+-- CREATE TABLE IF NOT EXISTS `${catalog}.${schema}.silver_linkkg_assertions` (
+--   assertion_id            STRING,
+--   subject_entity_id       STRING,
+--   property_label          STRING,
+--   property_value          STRING,
+--   source_chunk_id         STRING,
+--   document_id             STRING,
+--   excerpt                 STRING,
+--   prompt_id               STRING,
+--   prompt_fingerprint      STRING,
+--   ontology_fingerprint    STRING,
+--   model                   STRING,
+--   created_at              TIMESTAMP
+-- )
+-- USING DELTA
+-- COMMENT 'Silver LINK-KG assertions: category 10 property and assertion records';

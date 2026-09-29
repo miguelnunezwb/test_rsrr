@@ -1,0 +1,80 @@
+# RSRS project profile for LINK-KG (explicit; not silent code defaults).
+# Loaded by rsrs.linkkg.config.load_project_profile.
+
+project_name: rsrs
+
+administrative_levels:
+  - national
+  - regional
+  - provincial
+  - prefectural
+  - district
+  - municipal
+  - communal
+  - local
+  - school
+
+source_language: fr
+output_language: fr
+
+# Path relative to assets/prompts/ (same convention as registry components).
+locale_component: linkkg/locales/fr_v001.md
+
+# Near-full first pass: ontology predicates minus EXCLUDED_PREDICATES_FIRST_PASS
+# in rsrs.linkkg.ontology (serves, covers_period, aims_to, requires,
+# categorized_as, classified_by, varies_by, has_component, has_classroom,
+# stores_data_on, liaises_with, provides_technical_support_to,
+# supports_financially, sets_policy_for).
+enabled_predicates:
+  - responsible_for
+  - part_of
+  - reports_to
+  - has_focal_point
+  - governs
+  - regulates
+  - collaborates_with
+  - participates_in
+  - coordinates
+  - supports
+  - developed_by
+  - approved_by
+  - prepared_by
+  - based_on
+  - builds_on
+  - prioritizes
+  - covers
+  - addresses
+  - finances
+  - funded_by
+  - receives_resources_from
+  - transfers_resources_to
+  - allocates_budget_to
+  - plans
+  - selects_site_for
+  - procures
+  - designs
+  - constructs
+  - oversees_construction_of
+  - supervises
+  - maintains
+  - rehabilitates
+  - operates
+  - uses_standard_plan
+  - has_facility
+  - has_building
+  - has_system
+  - located_in
+  - collects_data_for
+  - compiles_data_for
+  - cleans_data_for
+  - reports_on
+  - supports_data_collection_for
+  - underwent_peer_review_by
+  - evaluated_against
+  - exposed_to
+  - vulnerable_to
+  - affected_by
+  - damaged_by
+  - closed_due_to
+  - delayed_by
+  - impacts

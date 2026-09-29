@@ -1,0 +1,11 @@
+flowchart TD
+    chunks["silver_docs_chunked"] --> stageA["Stage A\nNER"]
+    stageA --> mentions["silver_linkkg_mentions"]
+    mentions --> stageB["Stage B\nEntity Mapping"]
+    stageB --> mappings["silver_linkkg_mappings"]
+    stageB --> memory["silver_linkkg_memory"]
+    mappings --> stageC["Stage C\nResolution"]
+    stageC --> resolved["silver_linkkg_resolved"]
+    resolved --> graphExt["Graph Extraction"]
+    graphExt --> goldE["gold_kg_entities"]
+    graphExt --> goldR["gold_kg_relationships"]

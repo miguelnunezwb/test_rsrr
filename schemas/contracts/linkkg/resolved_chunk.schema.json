@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rsrs.local/schemas/contracts/linkkg/resolved_chunk.schema.json",
+  "title": "ResolvedChunk",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chunk_id",
+    "resolved_version",
+    "resolved_text",
+    "ledger",
+    "unresolved_mention_ids",
+    "fidelity_ok",
+    "provenance"
+  ],
+  "properties": {
+    "chunk_id": { "type": "string", "minLength": 1 },
+    "resolved_version": { "type": "string", "minLength": 1 },
+    "resolved_text": { "type": "string" },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "original_start",
+          "original_end",
+          "original_surface",
+          "canonical_entity_id",
+          "canonical_name",
+          "replacement_text"
+        ],
+        "properties": {
+          "original_start": { "type": "integer", "minimum": 0 },
+          "original_end": { "type": "integer", "minimum": 1 },
+          "original_surface": { "type": "string" },
+          "canonical_entity_id": { "type": "string" },
+          "canonical_name": { "type": "string" },
+          "replacement_text": { "type": "string" }
+        }
+      }
+    },
+    "unresolved_mention_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "fidelity_ok": { "type": "boolean" },
+    "rejection_reason": { "type": ["string", "null"] },
+    "provenance": { "$ref": "provenance.schema.json" }
+  }
+}

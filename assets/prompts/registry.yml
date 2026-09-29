@@ -1,0 +1,371 @@
+# Explicit prompt registry. Notebooks select logical ids; never scan directories.
+# Paths are relative to assets/prompts/.
+
+prompts:
+  document_metadata.extract:
+    file: document_metadata/extract_v001.md
+    components: []
+    status: active
+    description: Document metadata extraction for notebook 05
+
+  reporting.extract:
+    file: reporting/extraction/facts_v003.md
+    components:
+      - shared/scope_application_rules.md
+    status: active
+    description: Section fact extraction with optional graph_facts hints
+
+  reporting.actors:
+    file: reporting/actor_registry/build_v001.md
+    components:
+      - shared/scope_application_rules.md
+    status: active
+    description: Actor registry construction
+
+  reporting.actors_hierarchy:
+    file: reporting/actor_registry/hierarchy_v001.md
+    components: []
+    status: active
+    description: Actor hierarchy enrichment
+
+  reporting.coverage:
+    file: reporting/coverage/assess_v001.md
+    components: []
+    status: active
+    description: Evidence coverage assessment
+
+  reporting.table:
+    file: reporting/tables/create_v002.md
+    components: []
+    status: active
+    description: Responsibility table generation
+
+  reporting.write:
+    file: reporting/writing/write_v003.md
+    components:
+      - shared/scope_application_rules.md
+      - shared/narrative_rules.md
+    status: active
+    description: Section prose writing
+
+  reporting.edit:
+    file: reporting/editing/edit_v002.md
+    components: []
+    status: active
+    description: Section editing
+
+  diagrams.extract:
+    file: diagrams/2_1_diagram_data_extractor_v1.md
+    components: []
+    status: active
+    description: Diagram entity and relationship extraction
+
+  diagrams.build:
+    file: diagrams/2_2_diagram_builder_v1.md
+    components: []
+    status: active
+    description: Excalidraw diagram construction
+
+  # Retired — retained for audit; not selectable without allow_retired=True
+  reporting.extract.v001:
+    file: retired/01_extract_v01.md
+    components: []
+    status: retired
+    description: Retired extract prompt v01
+
+  reporting.extract.v002:
+    file: reporting/extraction/facts_v002.md
+    components:
+      - shared/scope_application_rules.md
+    status: retired
+    description: Fact extraction before graph_facts hints
+
+  reporting.table.v001:
+    file: retired/03_table_v01.md
+    components: []
+    status: retired
+    description: Retired table prompt v01
+
+  reporting.write.v001:
+    file: retired/04_write_v01.md
+    components: []
+    status: retired
+    description: Retired write prompt v01
+
+  reporting.write.v002:
+    file: retired/04_write_v02.md
+    components: []
+    status: retired
+    description: Retired write prompt v02
+
+  reporting.edit.v001:
+    file: retired/05_edit_v01.md
+    components: []
+    status: retired
+    description: Retired edit prompt v01
+
+  # LINK-KG (Step 1) — experimental; select with allow_experimental
+  linkkg.stage_a.actors:
+    file: linkkg/stage_a_ner/actors_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for institutional actors
+
+  linkkg.stage_a.instruments:
+    file: linkkg/stage_a_ner/instruments_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for governing instruments
+
+  linkkg.stage_a.programs:
+    file: linkkg/stage_a_ner/programs_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for programs and projects
+
+  linkkg.stage_a.locations:
+    file: linkkg/stage_a_ner/locations_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for locations
+
+  linkkg.stage_a.facilities:
+    file: linkkg/stage_a_ner/facilities_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for facilities and assets
+
+  linkkg.stage_a.concepts:
+    file: linkkg/stage_a_ner/concepts_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for controlled concepts (categories 6 and 9)
+
+  linkkg.stage_a.information:
+    file: linkkg/stage_a_ner/information_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for hybrid information resources
+
+  linkkg.stage_a.finance:
+    file: linkkg/stage_a_ner/finance_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for hybrid finance resources
+
+  linkkg.stage_a.risk:
+    file: linkkg/stage_a_ner/risk_v001.md
+    components:
+      - linkkg/shared/stage_a_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for hybrid risk, event, and context
+
+  linkkg.stage_b.actors:
+    file: linkkg/stage_b_mapping/actors_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for institutional actors
+
+  linkkg.stage_b.instruments:
+    file: linkkg/stage_b_mapping/instruments_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for governing instruments
+
+  linkkg.stage_b.programs:
+    file: linkkg/stage_b_mapping/programs_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for programs and projects
+
+  linkkg.stage_b.locations:
+    file: linkkg/stage_b_mapping/locations_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for locations
+
+  linkkg.stage_b.facilities:
+    file: linkkg/stage_b_mapping/facilities_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for facilities and assets
+
+  linkkg.stage_b.information_instances:
+    file: linkkg/stage_b_mapping/information_instances_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for hybrid information instances
+
+  linkkg.stage_b.finance_instances:
+    file: linkkg/stage_b_mapping/finance_instances_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for hybrid finance instances
+
+  linkkg.stage_b.risk_instances:
+    file: linkkg/stage_b_mapping/risk_instances_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for hybrid risk instances
+
+  linkkg.stage_b.concepts:
+    file: linkkg/stage_b_mapping/concepts_v001.md
+    components:
+      - linkkg/shared/stage_b_frame_v001.md
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for controlled concepts
+
+  linkkg.stage_c.resolve:
+    file: linkkg/stage_c_resolution/resolve_v001.md
+    components:
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/processing_mode_rules.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage C replacement ledger proposal
+
+  linkkg.graph.extract:
+    file: linkkg/graph_extraction/extract_v001.md
+    components:
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/source_span_requirements.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+    status: experimental
+    description: Allowlisted relationship triple extraction
+
+  linkkg.consolidate.cross_document:
+    file: linkkg/consolidate/cross_document_v001.md
+    components:
+      - linkkg/shared/evidence_only.md
+      - linkkg/shared/no_outside_knowledge.md
+      - linkkg/shared/source_language_preservation.md
+    status: experimental
+    description: Conservative cross-document entity consolidation

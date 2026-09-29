@@ -1,0 +1,58 @@
+---
+description: Write prose at a 7th to 8th grade reading level, keeping necessary technical terms
+alwaysApply: true
+---
+
+# Plain writing
+
+Write all prose so a 7th to 8th grade reader can follow it.
+This covers docs, comments, and READMEs.
+It also covers commit messages and explanations.
+Technical terms are the one exception.
+Do not use dashes.
+A hyphen inside a compound word is fine.
+A list inside one sentence stops at three items.
+Bullet lists may be long.
+
+## Sentences
+
+Keep most sentences under 20 words.
+Never go over 30 words.
+Give each sentence one main idea.
+Use active voice.
+The script deletes the file.
+Put the main point first.
+Add details after.
+
+## Words
+
+Use common words.
+Prefer "use" over "utilize," and "start" over "initiate."
+Prefer "help" over "facilitate," and "about" over "approximately."
+Skip filler such as "in order to," "it is important to note that," and "leverage."
+Skip idioms and jargon that are not technical terms.
+
+## Technical terms
+
+Keep a technical term when the reader needs it to do the work.
+Also keep it when no plain word means the same thing.
+API, cache, and race condition are examples.
+The first time a term appears, add a short plain definition.
+A cache (a fast, temporary copy of data) stores recent results.
+Keep a precise term when a vague word would lose the meaning.
+Skip a definition when the audience already knows the term.
+
+## Structure
+
+Keep paragraphs to 2 to 4 sentences.
+A list inside a sentence may have up to three items.
+Today I ate breakfast, my friend talked with me on the phone, and I went to work.
+Bullet lists can be as long as you need.
+Use a bullet list for steps or options.
+Use headings to break up long sections.
+
+## Example
+
+Before: "In order to facilitate optimal performance, it is recommended that developers leverage the caching mechanism, which substantially mitigates latency."
+
+After: "Use the cache to make things faster. A cache keeps a quick copy of data, so the app does not have to fetch it again."
