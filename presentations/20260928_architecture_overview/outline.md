@@ -373,7 +373,7 @@ Section 2.1 defines a responsibility matrix. The table spec lives in the same YA
 - One LLM call per paragraph question.
 - Each call receives the paragraph question, retrieved chunks, and scope rules from the YAML.
 - Each fact includes: actors, a finding, a source excerpt, and a `chunk_id`.
-- Model: `gpt-5.4-mini`.
+- Model: `databricks-gpt-5-4-mini`.
 - Output: `extraction/{country}_{section}_extraction.json`.
 - Prompt: `reporting.extract` → `assets/prompts/reporting/extraction/facts_v003.md`
 
@@ -396,7 +396,7 @@ Section 2.1 defines a responsibility matrix. The table spec lives in the same YA
 - Builds actor entries from extracted actor names plus the full chunk pool.
 - Resolves individual role actors onto their parent institution.
 - Extends the citation registry with gloss citations for actor introductions.
-- Model: `gpt-5.4-mini`.
+- Model: `databricks-gpt-5-4-mini`.
 - Output: `actors/{country}_{section}_actor_registry.json`.
 - Prompt: `reporting.actors` → `assets/prompts/reporting/actor_registry/build_v001.md`
 
@@ -410,7 +410,7 @@ Section 2.1 defines a responsibility matrix. The table spec lives in the same YA
 - A score of 0 means no supporting evidence was found.
 - A score of 1 means the evidence fully answers the question.
 - The Write stage uses coverage scores to know which paragraphs to write confidently and which to flag.
-- Model: `gpt-5.4-mini`.
+- Model: `databricks-gpt-5-4-mini`.
 - Output: `coverage/{country}_{section}_coverage.json`.
 - Prompt: `reporting.coverage` → `assets/prompts/reporting/coverage/assess_v001.md`
 
@@ -423,7 +423,7 @@ Section 2.1 defines a responsibility matrix. The table spec lives in the same YA
 - Function cells are filled with direct source-language excerpts from the facts.
 - Sub-units of an institution roll up to the parent row.
 - One table per section, positioned after the last paragraph of the relevant sub-sections.
-- Model: `gpt-5.4-mini`.
+- Model: `databricks-gpt-5-4-mini`.
 - Output: `tables/{country}_{section}_table.json`.
 - Prompt: `reporting.table` → `assets/prompts/reporting/tables/create_v002.md`
 
@@ -436,7 +436,7 @@ Section 2.1 defines a responsibility matrix. The table spec lives in the same YA
 - Writes one paragraph per paragraph spec in the section YAML.
 - Follows `paragraph_writing_instructions` and `maximum_words` from the YAML.
 - Narrative synthesizes patterns across facts rather than listing each table row.
-- Model: `gpt-5.4-mini`.
+- Model: `databricks-gpt-5-4-mini`.
 - Output: `writing/{country}_{section}_write.json`.
 - Prompt: `reporting.write` → `assets/prompts/reporting/writing/write_v003.md`
 
@@ -448,7 +448,7 @@ Section 2.1 defines a responsibility matrix. The table spec lives in the same YA
 - Receives only the writing output, not the spec, facts, or registry.
 - Checks for: clarity, concision, consistent actor naming, citation preservation.
 - Does not re-research or change facts.
-- Model: `gpt-5.4-nano`.
+- Model: `databricks-gpt-5-4-mini`.
 - Output: `editing/{country}_{section}_edit.json`.
 - Prompt: `reporting.edit` → `assets/prompts/reporting/editing/edit_v002.md`
 

@@ -379,11 +379,11 @@ sub_sections:
           infrastructure, and what general and infrastructure-specific
           functions are assigned to each institution?
         row_definition: >
-          One top-level education institution or body with a source-supported
-          mandate or role related to school infrastructure. Sub-units of a
-          listed institution (directorates, divisions, cells, bureaux, sections)
-          do not get their own row; their functions roll up to the parent.
-          Do not create a row for an individual office-holder or position title.
+          One row is one table_actors entry. A child moves into the parent
+          row only when it is listed in rolled_up_from. A directorate,
+          division, cell, bureau, or section keeps its own row when it is
+          its own table_actors entry. Do not create a row for an individual
+          office-holder or position title.
         columns:
           - id: level
             label: "Level"
@@ -394,7 +394,8 @@ sub_sections:
           - id: actor
             label: "Institution or Body"
             content: >
-              The official institution or body name in the source language.
+              Use official_name from table_actors or from rolled_up_from.
+              Use the fact's surface name only when official_name is missing.
           - id: general_functions
             label: "General Functions"
             content: >
@@ -423,8 +424,9 @@ sub_sections:
           - Do not create a row for a sub-unit listed only under rolled_up_from.
           - >-
               When a fact's actor is a rolled_up_from child, place the function
-              in the parent's row and name the sub-unit inline (for example,
-              through its Direction des Marchés publics (DMP): "...").
+              in the parent's row and write rolled_up_from.official_name for
+              the inline child (for example, through its Direction des
+              Marchés publics (DMP): "...").
           - Do not create a row for an individual office-holder or position title.
           - Multiple institutions may appear at the same level.
           - Order rows National, then Regional, then Local, then School, then External, then Unclear.

@@ -24,12 +24,15 @@ from rsrs.linkkg.visualize import (
     node_group,
     node_label,
     node_tooltip,
+    chunked_document_ids_without_gold,
+    gold_document_ids_to_render,
     parse_save_html_flag,
     pyvis_options_json,
     show_graph_html,
     split_accepted_ids,
     split_connected_and_isolates,
     summarize_selection,
+    write_local_graph_html,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -49,7 +52,6 @@ FORBIDDEN_NOTEBOOK_PATTERNS = [
     r"complete_json\b",
     r"run_ai_query_json_column\b",
     r"ServingCaller\s*\(",
-    r"PIPELINE_NOTEBOOKS",
 ]
 
 
@@ -385,6 +387,29 @@ def test_show_graph_html_falls_back_when_ipython_missing(
     assert seen == ["<html><body>local</body></html>"]
 
 
+def test_chunked_document_ids_without_gold_are_sorted() -> None:
+    missing = chunked_document_ids_without_gold(["c", "a", "b", "a"], ["b", "d"])
+    assert missing == ["a", "c"]
+
+
+def test_gold_document_ids_to_render_blank_means_every_gold_id() -> None:
+    assert gold_document_ids_to_render(["b", "a", "b"], "") == ["a", "b"]
+
+
+def test_gold_document_ids_to_render_skips_id_without_rows() -> None:
+    assert gold_document_ids_to_render(["a"], "missing") == []
+    assert gold_document_ids_to_render(["a", "b"], "b") == ["b"]
+
+
+def test_write_local_graph_html_creates_and_overwrites(tmp_path: Path) -> None:
+    first = write_local_graph_html("<html>one</html>", tmp_path, "doc1")
+    assert first == tmp_path / ".local_data/linkkg_graphs/doc1.html"
+    assert first.read_text(encoding="utf-8") == "<html>one</html>"
+    second = write_local_graph_html("<html>two</html>", tmp_path, "doc1")
+    assert second == first
+    assert second.read_text(encoding="utf-8") == "<html>two</html>"
+
+
 def test_notebook_mentions_bounded_read_only_purpose() -> None:
     nb = nbformat.read(NOTEBOOK_PATH, as_version=4)
     markdown = "\n".join(
@@ -392,4 +417,9 @@ def test_notebook_mentions_bounded_read_only_purpose() -> None:
     )
     assert "read-only" in markdown.lower() or "inspection" in markdown.lower()
     assert "MAX_EDGES" in markdown
-    assert "PIPELINE_NOTEBOOKS" in markdown
+    sources = "\n".join(cell.source for cell in nb.cells)
+    assert ".local_data/linkkg_graphs" in sources
+    code = "\n".join(
+        cell.source for cell in nb.cells if cell.cell_type == "code"
+    )
+    assert "knowledge_graph.html" not in code

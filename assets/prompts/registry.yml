@@ -19,14 +19,14 @@ prompts:
     file: reporting/actor_registry/build_v001.md
     components:
       - shared/scope_application_rules.md
-    status: active
-    description: Actor registry construction
+    status: retired
+    description: Retired actor registry construction
 
   reporting.actors_hierarchy:
     file: reporting/actor_registry/hierarchy_v001.md
     components: []
-    status: active
-    description: Actor hierarchy enrichment
+    status: retired
+    description: Retired actor hierarchy enrichment
 
   reporting.coverage:
     file: reporting/coverage/assess_v001.md
@@ -35,13 +35,13 @@ prompts:
     description: Evidence coverage assessment
 
   reporting.table:
-    file: reporting/tables/create_v002.md
+    file: reporting/tables/create_v003.md
     components: []
     status: active
     description: Responsibility table generation
 
   reporting.write:
-    file: reporting/writing/write_v003.md
+    file: reporting/writing/write_v004.md
     components:
       - shared/scope_application_rules.md
       - shared/narrative_rules.md
@@ -97,6 +97,20 @@ prompts:
     components: []
     status: retired
     description: Retired write prompt v02
+
+  reporting.write.v003:
+    file: reporting/writing/write_v003.md
+    components:
+      - shared/scope_application_rules.md
+      - shared/narrative_rules.md
+    status: retired
+    description: Write prompt before graph official_name and parent_body rules
+
+  reporting.table.v002:
+    file: reporting/tables/create_v002.md
+    components: []
+    status: retired
+    description: Table prompt before official_name and rolled_up_from rules
 
   reporting.edit.v001:
     file: retired/05_edit_v01.md

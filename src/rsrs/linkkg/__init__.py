@@ -72,6 +72,9 @@ from rsrs.linkkg.pipeline import (
     replace_mention_rows,
     replace_resolved_rows,
     resolved_to_row,
+    pending_document_ids,
+    rows_by_document,
+    select_target_document_ids,
 )
 from rsrs.linkkg.provenance import (
     build_provenance,
@@ -177,6 +180,9 @@ __all__ = [
     "replace_mention_rows",
     "replace_resolved_rows",
     "resolved_to_row",
+    "rows_by_document",
+    "pending_document_ids",
+    "select_target_document_ids",
     # Config
     "ProjectProfile",
     "load_project_profile",

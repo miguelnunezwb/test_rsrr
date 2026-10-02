@@ -2,7 +2,7 @@
 
 A Databricks-based demo for parsing, chunking, retrieving, and analyzing legal and policy documents related to school infrastructure. This creates a document intelligence system for the **Roadmap for Safer and Resilient Schools (RSRS)**.
 
-The project supports RAG workflows, LINK-KG entity stages (authored, not on the automatic pipeline), and structured analysis of institutional responsibilities for school infrastructure.
+The project supports RAG workflows, LINK-KG entity stages on the pipeline, and structured analysis of institutional responsibilities for school infrastructure.
 
 ## Project structure
 
@@ -15,7 +15,7 @@ rsrs-parse-demo-databricks/
 │   ├── 10_lakehouse/        # Setup and destructive wipe
 │   ├── 20_ingestion/        # Load, parse, normalize, metadata
 │   ├── 30_chunking/         # Chunk creation
-│   ├── 40_linkkg/           # LINK-KG A–E live pilot (not in PIPELINE_NOTEBOOKS)
+│   ├── 40_linkkg/           # LINK-KG stages A through E (on the pipeline)
 │   ├── 50_retrieval/        # Vector index prep and retrieval
 │   ├── 60_reporting/        # Section generation
 │   ├── 70_publishing/       # Markdown, DOCX, diagrams
@@ -59,7 +59,11 @@ Paths are relative to `notebooks/`. Orchestrate with `00_orchestration/00_run_pi
 | `20_ingestion/04b_process_spreadsheets` | Normalize .xlsx → `silver_spreadsheet_sheets` |
 | `20_ingestion/05_process_docs` | LLM metadata extraction → `silver_documents` |
 | `30_chunking/06_create_chunks` | Chunk text with provenance |
-| `40_linkkg/*` | LINK-KG Stages A–E (live Création CADDE pilot defaults; not in pipeline) |
+| `40_linkkg/06a_extract_entity_mentions` | Extract entity mentions from every chunked document |
+| `40_linkkg/06b_map_entities` | Map mentions to entities for every chunked document |
+| `40_linkkg/06c_resolve_entity_references` | Resolve entity references in chunk text |
+| `40_linkkg/06d_build_knowledge_graph` | Build gold graph rows for every chunked document |
+| `40_linkkg/06e_visualize_knowledge_graph` | Save one HTML graph per document |
 | `50_retrieval/07_prepare_retrieval_chunks` | Embed chunks; build/sync vector index |
 | `50_retrieval/08_retrieve` | Section retrieval → local Silver JSON (optional graph expansion) |
 | `60_reporting/09_generate_sections` | Extract → actors → coverage → table → write → edit |
@@ -84,6 +88,6 @@ uv run pytest tests/unit -q
 
 A local LINK-KG research snapshot may live under `reference/third_party/linkkg/` (gitignored). See [docs/third_party_linkkg.md](docs/third_party_linkkg.md). Do not import it from production code.
 
-RSRS LINK-KG lives under `src/rsrs/linkkg/`, `notebooks/40_linkkg/`, and `assets/prompts/linkkg/` (experimental registry ids). Stage 2 wires a one-document Création CADDE pilot (`ML`). See [docs/linkkg_stages.md](docs/linkkg_stages.md). Do not add these notebooks to `PIPELINE_NOTEBOOKS` until a later orchestration decision.
+RSRS LINK-KG lives under `src/rsrs/linkkg/`, `notebooks/40_linkkg/`, and `assets/prompts/linkkg/` (experimental registry ids). Notebooks `06a` through `06e` run on the pipeline after chunking and before retrieval. See [docs/linkkg_stages.md](docs/linkkg_stages.md).
 
 After vector search, notebook `08_retrieve` can walk `gold_kg_*` from seed chunk IDs and attach linked chunks plus graph fact lines to the retrieval JSON. Notebook `09` can pass those facts into extract as hints. See [docs/graph_retrieval_expansion.md](docs/graph_retrieval_expansion.md).

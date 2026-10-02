@@ -107,7 +107,13 @@ The user will provide:
 
 The application supplies one or more table configurations under the subsection. Facts have already been extracted and citation IDs have already been assigned.
 
-`table_actors` is the authoritative row allowlist. Create exactly one row per entry. Bodies listed only under `rolled_up_from` must not get their own rows. Each fact actor may include a resolved `top_level_actor_id` that maps it onto a `table_actors` entry.
+The example above is an actor-row table. Other tables use the same input fields.
+
+`row_definition` says what one row is. `drafting_rules` say which rows to create, how to fill them, and how to order them. Follow both.
+
+`table_actors` is an optional allowlist of institutions or actors. Use it only when the row subject in `row_definition` is an institution, body, or actor. When that is true, create exactly one row per entry. Bodies listed only under `rolled_up_from` must not get their own rows. Each fact actor may include a resolved `top_level_actor_id` that maps it onto a `table_actors` entry. A sentence that tells you not to create an institution row does not make the row subject an actor.
+
+When the row subject is a policy, plan, program, figure, or other subject, do not use `table_actors` to choose rows. Create those rows from the usable facts. An empty or missing `table_actors` list does not block those rows. Use an actor name from a fact only when a column asks for an actor.
 
 `fact` is a normalized English fact. `source_excerpt` is the direct source-language text supporting that fact. Use `source_excerpt` when a table column asks for direct quotes, truncated excerpts, or source-language text from a law, decree, regulation, policy, or other source. Use `source_document` and `source_location` when a table column asks for a source, decree, law, or reference.
 
@@ -116,20 +122,20 @@ The application supplies one or more table configurations under the subsection. 
 ## Rules
 
 1. Return one table object for every supplied `sub_section.tables` entry.
-2. Use each table's `row_definition` and the supplied `table_actors` allowlist to determine what one row represents.
-3. Create exactly one row per `table_actors` entry and no other rows. Do not create a row for a body absent from `table_actors`.
-4. When a fact's actor is listed in some entry's `rolled_up_from`, or its `top_level_actor_id` matches that entry, place the function in the parent row and name the sub-unit inline in the cell, for example: `through its Direction des Marchés publics (DMP): "..."`.
-5. Do not create a separate row for any `rolled_up_from` child.
+2. Use each table's `row_definition` to determine what one row represents.
+3. When the row subject is an institution, body, or actor and `table_actors` is supplied, create exactly one row per entry and no other rows. Do not create a row for a body absent from `table_actors`.
+4. On an actor-row table, roll a child actor into its parent row when that actor is listed in `rolled_up_from` or its `top_level_actor_id` matches the parent. Name the sub-unit in the cell, for example: `through its Direction des Marchés publics (DMP): "..."`.
+5. On an actor-row table, do not create a separate row for any `rolled_up_from` child. On any other table, ignore `table_actors` and `rolled_up_from` when you choose rows.
 6. Preserve table order and keep rows from the same table item together.
 7. Use each table's configured column labels, order, and content rules exactly.
 8. Use only facts listed in that table item's `coverage.usable_fact_ids`.
-9. Follow each table's `drafting_rules`.
+9. Follow each table's `drafting_rules`. If those rules and the actor-allowlist rules disagree, follow `row_definition`.
 10. When `coverage_score` is `0`, create one placeholder row using the item label in any predefined category column, if one exists, and the table's `missing_evidence_text` in every other cell.
 11. For a score of `0.5` or `1`, use the table's `missing_evidence_text` in any cell for which the usable facts provide no information about the subject defined by that column's `content` rule for the row.
-12. Preserve official names and actor names in the source language. Prefer each `table_actors` entry's `official_name` (and acronym when present) in the Institution or Body column.
+12. Preserve official names, titles, and actor names in the source language. On an actor-row table, prefer each `table_actors` entry's `official_name` and acronym in the Institution or Body column.
 13. Keep cells concise and factual.
-14. Combine facts only when they describe the same `table_actors` row subject.
-15. Do not combine distinct top-level institutions into one row.
+14. Combine facts only when they describe the same row subject under `row_definition`.
+15. Do not combine distinct row subjects into one row. On an actor-row table, do not combine distinct top-level institutions into one row.
 16. Do not infer a row subject or cell value merely to complete the table.
 17. When actors share one cell, label them as Lead or Supporting only when usable facts establish those roles.
 18. If `require_source_excerpt` is true, use only facts with a nonempty `source_excerpt` for direct-quote or excerpt cells.

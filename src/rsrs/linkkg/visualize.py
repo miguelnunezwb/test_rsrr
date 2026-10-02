@@ -608,3 +608,74 @@ def append_graph_page_sections(
     if idx == -1:
         return html + block
     return html[:idx] + block + html[idx:]
+
+
+LOCAL_GRAPH_HTML_DIR = ".local_data/linkkg_graphs"
+
+
+def chunked_document_ids_without_gold(
+    chunked_document_ids: Sequence[str],
+    gold_document_ids: Sequence[str],
+) -> list[str]:
+    """Return chunked document ids that have no gold graph rows.
+
+    Takes distinct ids from ``silver_docs_chunked`` and ids that already have
+    gold graph rows. Returns a sorted unique list. Those ids should be printed
+    and should not get an HTML file.
+    """
+    gold = {str(doc_id).strip() for doc_id in gold_document_ids if str(doc_id).strip()}
+    missing: list[str] = []
+    seen: set[str] = set()
+    for raw in chunked_document_ids:
+        doc_id = str(raw).strip()
+        if not doc_id or doc_id in seen:
+            continue
+        seen.add(doc_id)
+        if doc_id not in gold:
+            missing.append(doc_id)
+    return sorted(missing)
+
+
+def gold_document_ids_to_render(
+    gold_document_ids: Sequence[str],
+    document_id: str = "",
+) -> list[str]:
+    """Return document ids that should get one HTML graph file.
+
+    A blank ``document_id`` means every id that has gold graph rows.
+    A set ``document_id`` is returned only when that id has gold rows.
+    """
+    gold = sorted(
+        {
+            str(doc_id).strip()
+            for doc_id in gold_document_ids
+            if str(doc_id).strip()
+        }
+    )
+    chosen = str(document_id or "").strip()
+    if not chosen:
+        return gold
+    if chosen in set(gold):
+        return [chosen]
+    return []
+
+
+def local_graph_html_path(repo_root: Path | str, document_id: str) -> Path:
+    """Return ``.local_data/linkkg_graphs/{document_id}.html`` under the repo root."""
+    doc_id = str(document_id).strip()
+    if not doc_id or "/" in doc_id or "\\" in doc_id or doc_id in {".", ".."}:
+        raise ValueError("document_id is required for a graph HTML file")
+    return Path(repo_root) / LOCAL_GRAPH_HTML_DIR / f"{doc_id}.html"
+
+
+def write_local_graph_html(html: str, repo_root: Path | str, document_id: str) -> Path:
+    """Write one document graph HTML file under the repo.
+
+    Creates ``.local_data/linkkg_graphs`` when it is missing.
+    Overwrites an older file for the same document id.
+    Returns the path written.
+    """
+    path = local_graph_html_path(repo_root, document_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(html, encoding="utf-8")
+    return path

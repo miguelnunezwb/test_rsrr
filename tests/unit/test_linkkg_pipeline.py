@@ -39,6 +39,9 @@ from rsrs.linkkg.pipeline import (
     prompt_ids_for_category_numbers,
     resolved_to_row,
     resolved_write_schema,
+    pending_document_ids,
+    rows_by_document,
+    select_target_document_ids,
 )
 from rsrs.linkkg.provenance import build_provenance
 from rsrs.linkkg.records import CanonicalEntity, Mention
@@ -68,6 +71,46 @@ def test_parse_mentions_from_json_string() -> None:
     payload = _load("stage_a_actors.json")
     mentions = parse_mentions_payload(json.dumps(payload))
     assert len(mentions) == 3
+
+
+def test_parse_mentions_coerces_list_offsets() -> None:
+    payload = {
+        "mentions": [
+            {
+                "surface_text": "MEN",
+                "chunk_id": "chunk-1",
+                "document_id": "doc-1",
+                "country": "ML",
+                "char_start": [12, 15],
+                "char_end": ["20"],
+                "entity_category": "1. Institutional Actor",
+                "confidence": [0.9],
+            }
+        ]
+    }
+    mentions = parse_mentions_payload(payload)
+    assert len(mentions) == 1
+    assert mentions[0].char_start == 12
+    assert mentions[0].char_end == 20
+    assert mentions[0].confidence == 0.9
+
+
+def test_parse_mentions_defaults_unusable_offsets() -> None:
+    payload = {
+        "mentions": [
+            {
+                "surface_text": "MEN",
+                "char_start": {"from": 3},
+                "char_end": None,
+                "confidence": "n/a",
+            }
+        ]
+    }
+    mentions = parse_mentions_payload(payload)
+    assert len(mentions) == 1
+    assert mentions[0].char_start == 0
+    assert mentions[0].char_end == 0
+    assert mentions[0].confidence == 0.0
 
 
 def test_parse_mappings_and_entities() -> None:
@@ -224,6 +267,40 @@ def test_pilot_constants_and_category_prompt_ids() -> None:
     assert not any(c.startswith("10.") for c in cats)
     assert not any(c.startswith("12.") for c in cats)
     assert stage_b_prompt_id(cats[0])
+
+
+def test_select_target_document_ids_empty_filters_keep_chunked_ids() -> None:
+    ids = select_target_document_ids(
+        ["b", "a", "b", ""],
+        document_id_filter=[],
+        country_by_document={"a": "ML", "b": "BF"},
+        country_filter="",
+    )
+    assert ids == ["a", "b"]
+
+
+def test_select_target_document_ids_applies_country_and_document_filters() -> None:
+    ids = select_target_document_ids(
+        ["a", "b", "c"],
+        document_id_filter=["b", "c", "missing"],
+        country_by_document={"a": "ML", "b": "BF", "c": "BF"},
+        country_filter="BF",
+    )
+    assert ids == ["b", "c"]
+
+
+def test_pending_document_ids_skips_finished_documents() -> None:
+    pending = pending_document_ids(["a", "b", "c", "b"], ["b", "", "d"])
+    assert pending == ["a", "c"]
+
+
+def test_rows_by_document_keeps_an_empty_list_for_each_id() -> None:
+    grouped = rows_by_document(
+        [{"document_id": "a", "n": 1}, {"document_id": "a", "n": 2}],
+        ["a", "b"],
+    )
+    assert [row["n"] for row in grouped["a"]] == [1, 2]
+    assert grouped["b"] == []
 
 
 def test_mentions_write_schema_covers_null_optional_fields() -> None:

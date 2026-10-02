@@ -23,8 +23,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 ACTIVE_IDS = [
     "document_metadata.extract",
     "reporting.extract",
-    "reporting.actors",
-    "reporting.actors_hierarchy",
     "reporting.coverage",
     "reporting.table",
     "reporting.write",
@@ -73,6 +71,10 @@ def test_active_registry_ids_resolve() -> None:
 def test_retired_ids_refused_by_default() -> None:
     with pytest.raises(PermissionError):
         load_prompt("reporting.extract.v001", repo_root=REPO_ROOT)
+    with pytest.raises(PermissionError):
+        load_prompt("reporting.actors", repo_root=REPO_ROOT)
+    with pytest.raises(PermissionError):
+        load_prompt("reporting.actors_hierarchy", repo_root=REPO_ROOT)
 
 
 def test_retired_ids_load_with_override() -> None:
@@ -115,12 +117,8 @@ def test_reporting_render_matches_notebook09_concatenation() -> None:
             "reporting/extraction/facts_v003.md",
             ["shared/scope_application_rules.md"],
         ),
-        "reporting.actors": (
-            "reporting/actor_registry/build_v001.md",
-            ["shared/scope_application_rules.md"],
-        ),
         "reporting.write": (
-            "reporting/writing/write_v003.md",
+            "reporting/writing/write_v004.md",
             [
                 "shared/scope_application_rules.md",
                 "shared/narrative_rules.md",

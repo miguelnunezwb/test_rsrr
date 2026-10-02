@@ -1,8 +1,9 @@
-"""Parse model JSON, build Delta row dicts, and replace-by-document writers.
+"""Parse model JSON, build Delta row dicts, and replace one document at a time.
 
-Used by Stage 2 notebooks (06a–06d) for the Création CADDE pilot and later
-runs. Pure parse/row helpers are unit-tested without Spark. Writers require
-an active Spark session.
+Notebooks 06a through 06d use these helpers.
+Each replace writer deletes rows for one document id, then appends that document's new rows.
+Pure parse helpers are unit tested without Spark.
+Writers need an active Spark session.
 """
 
 from __future__ import annotations
@@ -59,6 +60,87 @@ PILOT_CATEGORY_NUMBERS: tuple[str, ...] = (
 # Match first-pass ontology allowlist so instruments and other cats can link.
 PILOT_PREDICATE_ALLOWLIST: frozenset[str] = INITIAL_PREDICATE_ALLOWLIST
 
+
+def select_target_document_ids(
+    chunked_document_ids: Sequence[str],
+    *,
+    document_id_filter: Sequence[str] | None = None,
+    country_by_document: Mapping[str, str] | None = None,
+    country_filter: str = "",
+) -> list[str]:
+    """Return the document ids one LINK-KG run should replace.
+
+    Takes the distinct ids from ``silver_docs_chunked``.
+    An empty document filter keeps every chunked id.
+    An empty country filter keeps every country.
+    A set country filter keeps only documents with that country.
+    An id in the document filter is kept only when it is also chunked.
+    Returns a sorted list of unique ids.
+    """
+    seen: list[str] = []
+    known: set[str] = set()
+    for raw in chunked_document_ids:
+        doc_id = str(raw).strip()
+        if not doc_id or doc_id in known:
+            continue
+        known.add(doc_id)
+        seen.append(doc_id)
+
+    wanted = [str(d).strip() for d in (document_id_filter or []) if str(d).strip()]
+    if wanted:
+        wanted_set = set(wanted)
+        seen = [doc_id for doc_id in seen if doc_id in wanted_set]
+
+    country = (country_filter or "").strip()
+    if country:
+        countries = country_by_document or {}
+        seen = [doc_id for doc_id in seen if (countries.get(doc_id) or "") == country]
+    return sorted(seen)
+
+
+def pending_document_ids(
+    wanted: Sequence[str],
+    already_done: Sequence[str],
+) -> list[str]:
+    """Return wanted document ids that do not already have stage rows.
+
+    Takes the ids this run selected and the ids that already have rows
+    for this stage. Keeps the wanted order. Drops blanks.
+    A finished document is left in place. The replace writers would
+    delete its rows, so callers skip it before they write.
+    """
+    done = {str(doc_id).strip() for doc_id in already_done if str(doc_id).strip()}
+    out: list[str] = []
+    seen: set[str] = set()
+    for raw in wanted:
+        doc_id = str(raw).strip()
+        if not doc_id or doc_id in seen or doc_id in done:
+            continue
+        seen.add(doc_id)
+        out.append(doc_id)
+    return out
+
+
+def rows_by_document(
+    rows: Sequence[Mapping[str, Any]],
+    document_ids: Sequence[str],
+    *,
+    field: str = "document_id",
+) -> dict[str, list[Mapping[str, Any]]]:
+    """Group rows under each document id.
+
+    Every id in ``document_ids`` gets a list. An id with no rows gets an empty list.
+    Rows for other ids are left out.
+    """
+    grouped: dict[str, list[Mapping[str, Any]]] = {
+        str(doc_id): [] for doc_id in document_ids
+    }
+    for row in rows:
+        doc_id = str(row.get(field) or "").strip()
+        if doc_id in grouped:
+            grouped[doc_id].append(row)
+    return grouped
+
 GOLD_ENTITY_BASE_COLUMNS: tuple[str, ...] = (
     "entity_id",
     "canonical_name",
@@ -100,6 +182,66 @@ def _as_mapping(payload: Any) -> dict[str, Any]:
             )
         return dict(parsed)
     raise ValueError(f"Unsupported model payload type: {type(payload).__name__}")
+
+
+def _as_int(value: Any, default: int = 0) -> int:
+    """Return an int from a model field.
+
+    The model sometimes sends a list or a string instead of a number.
+    A list uses the first usable item. Bad values become ``default``.
+    """
+    if value is None or value == "":
+        return default
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return default
+        try:
+            return int(float(text))
+        except ValueError:
+            return default
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            if item is None or item == "":
+                continue
+            return _as_int(item, default)
+        return default
+    return default
+
+
+def _as_float(value: Any, default: float = 0.0) -> float:
+    """Return a float from a model field.
+
+    The model sometimes sends a list or a string instead of a number.
+    A list uses the first usable item. Bad values become ``default``.
+    """
+    if value is None or value == "":
+        return default
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return default
+        try:
+            return float(text)
+        except ValueError:
+            return default
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            if item is None or item == "":
+                continue
+            return _as_float(item, default)
+        return default
+    return default
 
 
 def parse_provenance(
@@ -167,8 +309,8 @@ def parse_mentions_payload(
             item.get("document_id") or document_id or data.get("document_id") or ""
         )
         ctry = str(item.get("country") or country or data.get("country") or "")
-        start = int(item.get("char_start") or 0)
-        end = int(item.get("char_end") or 0)
+        start = _as_int(item.get("char_start"))
+        end = _as_int(item.get("char_end"))
         mid = str(item.get("mention_id") or "").strip() or make_mention_id(
             c_id, start, end, surface
         )
@@ -187,7 +329,7 @@ def parse_mentions_payload(
                 processing_mode=str(item.get("processing_mode") or ""),
                 mention_kind=str(item.get("mention_kind") or ""),
                 description=str(item.get("description") or ""),
-                confidence=float(item.get("confidence") or 0.0),
+                confidence=_as_float(item.get("confidence")),
                 reason_code=str(item.get("reason_code") or ""),
                 provenance=prov,
                 administrative_level=(
@@ -231,7 +373,7 @@ def parse_mappings_payload(
             MentionMapping(
                 mention_id=str(item.get("mention_id") or ""),
                 status=status,  # type: ignore[arg-type]
-                confidence=float(item.get("confidence") or 0.0),
+                confidence=_as_float(item.get("confidence")),
                 evidence_basis=str(item.get("evidence_basis") or ""),
                 memory_version=str(
                     item.get("memory_version") or memory_version or prov.memory_version or ""
@@ -307,8 +449,8 @@ def parse_replacements_payload(payload: Any) -> tuple[list[Replacement], list[st
             continue
         replacements.append(
             Replacement(
-                original_start=int(item.get("original_start") or 0),
-                original_end=int(item.get("original_end") or 0),
+                original_start=_as_int(item.get("original_start")),
+                original_end=_as_int(item.get("original_end")),
                 original_surface=str(item.get("original_surface") or ""),
                 canonical_entity_id=str(item.get("canonical_entity_id") or ""),
                 canonical_name=str(item.get("canonical_name") or ""),
@@ -365,7 +507,7 @@ def parse_triples_payload(
                 source_chunk_id=c_id,
                 document_id=d_id,
                 excerpt=str(item.get("excerpt") or ""),
-                confidence=float(item.get("confidence") or 0.0),
+                confidence=_as_float(item.get("confidence")),
                 status=str(item.get("status") or "accepted"),
                 provenance=prov,
             )
@@ -1045,6 +1187,9 @@ __all__ = [
     "replace_gold_relationship_rows",
     "replace_gold_entities_for_document",
     "replace_kg_raw_rows",
+    "pending_document_ids",
+    "rows_by_document",
+    "select_target_document_ids",
     "stage_a_prompt_id",
     "stage_b_prompt_id",
 ]

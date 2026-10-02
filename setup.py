@@ -24,6 +24,7 @@ TABLE_SILVER_LINKKG_ASSERTIONS = "silver_linkkg_assertions"
 TABLE_SILVER_SPREADSHEET_SHEETS = "silver_spreadsheet_sheets"
 
 TABLE_GOLD_RETRIEVAL = "gold_retrieval_chunks"
+TABLE_GOLD_RETRIEVAL_HIER = "gold_retrieval_chunks_hier"
 TABLE_GOLD_KG_ENTITIES = "gold_kg_entities"
 TABLE_GOLD_KG_RELATIONSHIPS = "gold_kg_relationships"
 
@@ -52,6 +53,7 @@ PATH_GOLD_ARTIFACTS = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME_GOLD_ARTIFACTS}"
 VECTOR_SEARCH_ENDPOINT      = "rsrs_parse_vector_db"
 VECTOR_SEARCH_ENDPOINT_TYPE = "STANDARD"
 VECTOR_SEARCH_INDEX         = "rsrs_dev.parse_docs.qwen3_0_6b_v2"
+VECTOR_SEARCH_INDEX_HIER    = "rsrs_dev.parse_docs.qwen3_0_6b_hier_v1"
 EMBEDDING_MODEL_ENDPOINT    = "databricks-qwen3-embedding-0-6b"
 
 # Evidence extraction retrieval configuration — agent 04, notebook 08a.
@@ -85,6 +87,7 @@ __all__ = [
     "TABLE_SILVER_LINKKG_ASSERTIONS",
     "TABLE_SILVER_SPREADSHEET_SHEETS",
     "TABLE_GOLD_RETRIEVAL",
+    "TABLE_GOLD_RETRIEVAL_HIER",
     "TABLE_GOLD_KG_ENTITIES",
     "TABLE_GOLD_KG_RELATIONSHIPS",
     "PATH_BRONZE_RAW_DOCS",
@@ -98,6 +101,7 @@ __all__ = [
     "VECTOR_SEARCH_ENDPOINT",
     "VECTOR_SEARCH_ENDPOINT_TYPE",
     "VECTOR_SEARCH_INDEX",
+    "VECTOR_SEARCH_INDEX_HIER",
     "EMBEDDING_MODEL_ENDPOINT",
     "EVIDENCE_CHUNKS_PER_QUERY",
     "EVIDENCE_REQUEST_BUDGET_BYTES",

@@ -1,0 +1,383 @@
+spec_version: "2.2-draft"
+section_id: "2.2"
+title: "School Infrastructure Policy Framework"
+
+section_question: >
+  Which education policies, sector plans, and government programs define what
+  school infrastructure is expected to provide, what priorities and investments
+  do they set, and what do available studies say about the supply of and demand
+  for school infrastructure?
+
+scope:
+  include:
+    - national laws, decrees, policies, and sector strategies that set expectations for school buildings and facilities
+    - sector plans, investment plans, and national programs for school construction, rehabilitation, expansion, and maintenance
+    - stated priorities, objectives, strategic axes, and targets for school infrastructure
+    - government-led school infrastructure initiatives, programs, and funds
+    - education levels served by the school system and the facilities those levels require
+    - access, coverage, equity, and enrollment targets that shape school facility needs
+    - school location, classroom supply, school network, and school shift requirements
+    - functional requirements for schools such as safety, accessibility, gender provision, disability access, water and sanitation, ICT, and school feeding
+    - supply and demand studies, school mapping, classroom gap estimates, and facility capacity analysis
+    - demographic estimates and projections of the school-age population over the short and medium term
+    - post-disaster school reconstruction, rehabilitation, and resilience policies, plans, and targets
+    - financing, budget allocations, and investment amounts when tied to a named policy, plan, or program for school infrastructure
+  exclude:
+    - curriculum
+    - pedagogy
+    - teaching and learning
+    - learning outcomes
+    - teacher management, teacher training, and staffing policy without a school facility requirement
+    - the mandates, roles, and responsibilities of institutions, which belong to section 2.1
+    - detailed technical codes, building codes, standard designs, and construction norms, which belong to the construction regulatory framework section
+    - construction practices, procurement procedures, and construction management, which belong to the construction environment section
+    - individual office-holders, position titles, and personnel (ministers, directors, heads of unit, chargés, technicians)
+    - donor, NGO, and international financial institution programs with no documented link to government plans, priorities, or implementation arrangements
+    - general education administration without a connection to school infrastructure
+    - education statistics with no stated link to school facilities, facility capacity, enrollment demand, or the school-age population
+
+key_definitions:
+  - term: "School infrastructure"
+    definition: >
+      School infrastructure means the physical assets and systems that support
+      education facilities, including school buildings, classrooms, school
+      sites, land, utilities, water and sanitation facilities, accessibility,
+      safety systems, equipment fixed to facilities, standard school designs,
+      construction works, rehabilitation works, repairs, maintenance, operation,
+      and the planning, financing, procurement, monitoring, supervision, and
+      oversight connected to those physical facilities.
+  - term: "Policy instrument"
+    definition: >
+      A policy instrument is a formal government text that sets requirements,
+      priorities, or objectives. It includes a law, decree, order, regulation,
+      national policy, sector policy letter, sector strategy, framework
+      document, or formal government decision. A policy instrument is named by
+      its official title in the source language. An institution is not a policy
+      instrument.
+  - term: "Education policy requirement"
+    definition: >
+      An education policy requirement is a documented obligation, service
+      standard, target, or stated expectation set by education policy that
+      shapes what school facilities must provide. Examples include the
+      education levels the school system must serve; access, coverage, equity,
+      and enrollment targets; classroom supply and school network rules;
+      single-shift or multi-shift policy; and functional requirements such as
+      safety, accessibility, gender provision, disability access, water and
+      sanitation, ICT, and school feeding.
+  - term: "Sector plan or program"
+    definition: >
+      A sector plan or program is a time-bound document that turns policy
+      priorities into activities, targets, works, budgets, or investment lines.
+      It includes education sector plans, multi-year investment plans, school
+      construction or rehabilitation programs, maintenance programs, resilience
+      programs, and national programs with a school infrastructure component.
+  - term: "Policy priority for school infrastructure"
+    definition: >
+      A policy priority for school infrastructure is a stated objective, ranked
+      emphasis, strategic axis, result area, or target in a policy or plan that
+      the source links to school buildings, classrooms, or facilities, or to
+      their planning, construction, maintenance, or operation.
+  - term: "Government-led initiative"
+    definition: >
+      A government-led initiative is a program, project, fund, or campaign that
+      government created, owns, or formally adopted, and that delivers or
+      finances school infrastructure. A donor, NGO, or international financial
+      institution program counts only when the source links it to a government
+      plan, a government priority, or a government implementation arrangement.
+  - term: "Supply and demand study"
+    definition: >
+      A supply and demand study is an analysis that compares available school
+      facility capacity with current or projected need. It includes school
+      mapping and carte scolaire exercises, classroom gap or deficit estimates,
+      utilization and capacity analysis, enrollment pressure analysis, and
+      sector diagnostics that put numbers on school infrastructure needs.
+  - term: "School-age population projection"
+    definition: >
+      A school-age population projection is an estimate of the number of
+      school-age children, enrollments, or education demand for a future
+      period. It includes census-based projections, demographic estimates,
+      enrollment trend analysis, and demand forecasts. The horizon and the years
+      are reported exactly as the source states them.
+  - term: "Short and medium term"
+    definition: >
+      The short term and the medium term are the forward planning horizons that
+      the source itself states, such as the current plan period and the plan
+      period that follows. A horizon is not assigned to a study or projection
+      unless the source states it.
+
+sub_sections:
+  - id: policy_and_sector_plans
+    order: 1
+    output_heading: false
+    sub_section_question: >
+      Which education policies, sector plans, and government programs guide
+      school infrastructure, and what priorities and investments do they set?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Policy instrument"
+      - "Education policy requirement"
+      - "Sector plan or program"
+      - "Policy priority for school infrastructure"
+      - "Government-led initiative"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: policy
+          source_types: [policy_strategy, legislation, regulation]
+          weight: 3
+        - name: plan
+          source_types: [strategic_plan, project_donor_document]
+          weight: 2
+        - name: requirement
+          source_types: [standards_norms, guidance_methodology]
+          weight: 1
+
+    paragraphs:
+      - id: guiding_laws_and_policies
+        order: 1
+        purpose: >
+          Identify the main national laws and policies that guide school
+          infrastructure and state what they require of school facilities.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name the law, decree, order, national policy, or sector strategy using the official source-language title when it is available.
+          - Focus on what the instrument requires or expects of school buildings, classrooms, and facilities.
+          - Do not restate which institution holds a mandate; section 2.1 covers institutional mandates.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What is the main national law or policy that guides school infrastructure in the country?
+          - What do national education policies and sector strategies require school infrastructure to provide?
+
+      - id: sector_plans_and_investments
+        order: 2
+        purpose: >
+          Explain which current sector plans set out school infrastructure
+          investments and what those plans commit to.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name each plan using the official source-language title and give the plan period when the source states it.
+          - Report planned works, physical targets, and investment amounts only as the source states them.
+          - Do not describe a plan as current unless the source supports its period or status.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the current sector plans that lay out the investments in school infrastructure?
+          - What school infrastructure activities, physical targets, or investment amounts do those sector plans commit to?
+
+      - id: priorities_and_government_programs
+        order: 3
+        purpose: >
+          Explain the stated school infrastructure priorities and the
+          government-led programs or initiatives that carry them out.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Link each priority to the policy or plan that states it.
+          - Include a donor or partner program only when the source ties it to a government plan, priority, or implementation arrangement.
+          - Do not rank or compare priorities unless the source states the ranking.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What priorities for school infrastructure are stated in national policies and sector plans?
+          - What government-led programs or initiatives deliver or finance school infrastructure?
+
+    tables:
+      - id: school_infrastructure_policy_table
+        order: 1
+        position: after_paragraph:priorities_and_government_programs
+        include_sub_sections:
+          - policy_and_sector_plans
+        title: "Overview of Policies that Guide School Infrastructure"
+        table_question: >
+          Which policies, plans, and programs guide school infrastructure, what
+          type is each one, and what priorities for school infrastructure does
+          each one set?
+        row_definition: >
+          One named policy, law, decree, sector plan, investment plan, or
+          government program with a source-supported priority or requirement for
+          school infrastructure. Do not create a row for an institution, a body,
+          or an individual office-holder. Do not create a row for an unnamed
+          general reference such as "education policy". A policy that states
+          several priorities gets one row, with the priorities listed as bullets
+          inside that row.
+        columns:
+          - id: policy_name
+            label: "Policy Name"
+            content: >
+              The official policy, plan, or program title in the source
+              language. Add the acronym only when the source confirms it.
+          - id: policy_type
+            label: "Policy type"
+            content: >
+              Classify the instrument as Law, Decree or regulation, Sectoral
+              public policy, Sector plan, Investment plan, National program, or
+              Unclear, based only on the supplied facts and source excerpts.
+          - id: infrastructure_priorities
+            label: "Priorities for school infrastructure"
+            content: >
+              Bullet direct source-language quotes or truncated excerpts that
+              state the priorities, requirements, physical targets, or planned
+              works for school buildings, classrooms, facilities, construction,
+              rehabilitation, maintenance, or operation.
+          - id: decree_source_reference
+            label: "Decree/Source reference"
+            content: >
+              The document title and location for the law, decree, policy, plan,
+              or program source supporting the row.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per named policy, plan, or program found in the usable facts.
+          - Do not create a row for an institution, a body, or an individual office-holder.
+          - Keep policy, plan, and program titles in the source language.
+          - Order rows as laws and decrees, then policies, then sector and investment plans, then programs.
+          - Use direct source-language quotes from source_excerpt for the priorities column.
+          - Use concise bullet fragments inside the priorities cell, separated with <br>.
+          - Truncate quotes only with contiguous source text and an ellipsis.
+          - Use source_document and source_location for the Decree/Source reference column.
+
+  - id: supply_demand_and_school_age_population
+    order: 2
+    output_heading: false
+    sub_section_question: >
+      What studies examine the supply of and demand for school infrastructure,
+      and what do demographic estimates say about the school-age population over
+      the short and medium term?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Supply and demand study"
+      - "School-age population projection"
+      - "Short and medium term"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: study
+          source_types: [statistical_data, diagnostic_assessment, technical_report]
+          weight: 3
+        - name: plan
+          source_types: [strategic_plan, policy_strategy]
+          weight: 2
+        - name: programme
+          source_types: [project_donor_document, guidance_methodology]
+          weight: 1
+
+    paragraphs:
+      - id: supply_demand_studies
+        order: 1
+        purpose: >
+          Identify the latest studies that examine the supply of and demand for
+          school infrastructure and report what they found.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name the study, school mapping exercise, or diagnostic using the official source-language title and give its date when the source states it.
+          - Report classroom gaps, capacity figures, and utilization rates exactly as the source states them.
+          - Say plainly when no supply and demand study is found in the sources.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the current or latest studies that examine the supply of and demand for school infrastructure?
+          - What school infrastructure gaps, capacity figures, or utilization findings do those studies report?
+
+      - id: school_age_population_estimates
+        order: 2
+        purpose: >
+          Report the demographic estimates and projections of the school-age
+          population over the short and medium term, and how they relate to
+          school facility needs.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Give the years, the horizon, and the data source exactly as the source states them.
+          - Report enrollment trends and projected demand as figures or rates, not as judgments.
+          - Connect a projection to school facility needs only when the source makes that link.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What demographic estimates or projections of the school-age population are available for the short and medium term?
+          - What do enrollment trends and demand projections imply for classroom and school facility needs according to the sources?
+
+    tables:
+      - id: supply_demand_evidence_table
+        order: 1
+        position: after_paragraph:school_age_population_estimates
+        include_sub_sections:
+          - supply_demand_and_school_age_population
+        title: "School Infrastructure Supply, Demand, and School-Age Population Evidence"
+        table_question: >
+          What quantitative findings on school infrastructure supply, demand,
+          enrollment, and the school-age population do the available studies and
+          data sources report?
+        row_definition: >
+          One reported quantitative finding about school infrastructure supply,
+          demand, enrollment, or the school-age population. A finding is one
+          measure for one scope and one period, such as a classroom deficit, a
+          utilization rate, an enrollment total, or a population projection. Do
+          not create a row for an institution, a policy, or an individual
+          office-holder.
+        columns:
+          - id: measure
+            label: "Measure"
+            content: >
+              The reported measure or indicator, such as classroom deficit,
+              classroom supply, pupil to classroom ratio, enrollment, or
+              projected school-age population.
+          - id: scope
+            label: "Scope"
+            content: >
+              The geographic area, education level, or school network the figure
+              covers, as the source states it.
+          - id: period
+            label: "Period"
+            content: >
+              The year, school year, or period the figure covers, as the source
+              states it.
+          - id: value
+            label: "Reported value"
+            content: >
+              The figure, rate, or range exactly as the source reports it,
+              including the unit.
+          - id: study_source_reference
+            label: "Study/Source reference"
+            content: >
+              The study, survey, census, or data source title and location
+              supporting the row.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per distinct measure, scope, and period combination found in the usable facts.
+          - Do not create a row for an institution, a policy, or an individual office-holder.
+          - Copy figures exactly as the source reports them; do not convert, round, or recalculate.
+          - Keep study, survey, and data source titles in the source language.
+          - Order rows by measure, then by period from earliest to latest.
+          - Truncate quotes only with contiguous source text and an ellipsis.
+          - Use source_document and source_location for the Study/Source reference column.
+
+narrative:
+  organization: sub_sections
+  relationship_to_tables: >
+    Use tables to list named policies with their priorities and to hold the
+    quantitative supply, demand, and population figures. Narrative paragraphs
+    should explain what the policy framework expects of school infrastructure
+    and what the studies show. Paragraphs should not repeat each table row.
+  paragraph_rules:
+    - Name policies, plans, and programs by their official source-language titles.
+    - Do not name individual office-holders or position titles as actors.
+    - Describe institutional mandates only when a policy or plan assigns a school infrastructure task; section 2.1 covers mandates in full.
+    - Report figures, periods, and targets only as the sources state them.
