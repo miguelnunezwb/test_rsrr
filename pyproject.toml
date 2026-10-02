@@ -1,5 +1,5 @@
 [project]
-name = "rsrs-parse-demo-databricks"
+name = "rsrs-parse-databricks"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"

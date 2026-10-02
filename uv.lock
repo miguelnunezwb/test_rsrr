@@ -2890,7 +2890,7 @@ wheels = [
 ]
 
 [[package]]
-name = "rsrs-parse-demo-databricks"
+name = "rsrs-parse-databricks"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
