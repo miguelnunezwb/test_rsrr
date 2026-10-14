@@ -45,6 +45,11 @@ def test_category_mode_assignment(category: str, expected_mode: str) -> None:
     assert category_mode(category) == expected_mode
 
 
+def test_category_mode_accepts_label_without_number() -> None:
+    assert category_mode("Financial Resource / Mechanism") == "hybrid"
+    assert category_mode("Institutional Actor") == "identity"
+
+
 def test_load_predicates_strips_designs_whitespace() -> None:
     predicates = load_predicates(REPO_ROOT)
     names = predicates.names()

@@ -237,6 +237,71 @@ def test_validate_triple_rejects_missing_endpoint_bad_predicate_and_cat_12() -> 
     assert ok is True
 
 
+def test_validate_triple_accepts_category_without_number() -> None:
+    predicates = load_predicates(REPO_ROOT)
+    actor = _entity(
+        entity_id="e-actor",
+        canonical_name="Ministry",
+        entity_category="1. Institutional Actor",
+    )
+    finance = _entity(
+        entity_id="e-fund",
+        canonical_name="Budget",
+        entity_category="Financial Resource / Mechanism",
+    )
+    entities = {actor.entity_id: actor, finance.entity_id: finance}
+    ok, reason = validate_triple(
+        _triple(
+            subject=actor.entity_id,
+            predicate="allocates_budget_to",
+            object_=finance.entity_id,
+        ),
+        entities=entities,
+        predicates=predicates,
+    )
+    assert ok is True
+    assert reason is None
+
+
+def test_validate_triple_rejects_unknown_category() -> None:
+    predicates = load_predicates(REPO_ROOT)
+    actor = _entity(
+        entity_id="e-actor",
+        canonical_name="Ministry",
+        entity_category="1. Institutional Actor",
+    )
+    mystery = CanonicalEntity(
+        entity_id="e-mystery",
+        canonical_name="Unknown",
+        entity_category="Not A Real Category",
+        entity_sub_category="",
+        processing_mode="identity",
+        aliases=(),
+        description="",
+        status="confirmed",
+        source_mention_ids=(),
+        source_chunk_ids=("chunk-1",),
+        memory_version="m1",
+        provenance=_prov(),
+        country="XX",
+        administrative_level=None,
+        node_origin="extracted_instance",
+    )
+    entities = {actor.entity_id: actor, mystery.entity_id: mystery}
+    ok, reason = validate_triple(
+        _triple(
+            subject=actor.entity_id,
+            predicate="supports",
+            object_=mystery.entity_id,
+        ),
+        entities=entities,
+        predicates=predicates,
+    )
+    assert ok is False
+    assert reason is not None
+    assert "Unknown ontology category" in reason
+
+
 def test_property_assertion_from_observation_category_10() -> None:
     assertion = property_assertion_from_observation(
         property_label="Condition",

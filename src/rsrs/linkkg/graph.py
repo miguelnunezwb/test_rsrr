@@ -145,13 +145,18 @@ def validate_triple(
 
     subject = entities[triple.subject_entity_id]
     obj = entities[triple.object_entity_id]
-    if category_mode(subject.entity_category) == "excluded":
+    try:
+        subject_mode = category_mode(subject.entity_category)
+        object_mode = category_mode(obj.entity_category)
+    except ValueError as exc:
+        return False, str(exc)
+    if subject_mode == "excluded":
         return False, "subject category excluded from graph"
-    if category_mode(obj.entity_category) == "excluded":
+    if object_mode == "excluded":
         return False, "object category excluded from graph"
-    if category_mode(subject.entity_category) == "property":
+    if subject_mode == "property":
         return False, "subject is property/assertion category"
-    if category_mode(obj.entity_category) == "property":
+    if object_mode == "property":
         return False, "object is property/assertion category"
 
     normalized = normalize_predicate(triple.predicate, predicates)

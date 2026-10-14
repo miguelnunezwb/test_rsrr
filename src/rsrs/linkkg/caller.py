@@ -11,9 +11,13 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from typing import Any, Callable, Optional, Protocol, runtime_checkable
 
 DEFAULT_LINKKG_MODEL = "databricks-qwen35-122b-a10b"
+RATE_LIMIT_RETRIES = 6
+RATE_LIMIT_BASE_WAIT_SECONDS = 20
+RATE_LIMIT_MAX_WAIT_SECONDS = 90
 
 
 @runtime_checkable
@@ -36,6 +40,7 @@ class StructuredCaller(Protocol):
 
         Takes system and user prompt strings, model name, and reasoning
         effort level. Returns a dict parsed from the model JSON output.
+        A 429 rate limit waits and retries. Other errors raise at once.
         """
         ...
 
@@ -101,6 +106,31 @@ def _parse_json_content(content: Any) -> dict:
     return parsed
 
 
+def _is_rate_limit_error(exc: BaseException) -> bool:
+    """Return True when the model call hit a 429 rate limit."""
+    name = type(exc).__name__
+    status = getattr(exc, "status_code", 0) or 0
+    return "RateLimit" in name or status == 429
+
+
+def _is_retryable_model_error(exc: BaseException) -> bool:
+    """Return True when the model call should wait and retry."""
+    if _is_rate_limit_error(exc):
+        return True
+    if isinstance(exc, ValueError) and "empty content" in str(exc).lower():
+        return True
+    return False
+
+
+def _rate_limit_wait_seconds(attempt: int) -> int:
+    """Return seconds to wait after a rate limit.
+
+    Attempt 1 waits 20 seconds. Later attempts double, up to 90 seconds.
+    """
+    wait = RATE_LIMIT_BASE_WAIT_SECONDS * (2 ** (attempt - 1))
+    return min(RATE_LIMIT_MAX_WAIT_SECONDS, wait)
+
+
 class ServingCaller:
     """Sequential Databricks Foundation Model caller via OpenAI client.
 
@@ -159,6 +189,8 @@ class ServingCaller:
         mention JSON, but some endpoints still reject unless the user message
         contains it (a ``json.dumps`` payload alone does not). Always append a
         short JSON instruction to the user message.
+        A 429 rate limit or empty model reply waits and retries.
+        Other errors raise at once.
         """
         system_text = system or ""
         user_text = (user or "").rstrip()
@@ -180,9 +212,24 @@ class ServingCaller:
         if effort:
             kwargs["reasoning_effort"] = effort
 
-        response = self._client.chat.completions.create(**kwargs)
-        content = response.choices[0].message.content or ""
-        return _parse_json_content(content)
+        attempts = RATE_LIMIT_RETRIES + 1
+        last_exc: Exception | None = None
+        for attempt in range(1, attempts + 1):
+            try:
+                response = self._client.chat.completions.create(**kwargs)
+                content = response.choices[0].message.content or ""
+                return _parse_json_content(content)
+            except Exception as exc:
+                last_exc = exc
+                if not _is_retryable_model_error(exc) or attempt >= attempts:
+                    raise
+                wait = _rate_limit_wait_seconds(attempt)
+                print(
+                    f"ServingCaller retryable error on attempt {attempt}/{attempts}; "
+                    f"waiting {wait}s ({type(exc).__name__})"
+                )
+                time.sleep(wait)
+        raise last_exc  # pragma: no cover
 
 
 def _host_to_serving_base_url(host: str) -> str:

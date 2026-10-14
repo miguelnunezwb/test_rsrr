@@ -219,6 +219,35 @@ _HYBRID_PREFIXES = (
 _PROPERTY_PREFIXES = ("10.",)
 _EXCLUDED_PREFIXES = ("12.",)
 
+# Full labels and the same labels without the "N. " prefix.
+# The model sometimes omits the number.
+_KNOWN_CATEGORY_MODES: dict[str, ProcessingMode] = {
+    "1. Institutional Actor": "identity",
+    "Institutional Actor": "identity",
+    "2. Governing Instrument": "identity",
+    "Governing Instrument": "identity",
+    "3. Program / Project": "identity",
+    "Program / Project": "identity",
+    "4. Location": "identity",
+    "Location": "identity",
+    "5. Facility / Asset": "identity",
+    "Facility / Asset": "identity",
+    "6. Responsibility Concept": "controlled",
+    "Responsibility Concept": "controlled",
+    "7. Information Resource / System": "hybrid",
+    "Information Resource / System": "hybrid",
+    "8. Financial Resource / Mechanism": "hybrid",
+    "Financial Resource / Mechanism": "hybrid",
+    "9. Process / Transaction Concept": "controlled",
+    "Process / Transaction Concept": "controlled",
+    "10. Infrastructure Attribute / Condition": "property",
+    "Infrastructure Attribute / Condition": "property",
+    "11. Risk / Event / Context": "hybrid",
+    "Risk / Event / Context": "hybrid",
+    "12. Stakeholder / Beneficiary": "excluded",
+    "Stakeholder / Beneficiary": "excluded",
+}
+
 
 @dataclass(frozen=True)
 class OntologyRow:
@@ -317,10 +346,14 @@ def category_mode(category: str) -> ProcessingMode:
     """Map an ontology category string to its processing mode.
 
     Takes a category label with a leading ``N.`` prefix.
+    A known label without the number still maps.
     Returns one of identity, controlled, hybrid, property, or excluded.
-    Raises ValueError when the category prefix is unknown.
+    Raises ValueError when the category is unknown.
     """
     text = (category or "").strip()
+    known = _KNOWN_CATEGORY_MODES.get(text)
+    if known is not None:
+        return known
     for prefix in _IDENTITY_PREFIXES:
         if text.startswith(prefix):
             return "identity"

@@ -145,6 +145,89 @@ def test_serving_caller_raises_on_invalid_json() -> None:
         caller.complete_json("s", "u", model="m", reasoning_effort="low")
 
 
+class _RateLimitError(Exception):
+    def __init__(self, message: str = "rate limit") -> None:
+        super().__init__(message)
+        self.status_code = 429
+
+
+class _FlakyRateLimitCompletions:
+    def __init__(self, fail_times: int, content: str) -> None:
+        self._fail_times = fail_times
+        self._calls = 0
+        self._content = content
+
+    def create(self, **kwargs):  # type: ignore[no-untyped-def]
+        self._calls += 1
+        if self._calls <= self._fail_times:
+            raise _RateLimitError()
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=self._content))]
+        )
+
+
+def test_serving_caller_retries_rate_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sleeps: list[int] = []
+    monkeypatch.setattr("rsrs.linkkg.caller.time.sleep", sleeps.append)
+    completions = _FlakyRateLimitCompletions(2, '{"ok": true}')
+    fake = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    caller = ServingCaller(client=fake)
+    out = caller.complete_json("s", "u", model="m", reasoning_effort="low")
+    assert out == {"ok": True}
+    assert completions._calls == 3
+    assert sleeps == [20, 40]
+
+
+def test_serving_caller_raises_after_rate_limit_retries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("rsrs.linkkg.caller.time.sleep", lambda _s: None)
+    completions = _FlakyRateLimitCompletions(20, '{"ok": true}')
+    fake = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    caller = ServingCaller(client=fake)
+    with pytest.raises(_RateLimitError):
+        caller.complete_json("s", "u", model="m", reasoning_effort="low")
+    from rsrs.linkkg.caller import RATE_LIMIT_RETRIES
+
+    assert completions._calls == RATE_LIMIT_RETRIES + 1
+
+
+def test_serving_caller_does_not_retry_value_error() -> None:
+    caller = ServingCaller(client=_FakeClient("not-json"))
+    with pytest.raises(ValueError, match="not valid JSON"):
+        caller.complete_json("s", "u", model="m", reasoning_effort="low")
+
+
+class _FlakyEmptyCompletions:
+    def __init__(self, empty_times: int, content: str) -> None:
+        self._empty_times = empty_times
+        self._calls = 0
+        self._content = content
+
+    def create(self, **kwargs):  # type: ignore[no-untyped-def]
+        self._calls += 1
+        text = "" if self._calls <= self._empty_times else self._content
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=text))]
+        )
+
+
+def test_serving_caller_retries_empty_content(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sleeps: list[int] = []
+    monkeypatch.setattr("rsrs.linkkg.caller.time.sleep", sleeps.append)
+    completions = _FlakyEmptyCompletions(1, '{"ok": true}')
+    fake = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    caller = ServingCaller(client=fake)
+    out = caller.complete_json("s", "u", model="m", reasoning_effort="low")
+    assert out == {"ok": True}
+    assert completions._calls == 2
+    assert sleeps == [20]
+
+
 def test_resolve_serving_credentials_uses_env(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
