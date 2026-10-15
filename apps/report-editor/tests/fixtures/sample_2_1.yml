@@ -1,0 +1,18 @@
+spec_version: "2.2-draft"
+section_id: "2.1"
+title: "School Infrastructure Institutional Framework"
+sub_sections:
+  - id: national_central_mandates
+    order: 1
+    sub_section_question: "What are national roles?"
+    paragraphs:
+      - id: central_legal_instruments
+        order: 1
+        purpose: Identify legal instruments.
+      - id: central_actor_mandates
+        order: 2
+        purpose: Explain mandates.
+    tables:
+      - id: sample_table
+        position: after_paragraph:central_actor_mandates
+        title: Sample table

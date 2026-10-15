@@ -27,6 +27,10 @@ ACTIVE_IDS = [
     "reporting.table",
     "reporting.write",
     "reporting.edit",
+    "reporting.editor_ai_edit",
+    "reporting.editor_web_research",
+    "reporting.editor_web_incorporate",
+    "reporting.editor_table_ai_edit",
     "diagrams.extract",
     "diagrams.build",
 ]

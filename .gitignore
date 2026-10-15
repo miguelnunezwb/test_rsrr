@@ -9,6 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
+# Node
+node_modules/
+
 # Copilot Instructions
 .github/copilot-instructions.md
 

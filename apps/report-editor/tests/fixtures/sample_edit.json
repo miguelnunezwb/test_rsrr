@@ -1,0 +1,29 @@
+{
+  "artifact_version": "2.2-draft",
+  "country": "NE",
+  "section_id": "2.1",
+  "section_title": "School Infrastructure Institutional Framework",
+  "sub_sections": [
+    {
+      "sub_section_id": "national_central_mandates",
+      "paragraphs": [
+        {
+          "paragraph_id": "central_legal_instruments",
+          "markdown": "**The ministry is named in an order.**[^citation-001] Another claim.[^citation-002]"
+        },
+        {
+          "paragraph_id": "central_actor_mandates",
+          "markdown": "**The DEP defines allocation keys.**[^citation-002]"
+        }
+      ],
+      "tables": [
+        {
+          "table_id": "sample_table",
+          "title": "Sample table",
+          "position": "after_paragraph:central_actor_mandates",
+          "markdown": "| A | B |\n|---|---|\n| 1 | 2[^citation-001] |"
+        }
+      ]
+    }
+  ]
+}

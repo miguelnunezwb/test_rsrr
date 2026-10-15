@@ -1,8 +1,21 @@
-# RSRS Parse Demo — Databricks
+# RSRS Parse Demo for Databricks
 
-A Databricks-based demo for parsing, chunking, retrieving, and analyzing legal and policy documents related to school infrastructure. This creates a document intelligence system for the **Roadmap for Safer and Resilient Schools (RSRS)**.
+This project parses legal and policy documents about school infrastructure. It chunks the text and retrieves relevant passages. It builds a document intelligence system for the Roadmap for Safer and Resilient Schools (RSRS).
 
-The project supports RAG workflows, LINK-KG entity stages on the pipeline, and structured analysis of institutional responsibilities for school infrastructure.
+The pipeline supports retrieval augmented generation (RAG). RAG finds source passages, then a language model writes from those passages. The pipeline also builds a LINK-KG knowledge graph and writes structured sections on institutional responsibilities. A knowledge graph stores facts as connected items.
+
+## Architecture
+
+Source files move through one pipeline.
+
+1. Ingestion loads PDF, DOCX, and XLSX files, parses them, and stores metadata.
+2. Chunking splits each document into short overlapping pieces.
+3. LINK-KG extracts entities and relationships into a knowledge graph.
+4. Retrieval searches a vector index, then can add linked graph facts.
+5. Reporting writes the section from extracted facts, coverage scores, and a table.
+6. Publishing turns the section into Markdown and a Word file.
+
+A local report editor can open the latest Niger drafts in a browser. The editor runs on your computer. It reads local Silver files and stores edits in a local database. See [docs/parse_architecture.md](docs/parse_architecture.md) for the pipeline and [docs/report_editor.md](docs/report_editor.md) for the editor.
 
 ## Project structure
 
@@ -21,16 +34,28 @@ rsrs-parse-demo-databricks/
 │   ├── 70_publishing/       # Markdown, DOCX, diagrams
 │   └── 90_development/      # Environment checks
 ├── src/rsrs/                # Importable helpers (prompting, linkkg, path resolution)
+├── apps/report-editor/      # Local browser editor for Niger section drafts
 ├── assets/                  # Prompts, specifications, templates, examples
-│   └── prompts/registry.yml # Logical prompt ids → versioned files
+│   └── prompts/registry.yml # Logical prompt ids to versioned files
 ├── schemas/ontology/        # Entity and relationship taxonomy CSVs
-├── schemas/contracts/linkkg/# LINK-KG record contracts + unexecuted DDL
+├── schemas/contracts/linkkg/# LINK-KG record contracts and unexecuted DDL
+├── docs/                    # Pipeline architecture and editor guide
 ├── resources/               # Future Databricks job YAML only
 ├── tests/                   # Local unit tests
 ├── tools/                   # Evaluation CLI and archived patch scripts
-├── !source_documents/       # Local source PDFs/DOCX by country (not committed)
-└── .local_data/             # Local generated artifacts (not committed)
+├── !source_documents/       # Local source PDFs and DOCX by country (gitignored)
+└── .local_data/             # Local generated artifacts (gitignored)
 ```
+
+## Local report editor
+
+The editor lives in `apps/report-editor/`. It loads Niger sections 2.1 and 2.2 from Silver JSON on this machine. Edits stay in `.local_data/report-editor/`. Git ignores that folder.
+
+You can type in paragraphs and edit table cells. You can also ask for AI changes and save web research.
+
+AI calls need `OPENAI_API_KEY` in the repo root `.env`. The page still opens when that key is missing. The AI buttons stay off.
+
+How to install, import, and use the screen: [docs/report_editor.md](docs/report_editor.md).
 
 ## Setup
 
@@ -42,7 +67,7 @@ uv sync --group dev
 
 The project targets **Databricks Runtime 17.3 LTS**. Code is intended to run both locally and on Databricks via the VS Code extension.
 
-Shared catalog, schema, table, volume, chunking, and Vector Search constants live in `setup.py`. Pipeline notebooks load them with `%run ../../setup` (the runner uploads `setup.py` as the workspace notebook `setup`).
+Shared catalog, schema, and table names live in `setup.py`. Volume, chunking, and Vector Search settings live there too. Pipeline notebooks load them with `%run ../../setup`. The runner uploads `setup.py` as the workspace notebook `setup`.
 
 ## Notebook pipeline
 
@@ -51,43 +76,53 @@ Paths are relative to `notebooks/`. Orchestrate with `00_orchestration/00_run_pi
 | Notebook | Purpose |
 |---|---|
 | `00_orchestration/00_run_pipeline` | Sync sources and run notebooks via Jobs API serverless |
-| `10_lakehouse/01a_wipe_existing_tables` | Drop Delta tables (opt-in; not in default pipeline) |
+| `10_lakehouse/01a_wipe_existing_tables` | Opt-in Delta table wipe. The default pipeline skips it. |
 | `10_lakehouse/01b_setup_lakehouse` | Create catalog, schema, volumes, tables |
-| `20_ingestion/02_load_local_documents` | Sync local ↔ volume; maintain manifest |
-| `20_ingestion/03_ingest_and_parse` | Parse PDFs/DOCX with `ai_parse_document` |
-| `20_ingestion/04a_process_text` | Clean page text → `silver_document_pages` |
-| `20_ingestion/04b_process_spreadsheets` | Normalize .xlsx → `silver_spreadsheet_sheets` |
-| `20_ingestion/05_process_docs` | LLM metadata extraction → `silver_documents` |
+| `20_ingestion/02_load_local_documents` | Sync local files and the volume; maintain the manifest |
+| `20_ingestion/03_ingest_and_parse` | Parse PDFs and DOCX with `ai_parse_document` |
+| `20_ingestion/04a_process_text` | Clean page text into `silver_document_pages` |
+| `20_ingestion/04b_process_spreadsheets` | Normalize .xlsx into `silver_spreadsheet_sheets` |
+| `20_ingestion/05_process_docs` | LLM metadata extraction into `silver_documents` |
 | `30_chunking/06_create_chunks` | Chunk text with provenance |
 | `40_linkkg/06a_extract_entity_mentions` | Extract entity mentions from every chunked document |
 | `40_linkkg/06b_map_entities` | Map mentions to entities for every chunked document |
 | `40_linkkg/06c_resolve_entity_references` | Resolve entity references in chunk text |
 | `40_linkkg/06d_build_knowledge_graph` | Build gold graph rows for every chunked document |
 | `40_linkkg/06e_visualize_knowledge_graph` | Save one HTML graph per document |
-| `50_retrieval/07_prepare_retrieval_chunks` | Embed chunks; build/sync vector index |
-| `50_retrieval/08_retrieve` | Section retrieval → local Silver JSON (optional graph expansion) |
-| `60_reporting/09_generate_sections` | Extract → actors → coverage → table → write → edit |
+| `50_retrieval/07_prepare_retrieval_chunks` | Embed chunks; build and sync the vector index |
+| `50_retrieval/08_retrieve` | Section retrieval into local Silver JSON, with optional graph expansion |
+| `60_reporting/09_generate_sections` | Extract, then coverage, table, write, and edit |
 | `70_publishing/10_assemble_markdown` | Gold Markdown with notes |
-| `70_publishing/11_convert_to_doc` | Markdown → DOCX |
-| `70_publishing/12_create_document` | Assemble full report document |
+| `70_publishing/11_convert_to_doc` | Markdown to DOCX |
+| `70_publishing/12_create_document` | Assemble the full report document |
 | `70_publishing/13_create_diagrams` | Institutional diagrams |
 
-Prompts are selected by logical id from `assets/prompts/registry.yml`. Do not hard-code prompt paths or auto-load from `assets/prompts/retired/`.
+Prompts are selected by logical id from `assets/prompts/registry.yml`. Active ids point at the current prompt files. Retired files stay under `assets/prompts/retired/`.
 
 ## Multi-country support
 
-Source documents are organised by **ISO 3166-1 alpha-2 country code** (e.g. `BF` for Burkina Faso, `ML` for Mali). The country mapping lives in `!source_documents/countries.csv`. To add a new country, add a row to that CSV and create a matching subfolder — the pipeline will detect it automatically on the next run of `02_load_local_documents`.
+Source documents are organised by **ISO 3166-1 alpha-2 country code**. Examples are `BF` for Burkina Faso, `ML` for Mali, and `NE` for Niger.
+
+The country mapping lives in `!source_documents/countries.csv`. To add a new country, add a row to that CSV and create a matching subfolder. The pipeline detects it on the next run of `02_load_local_documents`.
 
 ## Local tests
+
+Python tests:
 
 ```bash
 uv run pytest tests/unit -q
 ```
 
+Editor tests, from `apps/report-editor/`:
+
+```bash
+npm test
+```
+
 ## Reference material
 
-A local LINK-KG research snapshot may live under `reference/third_party/linkkg/` (gitignored). See [docs/third_party_linkkg.md](docs/third_party_linkkg.md). Do not import it from production code.
+A local LINK-KG research snapshot may live under `reference/third_party/linkkg/`. Git ignores `reference/`. Do not import that snapshot from production code.
 
-RSRS LINK-KG lives under `src/rsrs/linkkg/`, `notebooks/40_linkkg/`, and `assets/prompts/linkkg/` (experimental registry ids). Notebooks `06a` through `06e` run on the pipeline after chunking and before retrieval. See [docs/linkkg_stages.md](docs/linkkg_stages.md).
+RSRS LINK-KG lives under `src/rsrs/linkkg/`, `notebooks/40_linkkg/`, and `assets/prompts/linkkg/`. Those prompt ids are experimental. Notebooks `06a` through `06e` run on the pipeline after chunking and before retrieval. Stage details are in [docs/parse_architecture.md](docs/parse_architecture.md).
 
-After vector search, notebook `08_retrieve` can walk `gold_kg_*` from seed chunk IDs and attach linked chunks plus graph fact lines to the retrieval JSON. Notebook `09` can pass those facts into extract as hints. See [docs/graph_retrieval_expansion.md](docs/graph_retrieval_expansion.md).
+After vector search, notebook `08_retrieve` can walk `gold_kg_*` from seed chunk ids. It attaches linked chunks and graph fact lines to the retrieval JSON. Notebook `09` can pass those facts into extract as hints.

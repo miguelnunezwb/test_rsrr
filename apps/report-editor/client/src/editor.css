@@ -1,0 +1,147 @@
+.report-page {
+  background: var(--bs-body-bg);
+  min-height: 100vh;
+  overflow-anchor: none;
+}
+
+.container.report-column {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.report-table-wrap {
+  overflow-x: auto;
+}
+
+.paragraph-editor,
+.table-cell-editor {
+  font-family: var(--bs-body-font-family);
+  color: var(--bs-body-color);
+  line-height: 1.65;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%232c3e50' d='M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/%3E%3C/svg%3E") 2 22, text;
+}
+
+.paragraph-editor {
+  min-height: 4.5rem;
+  padding: 0.5rem;
+}
+
+.paragraph-editor:focus {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
+}
+
+.paragraph-editor p {
+  margin: 0;
+}
+
+.citation-wrap {
+  display: inline;
+}
+
+.citation-chip {
+  display: inline-block;
+  border: 0;
+  background: transparent;
+  color: var(--bs-primary);
+  font-size: 0.75em;
+  font-weight: 700;
+  vertical-align: super;
+  line-height: 1;
+  padding: 0 0.15rem;
+  cursor: pointer;
+}
+
+.citation-chip-web {
+  color: var(--bs-info);
+}
+
+.citation-popover {
+  max-width: 28rem;
+}
+
+.citation-close {
+  color: #2c3e50;
+  background: transparent;
+  border: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+  opacity: 1;
+}
+
+.citation-close:hover {
+  color: #000;
+}
+
+.report-table {
+  width: 100%;
+}
+
+.report-table th,
+.report-table td {
+  white-space: normal;
+  vertical-align: top;
+  padding: 0.75rem;
+  min-width: 8rem;
+}
+
+.table-cell-editor {
+  min-height: 2.5rem;
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+}
+
+.table-cell-editor:focus {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.cell-bullet {
+  position: relative;
+  padding-left: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.cell-bullet::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+}
+
+.cell-line {
+  margin-bottom: 0.15rem;
+}
+
+.table-row-actions {
+  width: 6rem;
+  white-space: nowrap;
+}
+
+.save-indicator {
+  font-size: 0.8rem;
+  margin-top: 0.75rem;
+}
+
+.ai-proposal {
+  white-space: pre-wrap;
+}
+
+.ai-message p {
+  margin-bottom: 0.75rem;
+}
+
+.ai-message p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-message ul,
+.ai-message ol {
+  padding-left: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.ai-message a {
+  overflow-wrap: anywhere;
+}
