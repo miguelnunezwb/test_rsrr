@@ -46,6 +46,7 @@ def seed_controlled_concepts(
     ontology: Ontology,
     *,
     provenance: Provenance,
+    category_numbers: Sequence[str] | None = None,
 ) -> list[CanonicalEntity]:
     """Seed controlled concept nodes from the ontology.
 
@@ -55,13 +56,19 @@ def seed_controlled_concepts(
     Categories 6 and 9 are fully controlled. Hybrid categories 7, 8, and 11
     seed schema labels only. Named instances come later from mentions.
     Categories 10 and 12 are never seeded.
+    When *category_numbers* is set, only those category numbers are seeded.
     """
     seen: set[str] = set()
     seeded: list[CanonicalEntity] = []
+    wanted = None
+    if category_numbers is not None:
+        wanted = {str(n).strip() for n in category_numbers if str(n).strip()}
 
     for row in ontology.rows:
         cat = row.entity_category
         if not _should_seed_row(cat):
+            continue
+        if wanted is not None and category_number(cat) not in wanted:
             continue
 
         mode = category_mode(cat)

@@ -31,16 +31,7 @@ Import expects these files under the repo root:
 - `.local_data/silver/tables/NE_2_1_table.json`
 - `.local_data/silver/tables/NE_2_2_table.json`
 
-If a file is only in the Databricks workspace, export it into the matching local path. Replace `<workspace files folder>` with the bundle `files` folder for your user.
-
-```text
-databricks workspace export \
-  "<workspace files folder>/.local_data/silver/editing/NE_2_2_edit.json" \
-  --file ".local_data/silver/editing/NE_2_2_edit.json" \
-  --format AUTO
-```
-
-Repeat that command for each missing coverage, citations, and tables file. Do the same for section 2.1 when those files are missing too.
+After notebook 09, run Step 6 in `notebooks/00_orchestration/00_run_pipeline.ipynb` with `DOWNLOAD_SILVER = True`. That step copies the eight files from the workspace files folder onto this machine.
 
 ## Start the app
 

@@ -103,6 +103,7 @@ from rsrs.linkkg.stage_a import (
     validate_mentions,
 )
 from rsrs.linkkg.stage_b import (
+    map_category_stream,
     mapping_canonical_id,
     normalize_concept,
     update_memory,
@@ -216,6 +217,7 @@ __all__ = [
     "normalize_span_text",
     "validate_mentions",
     # Stage B
+    "map_category_stream",
     "mapping_canonical_id",
     "normalize_concept",
     "update_memory",

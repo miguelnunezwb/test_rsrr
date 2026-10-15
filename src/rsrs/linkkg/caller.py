@@ -15,9 +15,9 @@ import time
 from typing import Any, Callable, Optional, Protocol, runtime_checkable
 
 DEFAULT_LINKKG_MODEL = "databricks-qwen35-122b-a10b"
-RATE_LIMIT_RETRIES = 6
-RATE_LIMIT_BASE_WAIT_SECONDS = 20
-RATE_LIMIT_MAX_WAIT_SECONDS = 90
+RATE_LIMIT_RETRIES = 10
+RATE_LIMIT_BASE_WAIT_SECONDS = 30
+RATE_LIMIT_MAX_WAIT_SECONDS = 180
 
 
 @runtime_checkable
@@ -125,7 +125,7 @@ def _is_retryable_model_error(exc: BaseException) -> bool:
 def _rate_limit_wait_seconds(attempt: int) -> int:
     """Return seconds to wait after a rate limit.
 
-    Attempt 1 waits 20 seconds. Later attempts double, up to 90 seconds.
+    Attempt 1 waits 30 seconds. Later attempts double, up to 180 seconds.
     """
     wait = RATE_LIMIT_BASE_WAIT_SECONDS * (2 ** (attempt - 1))
     return min(RATE_LIMIT_MAX_WAIT_SECONDS, wait)

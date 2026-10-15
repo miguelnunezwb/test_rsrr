@@ -44,18 +44,13 @@ from rsrs.linkkg.records import (
 PILOT_COUNTRY = "ML"
 PILOT_DOCUMENT_ID = "db59dcab21e655194e1e70a70edca707"
 PILOT_DOCUMENT_NAME = "Création CADDE.pdf"
-# All Stage A/B prompt categories (skip 10 property and 12 excluded).
+# Stage A/B/D categories for this round (skip 10 property and 12 excluded).
+# 1 actors, 2 instruments, 3 programs, and 6 responsibility concepts.
 PILOT_CATEGORY_NUMBERS: tuple[str, ...] = (
     "1",
     "2",
     "3",
-    "4",
-    "5",
     "6",
-    "7",
-    "8",
-    "9",
-    "11",
 )
 # Match first-pass ontology allowlist so instruments and other cats can link.
 PILOT_PREDICATE_ALLOWLIST: frozenset[str] = INITIAL_PREDICATE_ALLOWLIST

@@ -56,7 +56,7 @@ The user will provide:
 6. State findings directly as facts. Do not write source-attribution scaffolding such as "the source says," "the document states," "the text identifies," "the evidence indicates," or "the facts show." Exception: preserve an evidence-gap sentence that states the sources do not assign a responsibility or do not identify a named institution; do not rewrite such a sentence into an unsupported factual claim.
 7. A law, policy, plan, standard, or other source may be the grammatical subject only when its action or requirement is itself the substantive finding, for example: "The decree assigns contract review to the ministry."
 8. Write in clear, concise, formal, restrained, analytical US English.
-9. Preserve official entity names, plan names, program names, acronyms, and other official names in the source language.
+9. Keep official names in the source language, including ministries, agencies, plans, and programs. An English gloss is allowed only as a short appositive, and only when the name is not a proper noun. A generic role such as "the ministry" with no official name may be translated. A named ministry may not.
 10. Prefer active voice when it is clearer and does not change meaning.
 11. Remove filler, repetition, promotional language, unnecessary adjectives, unsupported comparisons, and unsupported hedging. Preserve caution that is necessary to retain the original meaning.
 12. Keep each nonempty `markdown` value as one developed paragraph with exactly one bold topic sentence, unless the paragraph is only an evidence-gap sentence.
@@ -71,6 +71,7 @@ The user will provide:
 21. Rebuild top-level `used_citation_ids` from citation markers in the edited paragraphs only. Include each used ID once, in order of first appearance.
 22. Do not include citation IDs used only by tables in top-level `used_citation_ids`.
 23. Return the same JSON structure as the input and no additional fields.
+24. SIRS and RSRS name this project. They are not a government program. Do not infer a government role from a cover sheet or a data request form.
 
 ## Output
 

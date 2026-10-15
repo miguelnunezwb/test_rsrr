@@ -6,7 +6,10 @@ Also normalizes controlled concept surfaces to ontology entity ids.
 
 from __future__ import annotations
 
+import json
 import re
+from dataclasses import asdict, replace
+from typing import Any, Mapping, Sequence
 
 from rsrs.linkkg.ontology import Ontology, category_mode
 from rsrs.linkkg.provenance import concept_entity_id, deterministic_id
@@ -361,3 +364,192 @@ def normalize_concept(
                 # Use the canonical ontology entity label for the id.
                 return concept_entity_id(category, row.entity)
     return None
+
+
+def map_category_stream(
+    *,
+    document_id: str,
+    country: str,
+    entity_category: str,
+    mentions_by_chunk: Mapping[str, Sequence[Mapping[str, Any]]],
+    chunk_meta: Mapping[str, Mapping[str, Any]],
+    ontology: Ontology,
+    prompt_id: str,
+    prompt_rendered: str,
+    prompt_fingerprint: str,
+    caller: Any,
+    model: str,
+    reasoning_effort: str,
+    administrative_levels: Sequence[str],
+    source_language: str,
+    output_language: str,
+    project_context_fingerprint: str,
+    locale_fingerprint: str,
+    ontology_fingerprint: str,
+    input_table_version: str,
+    debug: bool = False,
+) -> tuple[list[dict], list[dict], list[dict]]:
+    """Map mentions for one document and one entity category.
+
+    Takes mentions grouped by chunk id and chunk metadata for this stream.
+    Processes chunks in page, then character start, then chunk id order.
+    Identity memory is created here and chains only inside this stream.
+
+    Returns mapping row dicts, memory row dicts, and optional debug rows.
+    """
+    from rsrs.linkkg.pipeline import (
+        mapping_to_row,
+        memory_to_row,
+        parse_mappings_payload,
+    )
+    from rsrs.linkkg.provenance import build_provenance
+
+    mode = category_mode(entity_category)
+    ontology_entities = [
+        {
+            "entity_sub_category": r.entity_sub_category,
+            "entity": r.entity,
+            "optional_labels": r.optional_labels,
+            "optional_definition": r.optional_definition,
+        }
+        for r in ontology.rows_for_category(entity_category)
+    ]
+    memory = IdentityMemory(
+        country=country,
+        document_id=document_id,
+        entity_category=entity_category,
+        processing_mode=mode,
+        ontology_fingerprint=ontology_fingerprint,
+        prompt_fingerprint=prompt_fingerprint,
+        model=model,
+        reasoning_effort=reasoning_effort,
+        version="",
+        entities=(),
+        after_chunk_id=None,
+    )
+    chunk_ids = sorted(
+        mentions_by_chunk.keys(),
+        key=lambda cid: (
+            chunk_meta.get(cid, {}).get("page_start") or 0,
+            chunk_meta.get(cid, {}).get("chunk_char_start") or 0,
+            cid,
+        ),
+    )
+    print(
+        f"Mapping {document_id} category {entity_category!r}: "
+        f"{len(chunk_ids)} chunks with mentions"
+    )
+    mapping_rows: list[dict] = []
+    memory_rows: list[dict] = []
+    debug_rows: list[dict] = []
+    for chunk_id in chunk_ids:
+        chunk_mentions = list(mentions_by_chunk[chunk_id])
+        meta = chunk_meta.get(chunk_id) or {}
+        mentions_payload = []
+        for m in chunk_mentions:
+            mentions_payload.append(
+                {
+                    "mention_id": m["mention_id"],
+                    "surface_text": m["surface_text"],
+                    "char_start": m["char_start"],
+                    "char_end": m["char_end"],
+                    "entity_category": m["entity_category"],
+                    "entity_sub_category": m["entity_sub_category"],
+                    "processing_mode": m["processing_mode"],
+                    "mention_kind": m.get("mention_kind") or "",
+                    "description": m.get("description") or "",
+                    "confidence": m.get("confidence"),
+                    "candidate_concept_id": m.get("candidate_concept_id"),
+                }
+            )
+        memory_payload = {
+            "version": memory.version,
+            "entities": [asdict(e) for e in memory.entities],
+            "after_chunk_id": memory.after_chunk_id,
+        }
+        user_payload = {
+            "chunk_id": chunk_id,
+            "document_id": document_id,
+            "country": meta.get("country") or country,
+            "chunk_text": meta.get("chunk_text") or "",
+            "entity_category": entity_category,
+            "processing_mode": mode,
+            "mentions": mentions_payload,
+            "identity_memory": memory_payload,
+            "ontology_entities": ontology_entities,
+            "administrative_levels": list(administrative_levels),
+            "source_language": source_language,
+            "output_language": output_language,
+        }
+        defaults = build_provenance(
+            prompt_id=prompt_id,
+            prompt_fingerprint=prompt_fingerprint,
+            project_context_fingerprint=project_context_fingerprint,
+            locale_fingerprint=locale_fingerprint,
+            model=model,
+            reasoning_effort=reasoning_effort,
+            ontology_fingerprint=ontology_fingerprint,
+            predicate_fingerprint="",
+            input_table_version=input_table_version,
+            memory_version=memory.version or None,
+        )
+        raw = caller.complete_json(
+            prompt_rendered,
+            json.dumps(user_payload, ensure_ascii=False),
+            model=model,
+            reasoning_effort=reasoning_effort,
+        )
+        if debug:
+            debug_rows.append(
+                {
+                    "chunk_id": chunk_id,
+                    "document_id": document_id,
+                    "entity_category": entity_category,
+                    "prompt_id": prompt_id,
+                    "mentions": mentions_payload,
+                    "identity_memory": memory_payload,
+                    "raw_response": raw,
+                }
+            )
+        mappings, entities = parse_mappings_payload(
+            raw,
+            defaults=defaults,
+            memory_version=memory.version or "",
+        )
+        if mode in ("controlled", "hybrid"):
+            by_mid = {m["mention_id"]: m for m in chunk_mentions}
+            fixed_mappings = []
+            for mp in mappings:
+                if mp.status == "mapped" and mp.canonical_entity_id:
+                    fixed_mappings.append(mp)
+                    continue
+                surface = (by_mid.get(mp.mention_id) or {}).get("surface_text") or ""
+                concept_id = normalize_concept(
+                    surface, ontology=ontology, category=entity_category
+                )
+                if concept_id:
+                    fixed_mappings.append(
+                        replace(
+                            mp,
+                            status="mapped",
+                            canonical_entity_id=concept_id,
+                        )
+                    )
+                else:
+                    fixed_mappings.append(mp)
+            mappings = fixed_mappings
+
+        memory = update_memory(
+            memory, mappings, entities, after_chunk_id=chunk_id
+        )
+        for mp in mappings:
+            mapping_rows.append(
+                mapping_to_row(
+                    mp,
+                    chunk_id=chunk_id,
+                    document_id=document_id,
+                    entity_category=entity_category,
+                )
+            )
+        memory_rows.append(memory_to_row(memory))
+    return mapping_rows, memory_rows, debug_rows

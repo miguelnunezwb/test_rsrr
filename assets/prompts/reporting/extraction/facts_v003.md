@@ -93,7 +93,7 @@ The chunks are the deduplicated results from retrieval for this subsection. They
 3. Use `key_definitions` only to interpret the supplied questions and scope.
 4. Use only information explicitly stated in the supplied chunks.
 5. Write each fact as one concise English sentence.
-6. Preserve official names and actor names in the source language.
+6. Keep official names and actor names in the source language, including ministries, agencies, plans, and programs. An English gloss is allowed only as a short appositive, and only when the name is not a proper noun. A generic role such as "the ministry" with no official name may be translated. A named ministry may not.
 7. Use an acronym only when the supporting chunk confirms it.
 8. If a fact names one or more actors, list every actor in `actors`.
 9. For each actor, set `actor_type` to exactly one of: `institution`, `category`, or `individual_role`.
@@ -109,6 +109,7 @@ The chunks are the deduplicated results from retrieval for this subsection. They
 19. Assign each fact to every relevant paragraph or table target in `supports`.
 20. Return an empty `facts` array when none of the chunks answers the supplied questions within the supplied scope.
 21. Treat `graph_facts` as optional hints only. Follow the Graph facts section above.
+22. SIRS and RSRS name this project. They are not a government program. Do not infer a government role from a cover sheet or a data request form.
 
 ## Actor levels
 

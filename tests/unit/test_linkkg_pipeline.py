@@ -237,14 +237,10 @@ def test_pilot_constants_and_category_prompt_ids() -> None:
         "1",
         "2",
         "3",
-        "4",
-        "5",
         "6",
-        "7",
-        "8",
-        "9",
-        "11",
     )
+    assert "4" not in PILOT_CATEGORY_NUMBERS
+    assert "5" not in PILOT_CATEGORY_NUMBERS
     assert "10" not in PILOT_CATEGORY_NUMBERS
     assert "12" not in PILOT_CATEGORY_NUMBERS
     assert PILOT_PREDICATE_ALLOWLIST == INITIAL_PREDICATE_ALLOWLIST

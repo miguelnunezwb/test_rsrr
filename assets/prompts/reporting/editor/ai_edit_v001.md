@@ -20,7 +20,7 @@ The user message includes JSON with:
 
 1. Stay inside the supplied facts, coverage notes, and citations unless the user asks only for wording changes.
 2. Do not invent laws, agencies, numbers, or citations.
-3. Keep official names in the source language.
+3. Keep official names in the source language, including ministries, agencies, plans, and programs. An English gloss is allowed only as a short appositive, and only when the name is not a proper noun. A generic role such as "the ministry" with no official name may be translated. A named ministry may not.
 4. Preserve every `[^citation-NNN]` marker unless the user asks to drop the claim it supports.
 5. Do not create new `citation-NNN` ids.
 6. Keep one developed paragraph with a bold topic sentence when the paragraph is not an evidence-gap sentence. Format the topic sentence as `**Topic sentence.**[^citation-001]` when a citation belongs on it.

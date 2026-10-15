@@ -4,6 +4,7 @@ import {
   REPORT_VERSIONS_SQL,
   getVersion,
   saveVersion,
+  preferredRunStamp,
   toRunStamp,
   uniqueVersionName,
 } from "../server/src/versions.ts";
@@ -14,6 +15,18 @@ describe("toRunStamp", () => {
       "20261002T061200Z",
     );
     expect(toRunStamp("2026-10-02T06:12:00Z")).toBe("20261002T061200Z");
+  });
+});
+
+describe("preferredRunStamp", () => {
+  it("keeps the later generate time when an old run file is also present", () => {
+    expect(
+      preferredRunStamp([
+        "2026-10-04T23:04:22.991799+00:00",
+        "2026-10-15T14:47:37.786200+00:00",
+        "2026-10-15T14:50:28.807768+00:00",
+      ]),
+    ).toBe("20261015T145028Z");
   });
 });
 

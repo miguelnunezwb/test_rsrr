@@ -16,6 +16,7 @@ from rsrs.linkkg.records import (
     MentionMapping,
 )
 from rsrs.linkkg.stage_b import (
+    map_category_stream,
     mapping_canonical_id,
     normalize_concept,
     update_memory,
@@ -327,3 +328,171 @@ def test_consolidate_acronym_and_explicit_identity() -> None:
     )
     assert len(linked) == 1
     assert linked[0].entity_id == "x1"
+
+
+class _FakeStageBCaller:
+    """Record chunk ids and return one mapped entity per call."""
+
+    def __init__(self) -> None:
+        self.chunk_ids: list[str] = []
+        self.memory_versions: list[str] = []
+
+    def complete_json(self, system, user, *, model, reasoning_effort):
+        import json
+
+        payload = json.loads(user)
+        chunk_id = payload["chunk_id"]
+        category = payload["entity_category"]
+        self.chunk_ids.append(chunk_id)
+        self.memory_versions.append(
+            str((payload.get("identity_memory") or {}).get("version") or "")
+        )
+        mention = payload["mentions"][0]
+        entity_id = f"{category}::{chunk_id}"
+        return {
+            "mappings": [
+                {
+                    "mention_id": mention["mention_id"],
+                    "status": "mapped",
+                    "canonical_entity_id": entity_id,
+                    "confidence": 0.9,
+                    "evidence_basis": "exact_name",
+                }
+            ],
+            "entities": [
+                {
+                    "entity_id": entity_id,
+                    "canonical_name": mention["surface_text"],
+                    "entity_category": category,
+                    "entity_sub_category": mention["entity_sub_category"],
+                    "processing_mode": mention["processing_mode"],
+                    "node_origin": "extracted_instance",
+                    "status": "provisional",
+                    "source_mention_ids": [mention["mention_id"]],
+                    "source_chunk_ids": [chunk_id],
+                }
+            ],
+        }
+
+
+def _mention_row(
+    mention_id: str,
+    surface: str,
+    *,
+    category: str,
+    chunk_id: str,
+) -> dict:
+    return {
+        "mention_id": mention_id,
+        "surface_text": surface,
+        "char_start": 0,
+        "char_end": len(surface),
+        "entity_category": category,
+        "entity_sub_category": "Institution or public body",
+        "processing_mode": "identity",
+        "mention_kind": "name",
+        "description": "",
+        "confidence": 0.9,
+        "candidate_concept_id": None,
+        "chunk_id": chunk_id,
+    }
+
+
+def test_map_category_stream_keeps_chunk_order_and_isolates_memory() -> None:
+    ontology = load_ontology(REPO_ROOT)
+    cat_a = CAT_ACTOR
+    cat_b = "2. Governing Instrument"
+    chunk_meta = {
+        "c-late": {
+            "page_start": 2,
+            "chunk_char_start": 0,
+            "chunk_text": "later chunk",
+            "country": "NE",
+            "document_id": "doc-a",
+        },
+        "c-early": {
+            "page_start": 1,
+            "chunk_char_start": 0,
+            "chunk_text": "early chunk",
+            "country": "NE",
+            "document_id": "doc-a",
+        },
+        "c-other": {
+            "page_start": 1,
+            "chunk_char_start": 0,
+            "chunk_text": "other doc",
+            "country": "NE",
+            "document_id": "doc-b",
+        },
+    }
+    caller_a = _FakeStageBCaller()
+    caller_b = _FakeStageBCaller()
+    shared_kwargs = dict(
+        ontology=ontology,
+        prompt_rendered="return json",
+        prompt_fingerprint="pf",
+        model="test-model",
+        reasoning_effort="medium",
+        administrative_levels=("national",),
+        source_language="fr",
+        output_language="en",
+        project_context_fingerprint="proj",
+        locale_fingerprint="loc",
+        ontology_fingerprint="of",
+        input_table_version="v0",
+        debug=False,
+    )
+    map_a, mem_a, _ = map_category_stream(
+        document_id="doc-a",
+        country="NE",
+        entity_category=cat_a,
+        mentions_by_chunk={
+            "c-late": [
+                _mention_row("m-late", "MEN", category=cat_a, chunk_id="c-late")
+            ],
+            "c-early": [
+                _mention_row("m-early", "MEP", category=cat_a, chunk_id="c-early")
+            ],
+        },
+        chunk_meta=chunk_meta,
+        prompt_id="linkkg.stage_b.actors",
+        caller=caller_a,
+        **shared_kwargs,
+    )
+    map_b, mem_b, _ = map_category_stream(
+        document_id="doc-b",
+        country="NE",
+        entity_category=cat_b,
+        mentions_by_chunk={
+            "c-other": [
+                _mention_row(
+                    "m-other", "Arrêté", category=cat_b, chunk_id="c-other"
+                )
+            ],
+        },
+        chunk_meta=chunk_meta,
+        prompt_id="linkkg.stage_b.instruments",
+        caller=caller_b,
+        **shared_kwargs,
+    )
+
+    assert caller_a.chunk_ids == ["c-early", "c-late"]
+    assert caller_a.memory_versions[0] == ""
+    assert caller_a.memory_versions[1] != ""
+    assert [row["chunk_id"] for row in map_a] == ["c-early", "c-late"]
+    assert all(row["entity_category"] == cat_a for row in map_a)
+    assert all(row["document_id"] == "doc-a" for row in map_a)
+    assert all(row["document_id"] == "doc-b" for row in map_b)
+    assert all(row["entity_category"] == cat_b for row in map_b)
+    a_entity_ids = {
+        row["canonical_entity_id"] for row in map_a if row["canonical_entity_id"]
+    }
+    b_entity_ids = {
+        row["canonical_entity_id"] for row in map_b if row["canonical_entity_id"]
+    }
+    assert a_entity_ids.isdisjoint(b_entity_ids)
+    assert mem_a[-1]["document_id"] == "doc-a"
+    assert mem_a[-1]["entity_category"] == cat_a
+    assert mem_b[-1]["document_id"] == "doc-b"
+    assert mem_b[-1]["entity_category"] == cat_b
+    assert mem_a[-1]["memory_version"] != mem_b[-1]["memory_version"]

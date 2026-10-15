@@ -81,6 +81,10 @@ Notebooks should:
 - Keep Databricks workspace paths, catalog names, schema names, volume names, and endpoints configurable via `setup.py` and notebook parameters.
 - Preserve the existing vector endpoint, index, and embedding model constants in `setup.py` unless evaluation supports a deliberate change.
 
+## Pipeline job runs
+
+The runner submits one notebook at a time with `jobs.submit`. Before a new submit, list active runs for that notebook. Cancel any run that is pending, running, terminating, or waiting to retry. If a run fails because of a code error, cancel the remote run before editing and submitting again. Do not start a second runner while a job for the same notebook is still going.
+
 ## RAG and document-processing conventions
 
 The core workflow follows this order:

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { silverRunPath } from "./paths.ts";
+import { silverPath, silverRunPath } from "./paths.ts";
 
 export type VersionSource = "run" | "user";
 
@@ -43,6 +43,19 @@ export function toRunStamp(input?: string | Date | null): string {
   return `${moment.toISOString().slice(0, 19).replace(/[-:]/g, "")}Z`;
 }
 
+export function preferredRunStamp(candidates: Iterable<string>): string {
+  const stamps: string[] = [];
+  for (const raw of candidates) {
+    const text = String(raw || "").trim();
+    if (!text) continue;
+    const moment = new Date(text);
+    if (Number.isNaN(moment.getTime())) continue;
+    stamps.push(toRunStamp(moment));
+  }
+  if (!stamps.length) return toRunStamp();
+  return stamps.reduce((latest, stamp) => (stamp > latest ? stamp : latest));
+}
+
 export function uniqueVersionName(
   base: string,
   existing: Iterable<string>,
@@ -56,20 +69,41 @@ export function uniqueVersionName(
   return `${base}_${number}`;
 }
 
+function collectEditTimestamps(country: string, sectionFs: string): string[] {
+  const file = silverPath("editing", country, sectionFs);
+  if (!fs.existsSync(file)) return [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, "utf8")) as {
+      sub_sections?: Array<{ _meta?: { call_ts_end?: string } }>;
+    };
+    const out: string[] = [];
+    for (const sub of raw.sub_sections || []) {
+      const stamp = sub._meta?.call_ts_end;
+      if (stamp) out.push(stamp);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 export function readSilverRunStamp(country: string): string {
+  const candidates: string[] = [];
   for (const sectionFs of ["2_1", "2_2"]) {
     const file = silverRunPath(country, sectionFs);
-    if (!fs.existsSync(file)) continue;
-    try {
-      const raw = JSON.parse(fs.readFileSync(file, "utf8")) as {
-        run_timestamp?: string;
-      };
-      if (raw.run_timestamp) return toRunStamp(raw.run_timestamp);
-    } catch {
-      continue;
+    if (fs.existsSync(file)) {
+      try {
+        const raw = JSON.parse(fs.readFileSync(file, "utf8")) as {
+          run_timestamp?: string;
+        };
+        if (raw.run_timestamp) candidates.push(raw.run_timestamp);
+      } catch {
+        // Skip a broken run file and keep looking at edit timestamps.
+      }
     }
+    candidates.push(...collectEditTimestamps(country, sectionFs));
   }
-  return toRunStamp();
+  return preferredRunStamp(candidates);
 }
 
 export function listVersionNames(

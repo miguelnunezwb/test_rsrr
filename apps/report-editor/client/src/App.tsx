@@ -133,10 +133,11 @@ function ReportView({
   const [versions, setVersions] = useState<ReportVersionSummary[]>(
     data.versions || [],
   );
-  const [selectedVersionId, setSelectedVersionId] = useState(
-    (data.versions || [])[0]?.id || "",
-  );
-  const initialVersionId = (data.versions || [])[0]?.id || "";
+  const initialVersionId =
+    (data.versions || []).find((version) => version.source === "run")?.id ||
+    (data.versions || [])[0]?.id ||
+    "";
+  const [selectedVersionId, setSelectedVersionId] = useState(initialVersionId);
   const [baseline, setBaseline] = useState<VersionMaps>(() => mapsFromReport(data));
   const [loadedMaps, setLoadedMaps] = useState<VersionMaps>(() =>
     mapsFromReport(data),

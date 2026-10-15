@@ -177,7 +177,7 @@ def test_serving_caller_retries_rate_limit(
     out = caller.complete_json("s", "u", model="m", reasoning_effort="low")
     assert out == {"ok": True}
     assert completions._calls == 3
-    assert sleeps == [20, 40]
+    assert sleeps == [30, 60]
 
 
 def test_serving_caller_raises_after_rate_limit_retries(
@@ -225,7 +225,7 @@ def test_serving_caller_retries_empty_content(
     out = caller.complete_json("s", "u", model="m", reasoning_effort="low")
     assert out == {"ok": True}
     assert completions._calls == 2
-    assert sleeps == [20]
+    assert sleeps == [30]
 
 
 def test_resolve_serving_credentials_uses_env(

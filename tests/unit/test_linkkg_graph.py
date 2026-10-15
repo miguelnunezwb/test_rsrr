@@ -122,6 +122,12 @@ def test_seed_controlled_concepts_excludes_categories_10_and_12() -> None:
     assert "6" in numbers
     assert "9" in numbers
 
+    limited = seed_controlled_concepts(
+        ontology, provenance=_prov(), category_numbers=("1", "2", "3", "6")
+    )
+    limited_numbers = {e.entity_category.split(".", 1)[0] for e in limited}
+    assert limited_numbers == {"6"}
+
     # Deterministic concept ids match provenance helper.
     sample = seeded[0]
     assert sample.entity_id == concept_entity_id(
