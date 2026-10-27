@@ -203,7 +203,7 @@ Notebook `40_linkkg/06e_visualize_knowledge_graph` saves one HTML graph per docu
 
 ## Retrieval: vector search
 
-Notebook `50_retrieval/07_prepare_retrieval_chunks` embeds chunks and syncs the vector index. The index name is `rsrs_dev.parse_docs.qwen3_0_6b_v2`. The embedding model is `databricks-qwen3-embedding-0-6b`.
+Notebook `50_retrieval/07_prepare_retrieval_chunks` embeds chunks and syncs the vector index. The index is a searchable catalog of document pages. Its name is `rsrs_dev.parse_docs.qwen3_0_6b_v2`. The embedding model is `databricks-qwen3-embedding-0-6b`. The index is triggered. Writing gold rows does not refresh it. Notebook 07 must call `sync()` when gold content changes, even if the row count looks the same. It then probes by document id. A failed index pipeline stops the run.
 
 Notebook `50_retrieval/08_retrieve` queries that index from the section YAML. A YAML file holds the section questions and writing rules. Queries can include:
 
@@ -212,7 +212,7 @@ Notebook `50_retrieval/08_retrieve` queries that index from the section YAML. A 
 - Paragraph questions
 - Optional evidence tier and neighbor passes
 
-Evidence tiers weight results by source type. Legislation ranks above policy, and policy ranks above technical notes. Results are pooled and deduplicated for each subsection.
+Evidence tiers weight results by source type. Legislation ranks above policy, and policy ranks above technical notes. Small law corpora load from gold with SQL. If gold has chunks for a declared tier and retrieval keeps none, notebook 08 fails and does not write the JSON. Results are pooled and deduplicated for each subsection.
 
 ## Retrieval: knowledge graph expansion
 
