@@ -40,7 +40,6 @@ rsrs-parse-demo-databricks/
 ├── schemas/ontology/        # Entity and relationship taxonomy CSVs
 ├── schemas/contracts/linkkg/# LINK-KG record contracts and unexecuted DDL
 ├── docs/                    # Pipeline architecture and editor guide
-├── resources/               # Future Databricks job YAML only
 ├── tests/                   # Local unit tests
 ├── tools/                   # Evaluation CLI and archived patch scripts
 ├── !source_documents/       # Local source PDFs and DOCX by country (gitignored)

@@ -18,7 +18,6 @@ Use this layout:
 - `assets/prompts/linkkg/`: LINK-KG prompt families (stage, shared, locales, project). Register logical ids as `experimental` in `registry.yml`.
 - `schemas/ontology/`: authoritative entity and relationship taxonomy CSVs. The v2 entity file is the only active taxonomy; older files live under `schemas/archive/`.
 - `schemas/contracts/linkkg/`: machine-readable LINK-KG record contracts and unexecuted DDL for stage tables / deferred gold column extensions.
-- `resources/`: Databricks Asset Bundle job YAML only, when a bundle-managed job is introduced. Notebook `00_orchestration/00_run_pipeline` remains the current sync and execution adapter.
 - `setup.py`: shared Databricks configuration bootstrap (catalog, schema, tables, volumes, chunking, Vector Search). Uploaded as workspace notebook `setup` and loaded with `%run ../../setup`. Do not treat it as a second importable config module.
 - `tests/`: local unit tests for code in `src/rsrs/`.
 - `tools/`: maintained evaluation CLI under `tools/evaluation/`; one-off historical patchers under `tools/archive/`.
