@@ -15,7 +15,7 @@ Source files move through one pipeline.
 5. Reporting writes the section from extracted facts, coverage scores, and a table.
 6. Publishing turns the section into Markdown and a Word file.
 
-A local report editor can open the latest Niger drafts in a browser. The editor runs on your computer. It reads local Silver files and stores edits in a local database. See [docs/parse_architecture.md](docs/parse_architecture.md) for the pipeline and [docs/report_editor.md](docs/report_editor.md) for the editor.
+The report editor is a Databricks App. It reads editor state from Lakebase after notebook 09b imports a reporting run. See [docs/parse_architecture.md](docs/parse_architecture.md) for the pipeline and [docs/report_editor.md](docs/report_editor.md) for the editor.
 
 ## Project structure
 
@@ -31,14 +31,15 @@ rsrs-parse-demo-databricks/
 │   ├── 40_linkkg/           # LINK-KG stages A through E (on the pipeline)
 │   ├── 50_retrieval/        # Vector index prep and retrieval
 │   ├── 60_reporting/        # Section generation
-│   ├── 70_publishing/       # Markdown, DOCX, diagrams
+│   ├── 70_publishing/       # Editor Lakebase import, Markdown, DOCX, diagrams
 │   └── 90_development/      # Environment checks
 ├── src/rsrs/                # Importable helpers (prompting, linkkg, path resolution)
-├── apps/report-editor/      # Local browser editor for Niger section drafts
+├── apps/report-editor/      # Databricks report editor app
 ├── assets/                  # Prompts, specifications, templates, examples
 │   └── prompts/registry.yml # Logical prompt ids to versioned files
 ├── schemas/ontology/        # Entity and relationship taxonomy CSVs
 ├── schemas/contracts/linkkg/# LINK-KG record contracts and unexecuted DDL
+├── schemas/contracts/editor/# Editor Lakebase schema
 ├── docs/                    # Pipeline architecture and editor guide
 ├── tests/                   # Local unit tests
 ├── tools/                   # Evaluation CLI and archived patch scripts
@@ -46,15 +47,13 @@ rsrs-parse-demo-databricks/
 └── .local_data/             # Local generated artifacts (gitignored)
 ```
 
-## Local report editor
+## Report editor
 
-The editor lives in `apps/report-editor/`. It loads Niger sections 3.1 and 3.2 from Silver JSON on this machine. Edits stay in `.local_data/report-editor/`. Git ignores that folder.
+The editor lives in `apps/report-editor/`. Notebook 09b loads reporting JSON into Lakebase. The app reads that database.
 
-You can type in paragraphs and edit table cells. You can also ask for AI changes and save web research.
+You can type in paragraphs, edit tables, comment, and download Markdown. AI edits use Databricks Claude Sonnet 5.5.
 
-AI calls need `OPENAI_API_KEY` in the repo root `.env`. The page still opens when that key is missing. The AI buttons stay off.
-
-How to install, import, and use the screen: [docs/report_editor.md](docs/report_editor.md).
+How to deploy and use the screen: [docs/report_editor.md](docs/report_editor.md).
 
 ## Setup
 
@@ -125,6 +124,7 @@ Paths are relative to `notebooks/`. Orchestrate with `00_orchestration/00_run_pi
 | `50_retrieval/07_prepare_retrieval_chunks` | Embed chunks; build and sync the vector index |
 | `50_retrieval/08_retrieve` | Section retrieval into local Silver JSON, with optional graph expansion |
 | `60_reporting/09_generate_sections` | Extract, then coverage, table, write, and edit |
+| `70_publishing/09b_import_editor_lakebase` | Copy reporting JSON into Lakebase |
 | `70_publishing/10_assemble_markdown` | Gold Markdown with notes |
 | `70_publishing/11_convert_to_doc` | Markdown to DOCX |
 | `70_publishing/12_create_document` | Assemble the full report document |

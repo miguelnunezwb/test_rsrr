@@ -1,0 +1,20 @@
+{
+  "prompts": {
+    "reporting.editor_ai_edit": {
+      "file": "editor/ai_edit_v001.md",
+      "components": ["shared/narrative_rules.md"]
+    },
+    "reporting.editor_web_research": {
+      "file": "editor/web_research_v001.md",
+      "components": []
+    },
+    "reporting.editor_web_incorporate": {
+      "file": "editor/web_incorporate_v001.md",
+      "components": []
+    },
+    "reporting.editor_table_ai_edit": {
+      "file": "editor/table_ai_edit_v001.md",
+      "components": []
+    }
+  }
+}

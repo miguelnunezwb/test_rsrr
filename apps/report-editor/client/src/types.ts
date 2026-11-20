@@ -29,10 +29,28 @@ export type ResearchNote = {
   created_at: string;
 };
 
+export type SpecEditRequest = {
+  id: string;
+  report_id: string;
+  target_type: "paragraph" | "table";
+  target_id: string;
+  yaml_text: string;
+  comment: string;
+  username: string;
+  created_at: string;
+};
+
+export type SpecTarget = {
+  type: "paragraph" | "table";
+  id: string;
+  specYaml: string;
+};
+
 export type ParagraphPayload = {
   paragraph_id: string;
   purpose: string;
   original_markdown: string;
+  spec_yaml?: string;
   coverage_generated_at: string | null;
   coverage_summary: {
     paragraph_coverage_score: number | null;
@@ -49,6 +67,7 @@ export type TablePayload = {
   position: string;
   title: string;
   markdown: string;
+  spec_yaml?: string;
 };
 
 export type SubSectionPayload = {
@@ -71,12 +90,53 @@ export type ReportVersionSummary = {
   name: string;
   source: "run" | "user";
   created_at: string;
+  owner_user_id: string | null;
+  owner_email: string | null;
 };
 
 export type ReportVersionDetail = ReportVersionSummary & {
   report_id: string;
   paragraphs: Record<string, string>;
   tables: Record<string, string>;
+};
+
+export type SourceDocument = {
+  document_id: string;
+  document_title: string;
+  source_path?: string;
+  source_type?: string;
+  matched_sections: string[];
+};
+
+export type SourceStep = {
+  step_number: number;
+  step_name: string;
+  section_ids?: string[];
+  documents: SourceDocument[];
+};
+
+export type SourcesPayload = {
+  steps: SourceStep[];
+};
+
+export type AppUser = {
+  userId: string;
+  email: string;
+  username: string;
+};
+
+export type CommentItem = {
+  id: string;
+  report_id: string;
+  version_id: string;
+  paragraph_id: string;
+  thread_id: string;
+  parent_id: string | null;
+  body: string;
+  quote: string;
+  status: "open" | "resolved";
+  username: string;
+  initial: string;
 };
 
 export type ReportResponse = {
@@ -86,11 +146,18 @@ export type ReportResponse = {
     title: string;
     spec_version: string;
   };
+  user?: AppUser;
   aiConfigured: boolean;
   webSearchConfigured: boolean;
   citations: Citation[];
   sections: SectionPayload[];
   versions: ReportVersionSummary[];
+  sources?: SourcesPayload;
+  draft?: {
+    loaded_version_id: string | null;
+    paragraphs: Record<string, string>;
+    tables: Record<string, string>;
+  } | null;
 };
 
 export type ChatKind = "ai_edit" | "web_research";

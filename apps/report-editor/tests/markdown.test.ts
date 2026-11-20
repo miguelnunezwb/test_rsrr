@@ -6,7 +6,12 @@ import {
   parseReportMarkdown,
   serializeReportMarkdown,
 } from "../shared/markdownCitations.ts";
-import { citationsInSentenceAt, sentenceAt } from "../shared/sentenceCitations.ts";
+import {
+  citationsForClick,
+  citationsInSentenceAt,
+  sentenceAt,
+  type SentenceToken,
+} from "../shared/sentenceCitations.ts";
 
 describe("markdown citations", () => {
   it("round-trips bold and repeated markers", () => {
@@ -44,5 +49,20 @@ describe("sentence citations", () => {
   it("returns no citations for an uncited sentence", () => {
     const offset = text.indexOf("Second");
     expect(citationsInSentenceAt(text, offset + 2)).toEqual([]);
+  });
+
+  it("attaches a trailing citation to the sentence it follows", () => {
+    const tokens: SentenceToken[] = [
+      { type: "text", id: "a", text: "First sentence." },
+      { type: "citation", id: "c1", citationId: "citation-001" },
+      { type: "text", id: "b", text: " Second sentence." },
+      { type: "citation", id: "c2", citationId: "citation-002" },
+    ];
+    expect(citationsForClick(tokens, "a", 3)).toEqual(["citation-001"]);
+    expect(citationsForClick(tokens, "b", 3)).toEqual(["citation-002"]);
+  });
+
+  it("returns no citations when the clicked token is missing", () => {
+    expect(citationsForClick([], "missing", 0)).toEqual([]);
   });
 });

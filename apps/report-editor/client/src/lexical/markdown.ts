@@ -4,6 +4,7 @@ import {
   $getRoot,
   type LexicalEditor,
 } from "lexical";
+import { $isMarkNode } from "@lexical/mark";
 import {
   parseReportMarkdown,
   serializeReportMarkdown,
@@ -27,26 +28,37 @@ export function $setMarkdown(markdown: string): void {
   root.append(paragraph);
 }
 
+function collectTokens(node: { getChildren?: () => Array<unknown> }, tokens: InlineToken[]): void {
+  const children = node.getChildren?.() || [];
+  for (const child of children) {
+    if ($isCitationNode(child as never)) {
+      const cite = child as ReturnType<typeof Object> & { getCitationId: () => string };
+      tokens.push({
+        type: "citation",
+        citationId: cite.getCitationId(),
+        kind: cite.getCitationId().startsWith("web-") ? "web" : "citation",
+      });
+      continue;
+    }
+    if ($isMarkNode(child as never)) {
+      collectTokens(child as { getChildren?: () => Array<unknown> }, tokens);
+      continue;
+    }
+    const textNode = child as {
+      getTextContent: () => string;
+      hasFormat?: (name: string) => boolean;
+    };
+    const text = textNode.getTextContent?.() || "";
+    const bold = Boolean(textNode.hasFormat?.("bold"));
+    if (text) tokens.push({ type: "text", text, bold });
+  }
+}
+
 export function $getMarkdown(): string {
   const tokens: InlineToken[] = [];
   const root = $getRoot();
   for (const block of root.getChildren()) {
-    for (const child of block.getChildren()) {
-      if ($isCitationNode(child)) {
-        tokens.push({
-          type: "citation",
-          citationId: child.getCitationId(),
-          kind: child.getCitationId().startsWith("web-") ? "web" : "citation",
-        });
-        continue;
-      }
-      const text = child.getTextContent();
-      const bold =
-        "hasFormat" in child && typeof child.hasFormat === "function"
-          ? Boolean(child.hasFormat("bold"))
-          : false;
-      if (text) tokens.push({ type: "text", text, bold });
-    }
+    collectTokens(block as { getChildren?: () => Array<unknown> }, tokens);
   }
   return serializeReportMarkdown(tokens);
 }

@@ -1,4 +1,3 @@
-import { CollaborationPlugin } from "@lexical/react/LexicalCollaborationPlugin";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
@@ -9,29 +8,74 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import {
   $getNearestNodeFromDOMNode,
   $getRoot,
+  $isElementNode,
   CLICK_COMMAND,
   COMMAND_PRIORITY_LOW,
   type LexicalNode,
 } from "lexical";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  citationsForClick,
+  type SentenceToken,
+} from "@shared/sentenceCitations";
 import { $isCitationNode, CitationNode } from "./CitationNode";
 import { $getMarkdown, $setMarkdown } from "./markdown";
-import { bindProviderFactory, useYjsRoom } from "../yjs/YjsContext";
+import { CommentPlugin, MarkNode } from "./CommentPlugin";
 import { useCitationUi } from "../state/CitationUi";
 import { useEditorRegistry } from "../state/EditorRegistry";
+import type { CommentItem } from "../types";
+
+function $flattenSentenceTokens(node: LexicalNode, tokens: SentenceToken[]): void {
+  if ($isCitationNode(node)) {
+    tokens.push({
+      type: "citation",
+      id: node.getKey(),
+      citationId: node.getCitationId(),
+    });
+    return;
+  }
+  if ($isElementNode(node)) {
+    for (const child of node.getChildren()) {
+      $flattenSentenceTokens(child, tokens);
+    }
+    return;
+  }
+  const text = node.getTextContent();
+  if (text) tokens.push({ type: "text", id: node.getKey(), text });
+}
+
+function caretOffset(event: MouseEvent): number {
+  const doc = document as Document & {
+    caretPositionFromPoint?: (
+      x: number,
+      y: number,
+    ) => { offset: number } | null;
+  };
+  if (typeof document.caretRangeFromPoint === "function") {
+    return document.caretRangeFromPoint(event.clientX, event.clientY)?.startOffset ?? 0;
+  }
+  return doc.caretPositionFromPoint?.(event.clientX, event.clientY)?.offset ?? 0;
+}
 
 function BootstrapPlugin({
   paragraphId,
+  originalMarkdown,
   onSaveState,
   onMarkdown,
 }: {
   paragraphId: string;
+  originalMarkdown: string;
   onSaveState: (state: "saving" | "saved") => void;
   onMarkdown?: (markdown: string) => void;
 }) {
   const [editor] = useLexicalComposerContext();
   const { show, hide } = useCitationUi();
   const registry = useEditorRegistry();
+
+  useEffect(() => {
+    editor.update(() => $setMarkdown(originalMarkdown));
+    registry.setMarkdown(paragraphId, originalMarkdown);
+  }, [editor, originalMarkdown, paragraphId, registry]);
 
   useEffect(() => {
     return registry.registerApplier(paragraphId, (markdown) => {
@@ -53,25 +97,12 @@ function BootstrapPlugin({
         editor.getEditorState().read(() => {
           if (!target) return;
           const node: LexicalNode | null = $getNearestNodeFromDOMNode(target);
-          if (!node) return;
+          if (!node || $isElementNode(node)) return;
           const para = node.getTopLevelElement() || $getRoot().getFirstChild();
-          if (!para) return;
-          let collecting = false;
-          let current: string[] = [];
-          const ids: string[] = [];
-          for (const child of para.getChildren()) {
-            if (child.getKey() === node.getKey()) collecting = true;
-            if ($isCitationNode(child)) {
-              current.push(child.getCitationId());
-              continue;
-            }
-            if (/[.?!]/.test(child.getTextContent())) {
-              if (collecting) ids.push(...current);
-              current = [];
-              collecting = false;
-            }
-          }
-          if (collecting) ids.push(...current);
+          if (!para || !$isElementNode(para)) return;
+          const tokens: SentenceToken[] = [];
+          $flattenSentenceTokens(para, tokens);
+          const ids = citationsForClick(tokens, node.getKey(), caretOffset(mouse));
           if (ids.length >= 1) {
             show(ids[ids.length - 1], mouse.clientX, mouse.clientY, true);
           }
@@ -115,83 +146,77 @@ function BootstrapPlugin({
   );
 }
 
-function SeedPlugin({ markdown }: { markdown: string }) {
-  const [editor] = useLexicalComposerContext();
-  const { synced } = useYjsRoom();
-  const seeded = useRef(false);
-  useEffect(() => {
-    if (!synced || seeded.current) return;
-    editor.update(() => {
-      const root = $getRoot();
-      const hasText = root.getTextContent().trim().length > 0;
-      const hasCite = root.getChildren().some((block) =>
-        block.getChildren().some((child) => $isCitationNode(child)),
-      );
-      if (hasText || hasCite) {
-        seeded.current = true;
-        return;
-      }
-      $setMarkdown(markdown);
-      seeded.current = true;
-    });
-  }, [editor, markdown, synced]);
-  return null;
-}
-
 export function ParagraphEditor({
   paragraphId,
   originalMarkdown,
   onMarkdown,
+  country,
+  versionId,
+  comments,
+  activeThreadId,
+  onComments,
+  onActiveThread,
 }: {
   paragraphId: string;
   originalMarkdown: string;
   onMarkdown?: (markdown: string) => void;
+  country: string;
+  versionId: string;
+  comments: CommentItem[];
+  activeThreadId: string | null;
+  onComments: (comments: CommentItem[]) => void;
+  onActiveThread: (id: string | null) => void;
 }) {
-  const { provider, synced } = useYjsRoom();
   const [saveState, setSaveState] = useState<"saving" | "saved">("saved");
-  const registry = useEditorRegistry();
-
-  useEffect(() => {
-    registry.setMarkdown(paragraphId, originalMarkdown);
-  }, [originalMarkdown, paragraphId, registry]);
 
   useEffect(() => {
     if (saveState !== "saving") return;
-    if (!synced) return;
     const t = window.setTimeout(() => setSaveState("saved"), 400);
     return () => window.clearTimeout(t);
-  }, [synced, saveState]);
+  }, [saveState]);
 
   return (
     <>
-      <LexicalComposer
-        initialConfig={{
-          namespace: `para-${paragraphId}`,
-          onError: (err) => console.error(err),
-          theme: { paragraph: "mb-0", text: { bold: "fw-bold" } },
-          nodes: [CitationNode],
-        }}
-      >
-        <RichTextPlugin
-          contentEditable={
-            <ContentEditable className="paragraph-editor" spellCheck={false} />
-          }
-          placeholder={null}
-          ErrorBoundary={LexicalErrorBoundary}
-        />
-        <HistoryPlugin />
-        <CollaborationPlugin
-          id={paragraphId}
-          providerFactory={bindProviderFactory(provider) as never}
-          shouldBootstrap={false}
-        />
-        <SeedPlugin markdown={originalMarkdown} />
-        <BootstrapPlugin
-          paragraphId={paragraphId}
-          onSaveState={setSaveState}
-          onMarkdown={onMarkdown}
-        />
-      </LexicalComposer>
+      <div className="paragraph-editor-wrap">
+        <LexicalComposer
+          initialConfig={{
+            namespace: `para-${paragraphId}`,
+            onError: (err) => console.error(err),
+            theme: {
+              paragraph: "mb-0",
+              text: { bold: "fw-bold" },
+              mark: "comment-mark",
+            },
+            nodes: [CitationNode, MarkNode],
+          }}
+        >
+          <RichTextPlugin
+            contentEditable={
+              <ContentEditable className="paragraph-editor" spellCheck={false} />
+            }
+            placeholder={null}
+            ErrorBoundary={LexicalErrorBoundary}
+          />
+          <HistoryPlugin />
+          <BootstrapPlugin
+            paragraphId={paragraphId}
+            originalMarkdown={originalMarkdown}
+            onSaveState={setSaveState}
+            onMarkdown={onMarkdown}
+          />
+          {versionId ? (
+            <CommentPlugin
+              country={country}
+              versionId={versionId}
+              paragraphId={paragraphId}
+              comments={comments}
+              activeThreadId={activeThreadId}
+              onComments={onComments}
+              onActiveThread={onActiveThread}
+            />
+          ) : null}
+        </LexicalComposer>
+      </div>
       <div className="save-indicator text-muted">
         {saveState === "saved" ? "Saved" : "Saving..."}
       </div>

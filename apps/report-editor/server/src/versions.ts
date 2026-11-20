@@ -1,7 +1,5 @@
-import fs from "node:fs";
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
-import { silverPath, silverRunPath } from "./paths.ts";
+import { all, exec, one } from "./pg.ts";
 
 export type VersionSource = "run" | "user";
 
@@ -10,6 +8,8 @@ export type VersionSummary = {
   name: string;
   source: VersionSource;
   created_at: string;
+  owner_user_id: string | null;
+  owner_email: string | null;
 };
 
 export type VersionMaps = {
@@ -21,19 +21,6 @@ export type VersionRecord = VersionSummary &
   VersionMaps & {
     report_id: string;
   };
-
-export const REPORT_VERSIONS_SQL = `
-CREATE TABLE IF NOT EXISTS report_versions (
-  id TEXT PRIMARY KEY,
-  report_id TEXT NOT NULL,
-  name TEXT NOT NULL,
-  source TEXT NOT NULL,
-  paragraphs_json TEXT NOT NULL,
-  tables_json TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  UNIQUE (report_id, name)
-);
-`;
 
 export function toRunStamp(input?: string | Date | null): string {
   const moment = input == null || input === "" ? new Date() : new Date(input);
@@ -69,202 +56,239 @@ export function uniqueVersionName(
   return `${base}_${number}`;
 }
 
-function collectEditTimestamps(country: string, sectionFs: string): string[] {
-  const file = silverPath("editing", country, sectionFs);
-  if (!fs.existsSync(file)) return [];
-  try {
-    const raw = JSON.parse(fs.readFileSync(file, "utf8")) as {
-      sub_sections?: Array<{ _meta?: { call_ts_end?: string } }>;
-    };
-    const out: string[] = [];
-    for (const sub of raw.sub_sections || []) {
-      const stamp = sub._meta?.call_ts_end;
-      if (stamp) out.push(stamp);
+function asIso(value: string | Date): string {
+  if (value instanceof Date) return value.toISOString();
+  return new Date(value).toISOString();
+}
+
+function parseMaps(raw: unknown): Record<string, string> {
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    const out: Record<string, string> = {};
+    for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+      out[key] = String(value ?? "");
     }
     return out;
-  } catch {
-    return [];
   }
-}
-
-export function readSilverRunStamp(country: string): string {
-  const candidates: string[] = [];
-  for (const sectionFs of ["3_1", "3_2"]) {
-    const file = silverRunPath(country, sectionFs);
-    if (fs.existsSync(file)) {
-      try {
-        const raw = JSON.parse(fs.readFileSync(file, "utf8")) as {
-          run_timestamp?: string;
-        };
-        if (raw.run_timestamp) candidates.push(raw.run_timestamp);
-      } catch {
-        // Skip a broken run file and keep looking at edit timestamps.
-      }
+  if (typeof raw === "string") {
+    try {
+      return parseMaps(JSON.parse(raw));
+    } catch {
+      return {};
     }
-    candidates.push(...collectEditTimestamps(country, sectionFs));
   }
-  return preferredRunStamp(candidates);
+  return {};
 }
 
-export function listVersionNames(
-  database: DatabaseSync,
-  reportId: string,
-): string[] {
-  const rows = database
-    .prepare(`SELECT name FROM report_versions WHERE report_id = ?`)
-    .all(reportId) as Array<{ name: string }>;
+export async function listVersionNames(reportId: string): Promise<string[]> {
+  const rows = await all<{ name: string }>(
+    `SELECT name FROM editor.report_versions WHERE report_id = $1`,
+    [reportId],
+  );
   return rows.map((row) => row.name);
 }
 
-export function listVersions(
-  database: DatabaseSync,
-  reportId: string,
-): VersionSummary[] {
-  return database
-    .prepare(
-      `SELECT id, name, source, created_at
-       FROM report_versions
-       WHERE report_id = ?
-       ORDER BY created_at DESC, name DESC`,
-    )
-    .all(reportId) as VersionSummary[];
+export async function listVersions(reportId: string): Promise<VersionSummary[]> {
+  const rows = await all<{
+    id: string;
+    name: string;
+    source: VersionSource;
+    created_at: string | Date;
+    owner_user_id: string | null;
+    owner_email: string | null;
+  }>(
+    `SELECT id, name, source, created_at, owner_user_id, owner_email
+     FROM editor.report_versions
+     WHERE report_id = $1
+     ORDER BY created_at DESC, name DESC`,
+    [reportId],
+  );
+  return rows.map((row) => ({
+    ...row,
+    created_at: asIso(row.created_at),
+  }));
 }
 
-export function getVersion(
-  database: DatabaseSync,
+export async function getVersion(
   reportId: string,
   id: string,
-): VersionRecord | undefined {
-  const row = database
-    .prepare(
-      `SELECT id, report_id, name, source, paragraphs_json, tables_json, created_at
-       FROM report_versions
-       WHERE report_id = ? AND id = ?`,
-    )
-    .get(reportId, id) as
-    | {
-        id: string;
-        report_id: string;
-        name: string;
-        source: VersionSource;
-        paragraphs_json: string;
-        tables_json: string;
-        created_at: string;
-      }
-    | undefined;
+): Promise<VersionRecord | undefined> {
+  const row = await one<{
+    id: string;
+    report_id: string;
+    name: string;
+    source: VersionSource;
+    created_at: string | Date;
+    owner_user_id: string | null;
+    owner_email: string | null;
+    paragraphs_json: unknown;
+    tables_json: unknown;
+  }>(
+    `SELECT id, report_id, name, source, created_at, owner_user_id, owner_email,
+            paragraphs_json, tables_json
+     FROM editor.report_versions
+     WHERE report_id = $1 AND id = $2`,
+    [reportId, id],
+  );
   if (!row) return undefined;
   return {
     id: row.id,
     report_id: row.report_id,
     name: row.name,
     source: row.source,
-    created_at: row.created_at,
+    created_at: asIso(row.created_at),
+    owner_user_id: row.owner_user_id,
+    owner_email: row.owner_email,
     paragraphs: parseMaps(row.paragraphs_json),
     tables: parseMaps(row.tables_json),
   };
 }
 
-export function importedContent(
-  database: DatabaseSync,
-  reportId: string,
-): VersionMaps {
-  const paraRows = database
-    .prepare(
-      `SELECT p.paragraph_id, p.original_markdown
-       FROM paragraphs p
-       JOIN sub_sections s ON s.id = p.sub_section_pk
-       JOIN sections sec ON sec.id = s.section_pk
-       WHERE sec.report_id = ?`,
-    )
-    .all(reportId) as Array<{ paragraph_id: string; original_markdown: string }>;
-  const tableRows = database
-    .prepare(
-      `SELECT t.table_id, t.markdown
-       FROM tables t
-       JOIN sub_sections s ON s.id = t.sub_section_pk
-       JOIN sections sec ON sec.id = s.section_pk
-       WHERE sec.report_id = ?`,
-    )
-    .all(reportId) as Array<{ table_id: string; markdown: string }>;
-  const paragraphs: Record<string, string> = {};
-  for (const row of paraRows) {
-    paragraphs[row.paragraph_id] = row.original_markdown;
-  }
-  const tables: Record<string, string> = {};
-  for (const row of tableRows) {
-    tables[row.table_id] = row.markdown;
-  }
-  return { paragraphs, tables };
-}
-
-export function saveVersion(
-  database: DatabaseSync,
-  opts: {
-    reportId: string;
-    source: VersionSource;
-    paragraphs: Record<string, string>;
-    tables: Record<string, string>;
-    stampInput?: string | Date | null;
-    name?: string;
-  },
-): VersionSummary {
-  const names = listVersionNames(database, opts.reportId);
+export async function saveVersion(opts: {
+  reportId: string;
+  source: VersionSource;
+  paragraphs: Record<string, string>;
+  tables: Record<string, string>;
+  stampInput?: string | Date | null;
+  name?: string;
+  ownerUserId?: string | null;
+  ownerEmail?: string | null;
+  copyCommentsFrom?: string | null;
+}): Promise<VersionSummary> {
+  const names = await listVersionNames(opts.reportId);
   const name =
     opts.name || uniqueVersionName(toRunStamp(opts.stampInput), names);
   const createdAt = new Date().toISOString();
   const id = randomUUID();
-  database
-    .prepare(
-      `INSERT INTO report_versions
-       (id, report_id, name, source, paragraphs_json, tables_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
+  await exec(
+    `INSERT INTO editor.report_versions
+       (id, report_id, name, source, owner_user_id, owner_email,
+        paragraphs_json, tables_json, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9)`,
+    [
       id,
       opts.reportId,
       name,
       opts.source,
+      opts.ownerUserId ?? null,
+      opts.ownerEmail ?? null,
       JSON.stringify(opts.paragraphs),
       JSON.stringify(opts.tables),
       createdAt,
-    );
-  return { id, name, source: opts.source, created_at: createdAt };
-}
-
-export function seedRunVersion(
-  database: DatabaseSync,
-  reportId: string,
-  country: string,
-): VersionSummary | null {
-  const stamp = readSilverRunStamp(country);
-  const names = listVersionNames(database, reportId);
-  if (names.includes(stamp)) return null;
-  const maps = importedContent(database, reportId);
-  return saveVersion(database, {
-    reportId,
-    source: "run",
-    name: stamp,
-    paragraphs: maps.paragraphs,
-    tables: maps.tables,
-  });
-}
-
-export function ensureInitialVersion(
-  database: DatabaseSync,
-  reportId: string,
-  country: string,
-): VersionSummary[] {
-  const existing = listVersions(database, reportId);
-  if (existing.length > 0) return existing;
-  seedRunVersion(database, reportId, country);
-  return listVersions(database, reportId);
-}
-
-function parseMaps(raw: string): Record<string, string> {
-  try {
-    const parsed = JSON.parse(raw) as Record<string, string>;
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
+    ],
+  );
+  if (opts.copyCommentsFrom) {
+    await copyOpenComments(opts.reportId, opts.copyCommentsFrom, id);
   }
+  return {
+    id,
+    name,
+    source: opts.source,
+    created_at: createdAt,
+    owner_user_id: opts.ownerUserId ?? null,
+    owner_email: opts.ownerEmail ?? null,
+  };
+}
+
+export async function copyOpenComments(
+  reportId: string,
+  fromVersionId: string,
+  toVersionId: string,
+): Promise<void> {
+  const roots = await all<{
+    id: string;
+    paragraph_id: string;
+    thread_id: string;
+    body: string;
+    quote: string;
+    author_email: string;
+    author_user_id: string;
+    created_at: string | Date;
+    status: string;
+  }>(
+    `SELECT id, paragraph_id, thread_id, body, quote, author_email, author_user_id,
+            created_at, status
+     FROM editor.comments
+     WHERE report_id = $1 AND version_id = $2 AND parent_id IS NULL AND status = 'open'`,
+    [reportId, fromVersionId],
+  );
+  for (const root of roots) {
+    const newThreadId = randomUUID();
+    const newRootId = randomUUID();
+    await exec(
+      `INSERT INTO editor.comments
+         (id, report_id, version_id, paragraph_id, thread_id, parent_id, body, quote,
+          author_email, author_user_id, created_at, status)
+       VALUES ($1, $2, $3, $4, $5, NULL, $6, $7, $8, $9, $10, 'open')`,
+      [
+        newRootId,
+        reportId,
+        toVersionId,
+        root.paragraph_id,
+        newThreadId,
+        root.body,
+        root.quote,
+        root.author_email,
+        root.author_user_id,
+        asIso(root.created_at),
+      ],
+    );
+    const replies = await all<{
+      body: string;
+      quote: string;
+      author_email: string;
+      author_user_id: string;
+      created_at: string | Date;
+    }>(
+      `SELECT body, quote, author_email, author_user_id, created_at
+       FROM editor.comments
+       WHERE thread_id = $1 AND parent_id = $2
+       ORDER BY created_at`,
+      [root.thread_id, root.id],
+    );
+    for (const reply of replies) {
+      await exec(
+        `INSERT INTO editor.comments
+           (id, report_id, version_id, paragraph_id, thread_id, parent_id, body, quote,
+            author_email, author_user_id, created_at, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'open')`,
+        [
+          randomUUID(),
+          reportId,
+          toVersionId,
+          root.paragraph_id,
+          newThreadId,
+          newRootId,
+          reply.body,
+          reply.quote,
+          reply.author_email,
+          reply.author_user_id,
+          asIso(reply.created_at),
+        ],
+      );
+    }
+  }
+}
+
+export async function importedContent(reportId: string): Promise<VersionMaps> {
+  const paraRows = await all<{ paragraph_id: string; original_markdown: string }>(
+    `SELECT p.paragraph_id, p.original_markdown
+     FROM editor.paragraphs p
+     JOIN editor.sub_sections s ON s.id = p.sub_section_pk
+     JOIN editor.sections sec ON sec.id = s.section_pk
+     WHERE sec.report_id = $1`,
+    [reportId],
+  );
+  const tableRows = await all<{ table_id: string; markdown: string }>(
+    `SELECT t.table_id, t.markdown
+     FROM editor.tables t
+     JOIN editor.sub_sections s ON s.id = t.sub_section_pk
+     JOIN editor.sections sec ON sec.id = s.section_pk
+     WHERE sec.report_id = $1`,
+    [reportId],
+  );
+  const paragraphs: Record<string, string> = {};
+  for (const row of paraRows) paragraphs[row.paragraph_id] = row.original_markdown;
+  const tables: Record<string, string> = {};
+  for (const row of tableRows) tables[row.table_id] = row.markdown;
+  return { paragraphs, tables };
 }

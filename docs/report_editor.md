@@ -1,119 +1,97 @@
 # How to use the report editor
 
-The report editor lets you review Niger sections 3.1 and 3.2 in a browser. You can type in the draft and edit tables. You can also ask for AI changes and save web research.
+The report editor is a Databricks App. You sign in with your Databricks account. You review report drafts, edit paragraphs and tables, ask for AI changes, comment on text, and download Markdown.
 
-The app runs on your computer. Start it from `apps/report-editor/`. It reads reporting JSON from the latest notebook 09 run on this machine.
+The app reads live editor state from Lakebase. Lakebase is Databricks managed Postgres. Notebook 09 writes reporting JSON to the `gold_artifacts` volume. Notebook 09b copies that JSON into Lakebase. The app does not read the volume at runtime.
 
-Edits stay in a local SQLite database. SQLite is a small database stored in one file. That file is `.local_data/report-editor/editor.sqlite`. Git ignores `.local_data/`.
-
-Two browser tabs on this computer can edit the same report together. The collaboration data stays on this machine.
-
-AI and web search are optional. If you set `OPENAI_API_KEY`, the server sends those requests to OpenAI. The page still opens when the key is missing. The AI buttons stay off.
+Each person edits their own copy. You can load another person's saved version. After you edit it, **Save Version** stores a new copy under your name.
 
 ## What you need
 
-- Node.js 20 or newer, which includes npm
-- Reporting JSON for Niger sections 3.1 and 3.2
-- An OpenAI API key in the repo root `.env` if you want AI or web search
+- Access to the `sirs-report-editor` app (`CAN USE`)
+- A reporting run imported by `notebooks/70_publishing/09b_import_editor_lakebase.ipynb`
 
-The server also reads `apps/report-editor/.env` when that file exists. A sample is in `apps/report-editor/.env.example`. The repo root `.env` is enough for a local demo.
+Until 09b runs, the app shows that this country does not have report text yet.
 
-## Get the reporting files
-
-Import reads `latest.json` under `.local_data/gold_artifacts/reporting/`. Then it loads these files for each section:
-
-- `{run_id}/NE/3_1/edit.json` and `{run_id}/NE/3_2/edit.json`
-- matching `coverage.json`, `citation_registry.json`, and `table.json`
-
-After notebook 09, run Step 6 in `notebooks/00_orchestration/00_run_pipeline.ipynb` with `DOWNLOAD_SILVER = True`. That step copies the latest reporting folder from the gold_artifacts volume onto this machine.
-
-## Start the app
-
-From `apps/report-editor/`:
-
-```text
-npm install
-npm run import:ne
-npm run dev
-```
-
-Open http://127.0.0.1:5173.
-
-`npm run import:ne` loads the Niger report into the local database. The dev server also imports on startup when that report is not there yet. The page talks to an API on port 8787. You only need to open port 5173.
-
-Run `npm run import:ne` again only when you want a fresh copy of the reporting files. Import clears the live report, the chats, and the research notes. It also clears the collaboration text. Saved versions stay in the database.
+Restart the app before you re-run 09b after a schema change. The app creates new Lakebase columns on startup.
 
 ## The screen
 
-The top bar shows the report title and the section title. Use **Select a Section** to switch between 3.1 and 3.2.
+The blue bar shows the report title on the left and a country menu. **Save Version**, **Revert**, and **Download Markdown** sit on the right. Those buttons apply to the whole report.
 
-Each subsection shows a heading and its question. Under that, each paragraph is a card. The line under the section menu says you can click the paragraph text to edit it.
+Use **Select Section** or the back and forward arrows to move between pages. The page title sits as a heading on the white area.
 
-**Save Version** and **Revert** in the top bar apply to the whole report. The same kinds of buttons on a card apply to that paragraph or table.
+The country menu lists Benin, Guinea, Mali, and Niger. Guinea is the default. If a country has no imported report, the page says to run notebook 09, then notebook 09b.
+
+The first page is **Sources**. It shows the sources used to generate the sections of the report. The "Matched sections" column reports which sections of the report used that document.
+
+Documents are grouped by writing step: School Infrastructure Policy, Construction Environment, and Financial Environment. An empty match list means retrieval did not use that document. **Add Comment** under a table opens a comment box for that step.
+
+A section page uses an `h2` such as `3.1 School Infrastructure Institutional Framework`. Each subsection shows a heading, its question, and paragraph cards.
 
 ## Edit a paragraph
 
 Click the paragraph and type. Citation markers stay as small chips inside the text.
 
-A **Saved** line under the paragraph means the latest typing is stored in the local editor database. **Saving...** means that write is still finishing.
+A **Saved** line under the paragraph means the latest typing is stored as your live draft. **Saving...** means that write is still finishing.
 
-**Revert** on the card restores that paragraph to the imported draft. Confirm before it changes the text. If the paragraph has saved web research, you can also check **Also delete saved web research**.
-
-**Revert** in the top bar restores every paragraph and every table to the imported draft. The same research checkbox appears when any saved research exists.
+**Revert** on the card restores that paragraph to the loaded version.
 
 ## Citations
 
-Hover a citation chip to see its source. Click the chip to keep the card open. Click the close mark to dismiss it.
-
-A source document chip shows a number. The card shows the document title, the source location, and a short excerpt. A web chip shows a W before the number. Its card links to the page.
+Hover a citation chip to see its source. Click the chip to keep the card open.
 
 ## Coverage
 
-Open **Show Coverage Report** on a paragraph. The report shows a label and a score for the paragraph, then one block per question.
+Open **Show Coverage Report** on a paragraph. The report shows a label and a score, then one block per question.
 
-Each question lists supported information, missing information, and suggested additional information. Supporting sources are clickable.
+## Prompt spec
 
-If you have edited the paragraph, the report says coverage was generated earlier. The score stays as it was when coverage ran.
+**Go to prompt template** sits under each paragraph and table, above the buttons. It opens a side panel with the YAML that generated that item.
+
+**Original Prompt Spec** is the YAML from the reporting run. **Request edits to spec.** lets you edit a copy and add a comment. **Save** stores your name and a timestamp. It does not change the live report text.
+
+**View requested edits or comments** lists the original spec and later requests.
+
+Notebook 09b copies that YAML from `run.json` into Lakebase. If the YAML is missing, re-run 09b after the app has the new columns.
 
 ## AI edits
 
-**Add AI edits** opens a side panel. It stays disabled until `OPENAI_API_KEY` is set. The card tells you to set that key in the repo `.env`.
-
-Type what you want changed, then press **Send**. The assistant replies in the panel. When it proposes a new paragraph, the panel shows **Proposed revision**.
-
-Press **Apply** to put that text into the paragraph. Press **Discard** to leave the paragraph as it is. You can send another request in the same panel.
+**Add AI edits** opens a side panel. It uses Databricks-hosted Claude Sonnet 5.5. Type what you want changed, then press **Send**. Press **Apply** to put a proposed paragraph into the editor.
 
 ## Web research
 
-**Add Web Research** opens the same side panel in research mode. Ask a question. The panel says it is searching the web, and that search can take a minute.
+**Add Web Research** opens a message that the feature is not available until MAI models are added. Press **Okay** to close it. That button does not call a model.
 
-The reply lists web sources. You can then:
+## Comments
 
-- **Add to paragraph.** Choose how the finding should go in. Add a short note if you want, then press **Draft the edit**. Apply or discard the proposal as you would for an AI edit.
-- **Save as research.** Add your own notes, then press **Save**. The finding stays with the paragraph until you add it to the text.
+Select paragraph text to add a comment. The span turns yellow. The comment box appears under the selected text. Use the **X** to hide the box. A card in the right margin shows a short username, the comment, a reply box, and **Resolve**.
 
-Ways to add a finding:
+The username is the part of the sign-in email before `@`. The card does not show email, user id, or time.
 
-- Add a sentence at the end
-- Fold it into an existing sentence
-- Rewrite the whole paragraph
-- Something else
+**Show resolved comments** lists resolved threads so you can re-open them.
 
-Saved notes appear under **Saved web research**. Each note is marked **Added to paragraph** or **Not in paragraph**. **Open in assistant** brings that finding back so you can add it later.
-
-## Tables
-
-A table sits under the paragraph it follows. Click a cell to edit it. **Delete** asks you to confirm before it removes that row.
-
-**Add AI edits** on a table opens the side panel for that table. Apply and discard work the same way as for a paragraph. **Revert** restores the imported table.
+On the Sources page, **Add Comment** opens a box under that step table. The **X** hides it.
 
 ## Versions
 
-**Select a Version** lists saved copies of the report text. The first version is the imported run. Its name is a timestamp.
+**Select a Version** lists saved copies. Each row shows the version name, email, user id, and time. Pipeline imports have no owner email.
 
-**Save Version** asks you to confirm, then stores the current paragraphs and tables. The new version name is a timestamp. It becomes the selected version.
+**Save Version** stores the current paragraphs and tables as your copy. It copies open comment threads onto the new version. Resolved threads stay on the old version.
 
-If you pick another version while the text differs from the loaded one, the app asks whether to save. **Yes** stores the current text, then loads the other version. **No** loads the other version and drops the unsaved edits. Cancel stays on the current version.
+If you pick another version while the text differs from the loaded one, the app asks whether to save first.
+
+## Download Markdown
+
+**Download Markdown** builds one `.md` file from the text on screen. Citations stay as editor markers such as `[^citation-001]`. Comments are not included. Gold Word files still come from notebook 11.
+
+## Local development
+
+From `apps/report-editor/`, set `DATABASE_URL` in `.env` and run `npm run dev`. Open http://127.0.0.1:5173. Set `DEV_USER_EMAIL` so your local user has a name.
+
+## After notebook 09 JSON exists
+
+Notebook 09b and the app types follow today's unit fixtures for `edit.json`, `sources.json`, coverage, citations, tables, and `run.json` section YAML. After a real reporting run lands under `gold_artifacts/reporting/{run_id}/`, compare those files to the fixtures. Update the 09b importer and the app types if the live JSON differs.
 
 ## Tests
 

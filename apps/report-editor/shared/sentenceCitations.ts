@@ -53,3 +53,44 @@ export function citationsInSentenceAt(
   if (!sentence) return [];
   return citationsInText(sentence.text);
 }
+
+export type SentenceToken =
+  | { type: "text"; id: string; text: string }
+  | { type: "citation"; id: string; citationId: string };
+
+export function plainMarkdownFromTokens(tokens: SentenceToken[]): string {
+  let out = "";
+  for (const token of tokens) {
+    out += token.type === "citation" ? `[^${token.citationId}]` : token.text;
+  }
+  return out;
+}
+
+export function markdownOffsetForClick(
+  tokens: SentenceToken[],
+  tokenId: string,
+  localOffset: number,
+): number | null {
+  let offset = 0;
+  for (const token of tokens) {
+    const length =
+      token.type === "citation"
+        ? `[^${token.citationId}]`.length
+        : token.text.length;
+    if (token.id === tokenId) {
+      return offset + Math.max(0, Math.min(localOffset, length));
+    }
+    offset += length;
+  }
+  return null;
+}
+
+export function citationsForClick(
+  tokens: SentenceToken[],
+  tokenId: string,
+  localOffset: number,
+): string[] {
+  const offset = markdownOffsetForClick(tokens, tokenId, localOffset);
+  if (offset == null) return [];
+  return citationsInSentenceAt(plainMarkdownFromTokens(tokens), offset);
+}

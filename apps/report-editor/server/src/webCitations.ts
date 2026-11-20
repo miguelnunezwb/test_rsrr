@@ -1,4 +1,4 @@
-import { db } from "./db.ts";
+import { all, exec } from "./pg.ts";
 
 export type WebCitationDraft = {
   citation_id: string;
@@ -19,32 +19,14 @@ function webNumber(citationId: string): number {
   return match ? Number.parseInt(match[1], 10) : 0;
 }
 
-export function nextWebIds(sectionId: string, count: number): string[] {
+export function nextWebIdsFromExisting(
+  existing: string[],
+  count: number,
+): string[] {
   if (count <= 0) return [];
-  const rows = db
-    .prepare(
-      `SELECT citation_id FROM citations WHERE section_id = ? AND citation_id LIKE 'web-%'`,
-    )
-    .all(sectionId) as Array<{ citation_id: string }>;
   let max = 0;
-  for (const row of rows) {
-    max = Math.max(max, webNumber(row.citation_id));
-  }
-  const pending = db
-    .prepare(
-      `SELECT citations_json FROM proposals WHERE status = 'pending' AND citations_json IS NOT NULL`,
-    )
-    .all() as Array<{ citations_json: string }>;
-  for (const item of pending) {
-    try {
-      const list = JSON.parse(item.citations_json) as WebCitationDraft[];
-      for (const cite of list) {
-        if (cite.section_id !== sectionId) continue;
-        max = Math.max(max, webNumber(cite.citation_id));
-      }
-    } catch {
-      continue;
-    }
+  for (const id of existing) {
+    max = Math.max(max, webNumber(id));
   }
   return Array.from({ length: count }, (_, i) => {
     return `web-${String(max + i + 1).padStart(3, "0")}`;
@@ -75,6 +57,7 @@ export function draftsFromSources(
   sectionId: string,
   sources: ChatSource[],
   excerpt: string,
+  existingIds: string[] = [],
 ): WebCitationDraft[] {
   const unique: ChatSource[] = [];
   const seen = new Set<string>();
@@ -84,7 +67,7 @@ export function draftsFromSources(
     seen.add(url);
     unique.push(source);
   }
-  const ids = nextWebIds(sectionId, unique.length);
+  const ids = nextWebIdsFromExisting(existingIds, unique.length);
   const clip = excerpt.trim().slice(0, 400) || null;
   return unique.map((source, i) => ({
     citation_id: ids[i],
@@ -95,19 +78,34 @@ export function draftsFromSources(
   }));
 }
 
-export function insertWebCitations(rows: WebCitationDraft[]): WebCitationDraft[] {
-  const insert = db.prepare(
-    `INSERT OR IGNORE INTO citations
-      (citation_id, section_id, fact_id, chunk_id, document_title, source_location, original_excerpt)
-     VALUES (?, ?, NULL, NULL, ?, ?, ?)`,
+export async function existingWebIds(sectionId: string): Promise<string[]> {
+  const rows = await all<{ citation_id: string }>(
+    `SELECT citation_id FROM editor.citations
+     WHERE section_id = $1 AND citation_id LIKE 'web-%'`,
+    [sectionId],
   );
+  return rows.map((row) => row.citation_id);
+}
+
+export async function insertWebCitations(
+  reportId: string,
+  rows: WebCitationDraft[],
+): Promise<WebCitationDraft[]> {
   for (const row of rows) {
-    insert.run(
-      row.citation_id,
-      row.section_id,
-      row.document_title,
-      row.source_location,
-      row.original_excerpt,
+    await exec(
+      `INSERT INTO editor.citations
+         (report_id, citation_id, section_id, fact_id, chunk_id,
+          document_title, source_location, original_excerpt)
+       VALUES ($1, $2, $3, NULL, NULL, $4, $5, $6)
+       ON CONFLICT (report_id, citation_id, section_id) DO NOTHING`,
+      [
+        reportId,
+        row.citation_id,
+        row.section_id,
+        row.document_title,
+        row.source_location,
+        row.original_excerpt,
+      ],
     );
   }
   return rows;

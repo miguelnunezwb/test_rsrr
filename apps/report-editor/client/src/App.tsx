@@ -1,25 +1,38 @@
-import { useMemo, useState, useEffect, useLayoutEffect } from "react";
-import { Button, Container, Form, Navbar, Spinner } from "react-bootstrap";
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { Button, Container, Dropdown, Form, Navbar, Spinner } from "react-bootstrap";
 import {
   deleteResearchNotes,
+  downloadMarkdown,
+  fetchComments,
   fetchReport,
   fetchVersion,
+  saveDraft,
   saveVersion,
 } from "./api";
 import { AiSidePanel } from "./components/AiSidePanel";
 import { CitationPopover } from "./components/CitationPopover";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { ParagraphCard } from "./components/ParagraphCard";
+import { SourcesPage } from "./components/SourcesPage";
+import { SpecSidePanel } from "./components/SpecSidePanel";
 import { CitationUiProvider } from "./state/CitationUi";
 import { EditorRegistryProvider, useEditorRegistry } from "./state/EditorRegistry";
-import { YjsRoomProvider } from "./yjs/YjsContext";
 import type {
   ChatTarget,
+  CommentItem,
   ReportResponse,
   ReportVersionSummary,
   ResearchNote,
+  SpecTarget,
   TablePayload,
 } from "./types";
+
+const COUNTRIES = [
+  { code: "BJ", name: "Benin" },
+  { code: "GN", name: "Guinea" },
+  { code: "ML", name: "Mali" },
+  { code: "NE", name: "Niger" },
+];
 
 type VersionMaps = {
   paragraphs: Record<string, string>;
@@ -115,41 +128,186 @@ function mapsFromReport(data: ReportResponse): VersionMaps {
   return { paragraphs, tables };
 }
 
+function versionLabel(version: ReportVersionSummary): string {
+  const who = version.owner_email || (version.source === "run" ? "pipeline" : "");
+  const user = version.owner_user_id || "";
+  const time = new Date(version.created_at).toISOString().replace("T", " ").slice(0, 19);
+  return [version.name, who, user, `${time}Z`].filter(Boolean).join(" · ");
+}
+
+function countryName(code: string): string {
+  return COUNTRIES.find((item) => item.code === code)?.name || code;
+}
+
+function scrollPageToTop(): void {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement) {
+    active.blur();
+  }
+  const top = document.scrollingElement || document.documentElement;
+  top.scrollTop = 0;
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function PageNav({
+  pages,
+  index,
+  onIndex,
+}: {
+  pages: Array<{ key: string; label: string }>;
+  index: number;
+  onIndex: (next: number) => void;
+}) {
+  return (
+    <div className="page-nav d-flex align-items-center gap-2 mb-3">
+      <Dropdown>
+        <Dropdown.Toggle
+          variant="primary"
+          size="sm"
+          id="select-section"
+        >
+          Select Section
+        </Dropdown.Toggle>
+        <Dropdown.Menu>
+          {pages.map((page, pageIndex) => (
+            <Dropdown.Item
+              key={page.key}
+              active={pageIndex === index}
+              onClick={() => onIndex(pageIndex)}
+            >
+              {page.label}
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Menu>
+      </Dropdown>
+      <Button
+        variant="primary"
+        size="sm"
+        aria-label="Previous page"
+        disabled={index <= 0}
+        onClick={() => onIndex(index - 1)}
+      >
+        ←
+      </Button>
+      <Button
+        variant="primary"
+        size="sm"
+        aria-label="Next page"
+        disabled={index >= pages.length - 1}
+        onClick={() => onIndex(index + 1)}
+      >
+        →
+      </Button>
+    </div>
+  );
+}
+
+function EditorBar({
+  title,
+  country,
+  onCountry,
+  children,
+}: {
+  title: string;
+  country: string;
+  onCountry: (code: string) => void;
+  children?: ReactNode;
+}) {
+  return (
+    <Navbar bg="primary" data-bs-theme="dark" className="mb-3">
+      <Container className="d-flex flex-wrap align-items-center gap-3">
+        <Navbar.Brand className="mb-0">{title}</Navbar.Brand>
+        <Form.Select
+          className="country-select"
+          size="sm"
+          value={country}
+          aria-label="Country"
+          onChange={(event) => onCountry(event.target.value)}
+        >
+          {COUNTRIES.map((item) => (
+            <option key={item.code} value={item.code}>
+              {item.name}
+            </option>
+          ))}
+        </Form.Select>
+        <div className="flex-grow-1" />
+        {children}
+      </Container>
+    </Navbar>
+  );
+}
+
 function ReportView({
   data,
+  country,
+  onCountry,
   onResearchSaved,
   onResearchUsed,
   onResearchCleared,
 }: {
   data: ReportResponse;
+  country: string;
+  onCountry: (code: string) => void;
   onResearchSaved: (paragraphId: string, note: ResearchNote) => void;
   onResearchUsed: (paragraphId: string, noteId: string) => void;
   onResearchCleared: (paragraphId?: string) => void;
 }) {
-  const [sectionId, setSectionId] = useState(data.sections[0]?.section_id || "");
+  const pages = useMemo(
+    () => [
+      { key: "sources", label: "Sources" },
+      ...data.sections.map((section) => ({
+        key: section.section_id,
+        label: `${section.section_id} ${section.title}`,
+      })),
+    ],
+    [data.sections],
+  );
+  const [pageIndex, setPageIndex] = useState(0);
+  const currentPage = pages[pageIndex] || pages[0];
+  const pageIsSources = currentPage?.key === "sources";
+  const sectionId = pageIsSources
+    ? data.sections[0]?.section_id || ""
+    : currentPage?.key || "";
   const [chatTarget, setChatTarget] = useState<ChatTarget | null>(null);
+  const [specTarget, setSpecTarget] = useState<SpecTarget | null>(null);
   const [confirmRevertAll, setConfirmRevertAll] = useState(false);
   const [deleteResearchAll, setDeleteResearchAll] = useState(false);
   const [versions, setVersions] = useState<ReportVersionSummary[]>(
     data.versions || [],
   );
   const initialVersionId =
+    data.draft?.loaded_version_id ||
     (data.versions || []).find((version) => version.source === "run")?.id ||
     (data.versions || [])[0]?.id ||
     "";
   const [selectedVersionId, setSelectedVersionId] = useState(initialVersionId);
-  const [baseline, setBaseline] = useState<VersionMaps>(() => mapsFromReport(data));
+  const [baseline, setBaseline] = useState<VersionMaps>(() =>
+    data.draft?.paragraphs
+      ? { paragraphs: data.draft.paragraphs, tables: data.draft.tables }
+      : mapsFromReport(data),
+  );
   const [loadedMaps, setLoadedMaps] = useState<VersionMaps>(() =>
-    mapsFromReport(data),
+    data.draft?.paragraphs
+      ? { paragraphs: data.draft.paragraphs, tables: data.draft.tables }
+      : mapsFromReport(data),
   );
   const [roomGen, setRoomGen] = useState(0);
   const [confirmSave, setConfirmSave] = useState(false);
   const [pendingSwitchId, setPendingSwitchId] = useState<string | null>(null);
   const [versionError, setVersionError] = useState<string | null>(null);
+  const [comments, setComments] = useState<CommentItem[]>([]);
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [showResolved, setShowResolved] = useState(false);
   const registry = useEditorRegistry();
-  const country = data.report.country_code;
   const section =
     data.sections.find((s) => s.section_id === sectionId) || data.sections[0];
+  const pageTitle = pageIsSources
+    ? "Sources"
+    : section
+      ? `${section.section_id} ${section.title}`
+      : "";
 
   const tablesByParagraph = useMemo(() => {
     const map = new Map<string, TablePayload[]>();
@@ -169,11 +327,19 @@ function ReportView({
   }, [data.sections]);
 
   useEffect(() => {
+    if (!selectedVersionId) return;
+    void fetchComments(country, selectedVersionId)
+      .then(setComments)
+      .catch(() => setComments([]));
+  }, [country, selectedVersionId, roomGen]);
+
+  useEffect(() => {
     if (!initialVersionId) return;
     let cancelled = false;
     fetchVersion(country, initialVersionId)
       .then((detail) => {
         if (cancelled) return;
+        if (data.draft?.paragraphs) return;
         const maps = {
           paragraphs: detail.paragraphs,
           tables: detail.tables,
@@ -185,21 +351,29 @@ function ReportView({
     return () => {
       cancelled = true;
     };
-  }, [country, initialVersionId]);
+  }, [country, data.draft, initialVersionId]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      void saveDraft(
+        country,
+        registry.getAll(),
+        registry.getAllTables(),
+        selectedVersionId,
+      ).catch(() => undefined);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [country, selectedVersionId, registry]);
 
   useLayoutEffect(() => {
-    if (roomGen === 0) return;
-    window.scrollTo(0, 0);
-    const select = document.getElementById("versionSelect");
-    select?.focus({ preventScroll: true });
-    const keepTop = () => window.scrollTo(0, 0);
-    const frame = window.requestAnimationFrame(keepTop);
-    const timers = [50, 250, 800].map((ms) => window.setTimeout(keepTop, ms));
+    scrollPageToTop();
+    const frame = window.requestAnimationFrame(() => scrollPageToTop());
+    const timer = window.setTimeout(() => scrollPageToTop(), 0);
     return () => {
       window.cancelAnimationFrame(frame);
-      for (const timer of timers) window.clearTimeout(timer);
+      window.clearTimeout(timer);
     };
-  }, [roomGen]);
+  }, [pageIndex, roomGen]);
 
   function isDirty(): boolean {
     for (const sec of data.sections) {
@@ -222,7 +396,12 @@ function ReportView({
   async function persistCurrent(): Promise<ReportVersionSummary> {
     const paragraphs = registry.getAll();
     const tables = registry.getAllTables();
-    const version = await saveVersion(country, paragraphs, tables);
+    const version = await saveVersion(
+      country,
+      paragraphs,
+      tables,
+      selectedVersionId,
+    );
     setVersions((cur) => [version, ...cur.filter((item) => item.id !== version.id)]);
     return version;
   }
@@ -235,6 +414,7 @@ function ReportView({
     setLoadedMaps(maps);
     setRoomGen((n) => n + 1);
     setVersionError(null);
+    await saveDraft(country, maps.paragraphs, maps.tables, id);
   }
 
   async function onSaveVersionYes() {
@@ -310,30 +490,54 @@ function ReportView({
   }
 
   return (
-    <YjsRoomProvider documentName={`report:${country}:live:${roomGen}`}>
-      <Navbar bg="primary" data-bs-theme="dark" className="mb-3">
-        <Container className="d-flex flex-wrap align-items-center gap-3">
-          <Navbar.Brand className="mb-0">{data.report.title}</Navbar.Brand>
-          <div className="text-white flex-grow-1">{section?.title}</div>
-          <div className="d-flex gap-2">
-            <Button
-              variant="outline-light"
-              size="sm"
-              onClick={() => setConfirmSave(true)}
-            >
-              Save Version
-            </Button>
-            <Button
-              variant="outline-light"
-              size="sm"
-              onClick={() => setConfirmRevertAll(true)}
-            >
-              Revert
-            </Button>
-          </div>
-        </Container>
-      </Navbar>
+    <CitationUiProvider citations={data.citations} sectionId={sectionId}>
+      <EditorBar
+        title={data.report.title}
+        country={country}
+        onCountry={onCountry}
+      >
+        <div className="d-flex gap-2">
+          <Button
+            variant="outline-light"
+            size="sm"
+            onClick={() =>
+              void downloadMarkdown(
+                country,
+                registry.getAll(),
+                registry.getAllTables(),
+              ).catch((err) =>
+                setVersionError(err instanceof Error ? err.message : String(err)),
+              )
+            }
+          >
+            Download Markdown
+          </Button>
+          <Button
+            variant="outline-light"
+            size="sm"
+            onClick={() => setConfirmSave(true)}
+          >
+            Save Version
+          </Button>
+          <Button
+            variant="outline-light"
+            size="sm"
+            onClick={() => setConfirmRevertAll(true)}
+          >
+            Revert
+          </Button>
+        </div>
+      </EditorBar>
       <Container className="report-column">
+        <PageNav
+          pages={pages}
+          index={pageIndex}
+          onIndex={(next) => {
+            scrollPageToTop();
+            setPageIndex(next);
+          }}
+        />
+        <h2 className="page-heading">{pageTitle}</h2>
         <Form.Group className="mb-2" controlId="versionSelect">
           <Form.Label>Select a Version</Form.Label>
           <Form.Select
@@ -342,66 +546,89 @@ function ReportView({
           >
             {versions.map((version) => (
               <option key={version.id} value={version.id}>
-                {version.name}
+                {versionLabel(version)}
               </option>
             ))}
           </Form.Select>
         </Form.Group>
         {versionError ? <p className="text-danger">{versionError}</p> : null}
-        <Form.Group className="mb-2" controlId="sectionSelect">
-          <Form.Label>Select a Section</Form.Label>
-          <Form.Select
-            value={sectionId}
-            onChange={(event) => setSectionId(event.target.value)}
-          >
-            {data.sections.map((s) => (
-              <option key={s.section_id} value={s.section_id}>
-                {s.section_id} {s.title}
-              </option>
-            ))}
-          </Form.Select>
-        </Form.Group>
-        <p className="text-muted mb-4">
-          Click on the paragraph text below to edit it directly.
-        </p>
-        <div className="row">
-          <div className="col-12">
-            {data.sections.map((sec) => (
-              <div key={sec.section_id} hidden={sec.section_id !== sectionId}>
-                {sec.sub_sections.map((sub) => (
-                  <section key={sub.sub_section_id} className="mb-4">
-                    <h4>{sub.heading}</h4>
-                    <p className="text-muted">{sub.question}</p>
-                    {sub.paragraphs.map((p) => (
-                      <ParagraphCard
-                        key={`${roomGen}:${p.paragraph_id}`}
-                        paragraph={{
-                          ...p,
-                          original_markdown:
-                            loadedMaps.paragraphs[p.paragraph_id] ??
-                            p.original_markdown,
-                        }}
-                        tables={(tablesByParagraph.get(p.paragraph_id) || []).map(
-                          (table) => ({
-                            ...table,
-                            markdown:
-                              loadedMaps.tables[table.table_id] ?? table.markdown,
-                          }),
-                        )}
-                        aiConfigured={data.aiConfigured}
-                        webSearchConfigured={data.webSearchConfigured}
-                        onChat={setChatTarget}
-                        onResearchCleared={() =>
-                          onResearchCleared(p.paragraph_id)
-                        }
-                      />
+        <Form.Check
+          className="mb-3"
+          type="checkbox"
+          id="showResolved"
+          label="Show resolved comments"
+          checked={showResolved}
+          onChange={(event) => setShowResolved(event.target.checked)}
+        />
+        {pageIsSources ? (
+          <SourcesPage
+            sources={data.sources || { steps: [] }}
+            country={country}
+            versionId={selectedVersionId}
+            comments={comments}
+            showResolved={showResolved}
+            onComments={setComments}
+            onActiveThread={setActiveThreadId}
+            activeThreadId={activeThreadId}
+          />
+        ) : (
+          <>
+            <p className="text-muted mb-4">
+              Click on the paragraph text below to edit it directly. Select text
+              to add a comment.
+            </p>
+            <div className="row">
+              <div className="col-12">
+                {data.sections
+                  .filter((sec) => sec.section_id === sectionId)
+                  .map((sec) => (
+                  <div key={sec.section_id}>
+                    {sec.sub_sections.map((sub) => (
+                      <section key={sub.sub_section_id} className="mb-4">
+                        <h4>{sub.heading}</h4>
+                        <p className="text-muted">{sub.question}</p>
+                        {sub.paragraphs.map((p) => (
+                          <ParagraphCard
+                            key={`${roomGen}:${p.paragraph_id}`}
+                            paragraph={{
+                              ...p,
+                              original_markdown:
+                                registry.get(p.paragraph_id) ||
+                                loadedMaps.paragraphs[p.paragraph_id] ||
+                                p.original_markdown,
+                            }}
+                            tables={(tablesByParagraph.get(p.paragraph_id) || []).map(
+                              (table) => ({
+                                ...table,
+                                markdown:
+                                  registry.getTable(table.table_id) ||
+                                  loadedMaps.tables[table.table_id] ||
+                                  table.markdown,
+                              }),
+                            )}
+                            aiConfigured={data.aiConfigured}
+                            onChat={setChatTarget}
+                            onSpec={setSpecTarget}
+                            onResearchCleared={() =>
+                              onResearchCleared(p.paragraph_id)
+                            }
+                            country={country}
+                            versionId={selectedVersionId}
+                            comments={comments}
+                            activeThreadId={activeThreadId}
+                            showResolved={showResolved}
+                            onComments={setComments}
+                            onActiveThread={setActiveThreadId}
+                          />
+                        ))}
+                      </section>
                     ))}
-                  </section>
+                  </div>
                 ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
+          </>
+        )}
       </Container>
       <AiSidePanel
         show={Boolean(chatTarget)}
@@ -409,6 +636,12 @@ function ReportView({
         onHide={() => setChatTarget(null)}
         onResearchSaved={onResearchSaved}
         onResearchUsed={onResearchUsed}
+      />
+      <SpecSidePanel
+        show={Boolean(specTarget)}
+        country={country}
+        target={specTarget}
+        onHide={() => setSpecTarget(null)}
       />
       <CitationPopover />
       <ConfirmDialog
@@ -438,53 +671,106 @@ function ReportView({
         onNo={onSwitchNo}
         onCancel={() => setPendingSwitchId(null)}
       />
-    </YjsRoomProvider>
+    </CitationUiProvider>
   );
 }
 
 export function App() {
+  const [country, setCountry] = useState("GN");
   const [data, setData] = useState<ReportResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchReport("NE")
-      .then(setData)
-      .catch((err) => setError(String(err.message || err)));
-  }, []);
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setData(null);
+    setMissing(false);
+    fetchReport(country)
+      .then((report) => {
+        if (cancelled) return;
+        setData(report);
+        setMissing(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const message = String(err.message || err);
+        if (message.includes("not imported")) {
+          setData(null);
+          setMissing(true);
+          setError(null);
+          return;
+        }
+        setData(null);
+        setMissing(false);
+        setError(message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [country]);
+
+  const title = data?.report.title || `${countryName(country)} School Infrastructure Report`;
 
   if (error) {
     return (
-      <Container className="py-5">
-        <h1>Report editor</h1>
-        <p className="text-danger">{error}</p>
-      </Container>
+      <div className="report-page">
+        <EditorBar title={title} country={country} onCountry={setCountry} />
+        <Container className="py-5">
+          <p className="text-danger">{error}</p>
+        </Container>
+      </div>
     );
   }
-  if (!data) {
+
+  if (loading && !data) {
     return (
-      <Container className="py-5">
-        <Spinner animation="border" />
-      </Container>
+      <div className="report-page">
+        <EditorBar title={title} country={country} onCountry={setCountry} />
+        <Container className="py-5">
+          <Spinner animation="border" />
+        </Container>
+      </div>
+    );
+  }
+
+  if (missing || !data) {
+    return (
+      <div className="report-page">
+        <EditorBar title={title} country={country} onCountry={setCountry} />
+        <Container className="report-column">
+          <h2 className="page-heading">Sources</h2>
+          <p>
+            This country does not have report text yet. Run notebook 09, then
+            notebook 09b.
+          </p>
+        </Container>
+      </div>
     );
   }
 
   return (
     <div className="report-page">
-      <EditorRegistryProvider>
-        <CitationUiProvider citations={data.citations}>
-          <ReportView
-            data={data}
-            onResearchSaved={(paragraphId, note) =>
-              setData((cur) => (cur ? patchResearchNote(cur, paragraphId, note) : cur))
-            }
-            onResearchUsed={(paragraphId, noteId) =>
-              setData((cur) => (cur ? markResearchUsed(cur, paragraphId, noteId) : cur))
-            }
-            onResearchCleared={(paragraphId) =>
-              setData((cur) => (cur ? clearResearchNotes(cur, paragraphId) : cur))
-            }
-          />
-        </CitationUiProvider>
+      <EditorRegistryProvider key={country}>
+        <ReportView
+          data={data}
+          country={country}
+          onCountry={setCountry}
+          onResearchSaved={(paragraphId, note) =>
+            setData((cur) => (cur ? patchResearchNote(cur, paragraphId, note) : cur))
+          }
+          onResearchUsed={(paragraphId, noteId) =>
+            setData((cur) => (cur ? markResearchUsed(cur, paragraphId, noteId) : cur))
+          }
+          onResearchCleared={(paragraphId) =>
+            setData((cur) => (cur ? clearResearchNotes(cur, paragraphId) : cur))
+          }
+        />
       </EditorRegistryProvider>
     </div>
   );

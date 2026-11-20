@@ -1,12 +1,23 @@
 import type {
   ChatKind,
   Citation,
+  CommentItem,
   IncorporateHow,
   ReportResponse,
   ReportVersionDetail,
   ReportVersionSummary,
   ResearchNote,
+  SpecEditRequest,
 } from "./types";
+
+export async function fetchReports(): Promise<
+  Array<{ id: string; country_code: string; title: string }>
+> {
+  const res = await fetch("/api/reports");
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Failed to list reports");
+  return body.reports || [];
+}
 
 export async function fetchReport(country: string): Promise<ReportResponse> {
   const res = await fetch(`/api/reports/${country}`);
@@ -33,36 +44,124 @@ export async function saveVersion(
   country: string,
   paragraphs: Record<string, string>,
   tables: Record<string, string>,
+  copyCommentsFrom?: string | null,
 ): Promise<ReportVersionSummary> {
   const res = await fetch(`/api/reports/${country}/versions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ paragraphs, tables }),
+    body: JSON.stringify({ paragraphs, tables, copyCommentsFrom }),
   });
   const body = await res.json();
   if (!res.ok) throw new Error(body.error || "Could not save version");
   return body as ReportVersionSummary;
 }
 
-export async function exportReport(
+export async function saveDraft(
   country: string,
   paragraphs: Record<string, string>,
   tables: Record<string, string>,
-): Promise<{ files: string[] }> {
+  loadedVersionId?: string | null,
+): Promise<void> {
+  const res = await fetch(`/api/reports/${country}/draft`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ paragraphs, tables, loadedVersionId }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || "Could not save draft");
+  }
+}
+
+export async function downloadMarkdown(
+  country: string,
+  paragraphs: Record<string, string>,
+  tables: Record<string, string>,
+): Promise<void> {
   const res = await fetch(`/api/reports/${country}/export`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ paragraphs, tables }),
   });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error || "Export failed");
-  return body;
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || "Export failed");
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${country}_report.md`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
-async function postChat(
-  url: string,
-  body: Record<string, unknown>,
-) {
+export async function fetchComments(
+  country: string,
+  versionId: string,
+): Promise<CommentItem[]> {
+  const res = await fetch(
+    `/api/reports/${country}/versions/${encodeURIComponent(versionId)}/comments`,
+  );
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Failed to load comments");
+  return (body.comments || []) as CommentItem[];
+}
+
+export async function addComment(opts: {
+  country: string;
+  versionId: string;
+  paragraphId: string;
+  body: string;
+  quote: string;
+}): Promise<CommentItem> {
+  const res = await fetch(
+    `/api/reports/${opts.country}/versions/${encodeURIComponent(opts.versionId)}/comments`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        paragraphId: opts.paragraphId,
+        body: opts.body,
+        quote: opts.quote,
+      }),
+    },
+  );
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || "Could not add comment");
+  return body as CommentItem;
+}
+
+export async function replyComment(id: string, body: string): Promise<CommentItem> {
+  const res = await fetch(`/api/comments/${id}/replies`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ body }),
+  });
+  const payload = await res.json();
+  if (!res.ok) throw new Error(payload.error || "Could not reply");
+  return payload as CommentItem;
+}
+
+export async function resolveComment(id: string): Promise<void> {
+  const res = await fetch(`/api/comments/${id}/resolve`, { method: "POST" });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || "Could not resolve");
+  }
+}
+
+export async function reopenComment(id: string): Promise<void> {
+  const res = await fetch(`/api/comments/${id}/reopen`, { method: "POST" });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || "Could not re-open");
+  }
+}
+
+async function postChat(url: string, body: Record<string, unknown>) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -197,4 +296,52 @@ export async function discardProposal(
   await fetch(`/api/${base}/${targetId}/proposals/${proposalId}/discard`, {
     method: "POST",
   });
+}
+
+export async function fetchSpec(
+  country: string,
+  targetType: "paragraph" | "table",
+  targetId: string,
+): Promise<string> {
+  const params = new URLSearchParams({ targetType, targetId });
+  const res = await fetch(`/api/reports/${country}/spec?${params.toString()}`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Failed to load prompt spec");
+  return String(body.yamlText || "");
+}
+
+export async function fetchSpecRequests(
+  country: string,
+  targetType: "paragraph" | "table",
+  targetId: string,
+): Promise<SpecEditRequest[]> {
+  const params = new URLSearchParams({ targetType, targetId });
+  const res = await fetch(
+    `/api/reports/${country}/spec-requests?${params.toString()}`,
+  );
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Failed to load spec requests");
+  return (body.requests || []) as SpecEditRequest[];
+}
+
+export async function saveSpecRequest(opts: {
+  country: string;
+  targetType: "paragraph" | "table";
+  targetId: string;
+  yamlText: string;
+  comment: string;
+}): Promise<SpecEditRequest> {
+  const res = await fetch(`/api/reports/${opts.country}/spec-requests`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      targetType: opts.targetType,
+      targetId: opts.targetId,
+      yamlText: opts.yamlText,
+      comment: opts.comment,
+    }),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || "Could not save spec request");
+  return body as SpecEditRequest;
 }

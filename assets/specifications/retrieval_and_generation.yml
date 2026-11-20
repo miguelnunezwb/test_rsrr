@@ -13,7 +13,9 @@
 #   graph: 06a, 06b, and 06d. Graph expansion and graph facts on.
 
 countries:
-  - GN
+  - BJ
+  - ML
+  - NE
 
 sections:
   - '3_1'
@@ -33,4 +35,4 @@ reporting:
   model: databricks-claude-sonnet-5-5
 
 knowledge_graph:
-  mode: identity
+  mode: none

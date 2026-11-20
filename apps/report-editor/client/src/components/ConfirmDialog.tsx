@@ -10,6 +10,7 @@ export function ConfirmDialog({
   optionLabel,
   optionChecked,
   onOptionChange,
+  okay,
 }: {
   show: boolean;
   message: string;
@@ -19,6 +20,7 @@ export function ConfirmDialog({
   optionLabel?: string;
   optionChecked?: boolean;
   onOptionChange?: (checked: boolean) => void;
+  okay?: boolean;
 }) {
   const optionId = useId();
   return (
@@ -36,17 +38,25 @@ export function ConfirmDialog({
         ) : null}
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="primary" onClick={onYes}>
-          Yes
-        </Button>
-        <Button variant="outline-secondary" onClick={onNo}>
-          No
-        </Button>
-        {onCancel ? (
-          <Button variant="outline-secondary" onClick={onCancel}>
-            Cancel
+        {okay ? (
+          <Button variant="primary" onClick={onYes}>
+            Okay
           </Button>
-        ) : null}
+        ) : (
+          <>
+            <Button variant="primary" onClick={onYes}>
+              Yes
+            </Button>
+            <Button variant="outline-secondary" onClick={onNo}>
+              No
+            </Button>
+            {onCancel ? (
+              <Button variant="outline-secondary" onClick={onCancel}>
+                Cancel
+              </Button>
+            ) : null}
+          </>
+        )}
       </Modal.Footer>
     </Modal>
   );

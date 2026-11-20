@@ -5,6 +5,7 @@ import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import {
   assembleBody,
+  assembleReportMarkdown,
   buildEditArtifact,
   rebuildUsedCitationIds,
   type EditArtifact,
@@ -63,5 +64,33 @@ describe("assemble", () => {
     expect(artifact.sub_sections[0].paragraphs?.[1].paragraph_id).toBe(
       "central_actor_mandates",
     );
+  });
+
+  it("builds a download markdown file from stored sections", () => {
+    const md = assembleReportMarkdown(
+      [
+        {
+          section_id: "3.1",
+          title: "Framework",
+          sub_sections: [
+            {
+              paragraphs: [{ paragraph_id: "central_legal_instruments" }],
+              tables: [
+                {
+                  table_id: "sample_table",
+                  title: "Sample table",
+                  position: "after_paragraph:central_legal_instruments",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      { central_legal_instruments: "The ministry is named." },
+      { sample_table: "| A | B |" },
+    );
+    expect(md).toContain("## 3.1 Framework");
+    expect(md).toContain("The ministry is named.");
+    expect(md).toContain("**Sample table**");
   });
 });

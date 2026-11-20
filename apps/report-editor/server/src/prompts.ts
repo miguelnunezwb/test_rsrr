@@ -1,21 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parse as parseYaml } from "yaml";
 import { PROMPTS_DIR } from "./paths.ts";
 
 type Registry = {
-  prompts: Record<
-    string,
-    { file: string; components?: string[]; status?: string }
-  >;
+  prompts: Record<string, { file: string; components?: string[] }>;
 };
 
 let cached: Registry | null = null;
 
 function loadRegistry(): Registry {
   if (cached) return cached;
-  const raw = fs.readFileSync(path.join(PROMPTS_DIR, "registry.yml"), "utf8");
-  cached = parseYaml(raw) as Registry;
+  const raw = fs.readFileSync(path.join(PROMPTS_DIR, "registry.json"), "utf8");
+  cached = JSON.parse(raw) as Registry;
   return cached;
 }
 

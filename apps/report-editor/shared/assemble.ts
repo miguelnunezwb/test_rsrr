@@ -44,6 +44,48 @@ export type EditArtifact = {
   used_citation_ids?: string[];
 };
 
+export type StoredSection = {
+  section_id: string;
+  title: string;
+  sub_sections: Array<{
+    paragraphs: Array<{ paragraph_id: string }>;
+    tables: Array<{ table_id: string; title: string; position: string }>;
+  }>;
+};
+
+export function assembleReportMarkdown(
+  sections: StoredSection[],
+  paragraphMarkdown: Record<string, string>,
+  tableMarkdown: Record<string, string>,
+): string {
+  const parts: string[] = [];
+  for (const section of sections) {
+    parts.push(`## ${section.section_id} ${section.title}`);
+    for (const sub of section.sub_sections) {
+      const emitted = new Set<string>();
+      for (const para of sub.paragraphs) {
+        const md = (paragraphMarkdown[para.paragraph_id] || "").trim();
+        if (md) parts.push(md);
+        for (const table of sub.tables) {
+          if (table.position === `after_paragraph:${para.paragraph_id}`) {
+            const body = (tableMarkdown[table.table_id] || "").trim();
+            if (table.title) parts.push(`**${table.title}**`);
+            if (body) parts.push(body);
+            emitted.add(table.table_id);
+          }
+        }
+      }
+      for (const table of sub.tables) {
+        if (emitted.has(table.table_id)) continue;
+        const body = (tableMarkdown[table.table_id] || "").trim();
+        if (table.title) parts.push(`**${table.title}**`);
+        if (body) parts.push(body);
+      }
+    }
+  }
+  return `${parts.join("\n\n")}\n`;
+}
+
 export function assembleBody(
   spec: SectionSpec,
   editArt: EditArtifact,

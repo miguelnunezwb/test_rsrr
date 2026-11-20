@@ -15,10 +15,12 @@ export function TableBlock({
   table,
   aiConfigured,
   onAiEdit,
+  onSpec,
 }: {
   table: TablePayload;
   aiConfigured: boolean;
   onAiEdit: () => void;
+  onSpec: () => void;
 }) {
   const registry = useEditorRegistry();
   const [grid, setGrid] = useState<TableGrid>(() =>
@@ -107,6 +109,11 @@ export function TableBlock({
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="mt-2">
+        <button type="button" className="btn btn-link p-0 spec-link" onClick={onSpec}>
+          Go to prompt template
+        </button>
       </div>
       <div className="mt-2 d-flex gap-2">
         <Button variant="primary" disabled={!aiConfigured} onClick={onAiEdit}>

@@ -423,13 +423,13 @@ Output: `{run}/{country}/{section}/edit.json`. Prompt id: `reporting.edit`.
 
 ## Publishing
 
-Notebook `70_publishing/10_assemble_markdown` stitches sections into Gold Markdown with headings and a citation registry. Notebook `11_convert_to_doc` turns Markdown into a Word file with `pypandoc`. Pandoc is the document converter. `pypandoc` is its Python wrapper.
+Notebook `70_publishing/09b_import_editor_lakebase` copies reporting JSON into Lakebase for the report editor app. Notebook `10_assemble_markdown` stitches sections into Gold Markdown with headings and a citation registry. Notebook `11_convert_to_doc` turns Markdown into a Word file with `pypandoc`. Pandoc is the document converter. `pypandoc` is its Python wrapper.
 
 Notebook `12_create_document` assembles the full report document. Notebook `13_create_diagrams` builds institutional diagrams.
 
 Word fits a review process where many people comment on a draft. Markdown stays the intermediate format, so the source is plain text.
 
-A local report editor can also open the reporting edit files in a browser. It runs on your computer. See [How to use the report editor](report_editor.md).
+The Databricks report editor reads that Lakebase state in the browser. See [How to use the report editor](report_editor.md).
 
 ## Change a prompt
 

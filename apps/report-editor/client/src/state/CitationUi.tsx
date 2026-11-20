@@ -2,10 +2,12 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
+import { lookupCitation } from "@shared/citationLookup";
 import type { Citation } from "../types";
 
 type OpenState = {
@@ -27,19 +29,20 @@ const Ctx = createContext<CitationUi | null>(null);
 
 export function CitationUiProvider({
   citations,
+  sectionId,
   children,
 }: {
   citations: Citation[];
+  sectionId?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState<OpenState>(null);
   const [extra, setExtra] = useState<Citation[]>([]);
-  const byId = useMemo(() => {
-    const map = new Map<string, Citation>();
-    for (const c of citations) map.set(c.citation_id, c);
-    for (const c of extra) map.set(c.citation_id, c);
-    return map;
-  }, [citations, extra]);
+  const rows = useMemo(() => [...citations, ...extra], [citations, extra]);
+
+  useEffect(() => {
+    setOpen(null);
+  }, [sectionId]);
 
   const show = useCallback(
     (citationId: string, x: number, y: number, sticky: boolean) => {
@@ -57,15 +60,19 @@ export function CitationUiProvider({
   }, []);
 
   const lookup = useCallback(
-    (citationId: string) => byId.get(citationId),
-    [byId],
+    (citationId: string) => lookupCitation(rows, citationId, sectionId),
+    [rows, sectionId],
   );
 
-  const registerCitations = useCallback((rows: Citation[]) => {
-    if (!rows.length) return;
+  const registerCitations = useCallback((incoming: Citation[]) => {
+    if (!incoming.length) return;
     setExtra((cur) => {
-      const map = new Map(cur.map((c) => [c.citation_id, c]));
-      for (const row of rows) map.set(row.citation_id, row);
+      const map = new Map(
+        cur.map((c) => [`${c.section_id || ""}::${c.citation_id}`, c]),
+      );
+      for (const row of incoming) {
+        map.set(`${row.section_id || ""}::${row.citation_id}`, row);
+      }
       return [...map.values()];
     });
   }, []);

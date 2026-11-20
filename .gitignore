@@ -11,6 +11,9 @@ wheels/
 
 # Node
 node_modules/
+apps/report-editor/client/dist/
+apps/report-editor/server/dist/
+apps/report-editor/.deploy/
 
 # Copilot Instructions
 .github/copilot-instructions.md
@@ -19,6 +22,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+!**/.env.example
 
 # Local data
 .local_data/

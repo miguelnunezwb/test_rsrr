@@ -13,15 +13,15 @@ export default defineConfig({
       "@shared": path.resolve(dir, "../shared"),
     },
   },
+  build: {
+    outDir: path.resolve(dir, "dist"),
+    emptyOutDir: true,
+  },
   server: {
     port: 5173,
     allowedHosts: [".trycloudflare.com"],
     proxy: {
       "/api": "http://127.0.0.1:8787",
-      "/collaboration": {
-        target: "ws://127.0.0.1:8787",
-        ws: true,
-      },
     },
   },
 });
