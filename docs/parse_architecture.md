@@ -423,7 +423,7 @@ Output: `{run}/{country}/{section}/edit.json`. Prompt id: `reporting.edit`.
 
 ## Publishing
 
-Notebook `70_publishing/09b_import_editor_lakebase` copies reporting JSON into Lakebase for the report editor app. Notebook `10_assemble_markdown` stitches sections into Gold Markdown with headings and a citation registry. Notebook `11_convert_to_doc` turns Markdown into a Word file with `pypandoc`. Pandoc is the document converter. `pypandoc` is its Python wrapper.
+Notebook `70_publishing/09b_import_editor_lakebase` copies reporting JSON into Lakebase for the report editor app. A local kernel copies the newest volume run into `.local_data` first. Notebook `10_assemble_markdown` stitches sections into Gold Markdown with headings and a citation registry. Notebook `11_convert_to_doc` turns Markdown into a Word file with `pypandoc`. Pandoc is the document converter. `pypandoc` is its Python wrapper.
 
 Notebook `12_create_document` assembles the full report document. Notebook `13_create_diagrams` builds institutional diagrams.
 

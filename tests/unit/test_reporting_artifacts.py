@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from rsrs.reporting.artifacts import (
     reporting_root,
     resolve_run_id,
     resolve_section_dir,
+    sync_reporting_run_from_volume,
     retrieval_dir,
     section_dir,
     stage_metadata,
@@ -221,3 +223,75 @@ def test_write_run_manifest_lists_section_files(tmp_path: Path) -> None:
     assert manifest["run_id"] == "rid"
     assert manifest["sections"][0]["country"] == "GN"
     assert "edit.json" in manifest["sections"][0]["files"]
+
+
+class _VolumeEntry:
+    def __init__(self, path: str, is_directory: bool) -> None:
+        self.path = path
+        self.is_directory = is_directory
+
+
+class _FakeVolumeFiles:
+    def __init__(self, blobs: dict[str, bytes]) -> None:
+        self.blobs = blobs
+
+    def download(self, path: str) -> object:
+        payload = self.blobs[path]
+
+        class _Resp:
+            def __init__(self, data: bytes) -> None:
+                self.contents = io.BytesIO(data)
+
+        return _Resp(payload)
+
+    def list_directory_contents(self, directory: str):
+        prefix = directory.rstrip("/") + "/"
+        seen: set[str] = set()
+        for path in self.blobs:
+            if not path.startswith(prefix):
+                continue
+            rest = path[len(prefix) :]
+            child = rest.split("/", 1)[0]
+            child_path = prefix + child
+            if child_path in seen:
+                continue
+            seen.add(child_path)
+            yield _VolumeEntry(child_path, "/" in rest)
+
+
+def test_sync_reporting_run_from_volume_copies_latest_run(tmp_path: Path) -> None:
+    volume = "/Volumes/prd_datascience_gfdrrsirshirs/sirs/gold_artifacts/reporting"
+    run_id = "20261120T114937Z"
+    files = _FakeVolumeFiles(
+        {
+            f"{volume}/latest.json": (
+                b'{"run_id": "20261120T114937Z", "path": "reporting/20261120T114937Z"}'
+            ),
+            f"{volume}/{run_id}/BJ/3_1/edit.json": b'{"country": "BJ"}',
+            f"{volume}/{run_id}/ML/sources.json": b'{"country": "ML"}',
+            f"{volume}/{run_id}/NE/5_2/run.json": b'{"country": "NE"}',
+        }
+    )
+    dest = tmp_path / "reporting"
+    copied = sync_reporting_run_from_volume(files, dest)
+    assert copied == run_id
+    assert (dest / "latest.json").is_file()
+    assert (dest / run_id / "BJ" / "3_1" / "edit.json").read_text(
+        encoding="utf-8"
+    ) == '{"country": "BJ"}'
+    assert (dest / run_id / "ML" / "sources.json").is_file()
+    assert (dest / run_id / "NE" / "5_2" / "run.json").is_file()
+
+
+def test_sync_reporting_run_from_volume_honors_run_id(tmp_path: Path) -> None:
+    volume = "/Volumes/prd_datascience_gfdrrsirshirs/sirs/gold_artifacts/reporting"
+    files = _FakeVolumeFiles(
+        {
+            f"{volume}/latest.json": b'{"run_id": "latest_run"}',
+            f"{volume}/pinned_run/GN/3_1/edit.json": b'{"country": "GN"}',
+        }
+    )
+    dest = tmp_path / "reporting"
+    copied = sync_reporting_run_from_volume(files, dest, run_id="pinned_run")
+    assert copied == "pinned_run"
+    assert (dest / "pinned_run" / "GN" / "3_1" / "edit.json").is_file()

@@ -175,10 +175,12 @@ def test_build_country_import_from_reporting_json(tmp_path: Path) -> None:
     assert payload.report_id == "GN"
     assert payload.title.startswith("Guinea")
     assert payload.sections[0]["section_id"] == "3.1"
+    assert payload.paragraphs[0]["id"] == "GN:3.1:central_legal_instruments"
     assert payload.paragraphs[0]["paragraph_id"] == "central_legal_instruments"
     assert "ministry is named" in payload.paragraphs[0]["original_markdown"]
     assert "id: central_legal_instruments" in payload.paragraphs[0]["spec_yaml"]
     assert "Identify legal instruments." in payload.paragraphs[0]["spec_yaml"]
+    assert payload.tables[0]["id"] == "GN:3.1:sample_table"
     assert payload.tables[0]["table_id"] == "sample_table"
     assert "id: sample_table" in payload.tables[0]["spec_yaml"]
     assert payload.citations[0]["citation_id"] == "citation-001"

@@ -14,7 +14,7 @@ import shutil
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Iterator, Mapping
 
 from rsrs.prompting.loader import LoadedPrompt
 
@@ -396,6 +396,81 @@ def resolve_run_id(
     if not isinstance(value, str) or not value:
         raise ValueError(f"latest.json is missing run_id: {reporting_dir / LATEST_NAME}")
     return value
+
+
+def iter_volume_files(files: Any, directory: str) -> Iterator[str]:
+    """Yield every file path under a Unity Catalog volume folder.
+
+    Takes a Databricks Files API client and a volume directory path.
+    Walks subfolders. Returns file paths only. This function writes no files.
+    """
+    for entry in files.list_directory_contents(directory):
+        if entry.is_directory:
+            yield from iter_volume_files(files, entry.path)
+        else:
+            yield entry.path
+
+
+def download_volume_file(files: Any, volume_path: str, local_path: Path) -> int:
+    """Copy one volume file onto the local disk.
+
+    Takes a Databricks Files API client, the volume path, and the dest path.
+    Returns the number of bytes written.
+    """
+    raw = files.download(volume_path)
+    stream = getattr(raw, "contents", raw)
+    data = stream.read() if hasattr(stream, "read") else stream
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    dest = Path(local_path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    return len(data)
+
+
+def sync_reporting_run_from_volume(
+    files: Any,
+    dest_root: Path,
+    *,
+    volume_reporting: str | None = None,
+    run_id: str | None = None,
+) -> str:
+    """Copy ``latest.json`` and one reporting run from the volume.
+
+    Takes a Databricks Files API client and the local reporting root.
+    Uses volume ``latest.json`` when ``run_id`` is omitted.
+    Returns the run id that was copied.
+    """
+    volume_root = (
+        volume_reporting or str(reporting_root(Path("."), on_databricks=True))
+    ).rstrip("/")
+    dest = Path(dest_root)
+    latest_volume = f"{volume_root}/{LATEST_NAME}"
+    try:
+        download_volume_file(files, latest_volume, dest / LATEST_NAME)
+    except Exception:
+        if not run_id:
+            raise FileNotFoundError(
+                f"No reporting latest.json at {latest_volume}. "
+                "Run notebook 09 first."
+            ) from None
+    resolved = resolve_run_id(dest, run_id)
+    run_volume = f"{volume_root}/{resolved}"
+    n_files = 0
+    try:
+        for volume_path in iter_volume_files(files, run_volume):
+            rel = volume_path[len(run_volume) + 1 :]
+            download_volume_file(files, volume_path, dest / resolved / rel)
+            n_files += 1
+    except Exception as exc:
+        raise FileNotFoundError(
+            f"No reporting run at {run_volume}. Run notebook 09 first."
+        ) from exc
+    if n_files == 0:
+        raise FileNotFoundError(
+            f"No reporting files under {run_volume}. Run notebook 09 first."
+        )
+    return resolved
 
 
 def resolve_section_dir(

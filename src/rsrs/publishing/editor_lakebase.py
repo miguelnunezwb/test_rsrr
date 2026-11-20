@@ -347,7 +347,7 @@ def build_country_import(
                 markdown = para_lookup.get(para_id, "")
                 payload.paragraphs.append(
                     {
-                        "id": f"{section_id}:{para_id}",
+                        "id": f"{code}:{section_id}:{para_id}",
                         "sub_section_pk": sub_pk,
                         "section_id": section_id,
                         "sub_section_id": sub_id,
@@ -370,7 +370,7 @@ def build_country_import(
                 markdown = str(t.get("markdown") or "")
                 payload.tables.append(
                     {
-                        "id": f"{section_id}:{table_id}",
+                        "id": f"{code}:{section_id}:{table_id}",
                         "sub_section_pk": sub_pk,
                         "table_id": table_id,
                         "position": str(

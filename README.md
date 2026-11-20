@@ -107,7 +107,7 @@ Paths are relative to `notebooks/`. Orchestrate with `00_orchestration/00_run_pi
 
 | Notebook | Purpose |
 |---|---|
-| `00_orchestration/00_run_pipeline` | Sync sources and run notebooks via Jobs API serverless |
+| `00_orchestration/00_run_pipeline` | Sync sources and run notebooks as Jobs on a cluster |
 | `10_lakehouse/01a_wipe_existing_tables` | Opt-in Delta table wipe. The default pipeline skips it. |
 | `10_lakehouse/01b_setup_lakehouse` | Create catalog, schema, volumes, tables |
 | `20_ingestion/02_load_local_documents` | Sync local files to the volume |
@@ -134,28 +134,46 @@ Prompts are selected by logical id from `assets/prompts/registry.yml`. Active id
 
 ## Multi-country support
 
-Source documents are organised by **ISO 3166-1 alpha-2 country code**. Examples are `BF` for Burkina Faso, `ML` for Mali, and `NE` for Niger.
+Source documents are organised by **ISO 3166-1 alpha-2 country code**. Examples are `BJ` for Benin, `ML` for Mali, and `NE` for Niger.
 
 The country mapping lives in `!source_documents/countries.csv`. To add a new country, add a row to that CSV and create a matching subfolder. The pipeline detects it on the next run of `02_load_local_documents`.
 
-## Local tests
+## Edit and iterate on prompts
 
-Python tests:
+Pick countries, sections, and the reporting model in `assets/specifications/retrieval_and_generation.yml`. Notebooks 08 through 11 read that file. Do not change country or section lists inside those notebooks.
 
-```bash
-uv run pytest tests/unit -q
-```
+The file also sets `knowledge_graph.mode`. Keep `none` when you only want vector search. `none` is currently recommended due to the long processing time for the knowledge graph.
 
-Editor tests, from `apps/report-editor/`:
+Section questions live in `assets/specifications/sections/`. The prompt text lives in Markdown files under `assets/prompts/`. `assets/prompts/registry.yml` is a list that tells each notebook which of those files to use. If you write a new prompt file, find the matching name in the registry. Change its `file` line to the new filename. After any of those edits, run retrieval and reporting again.
 
-```bash
-npm test
-```
+### Notebooks to run
 
-## Reference material
+Run these three notebooks in order:
 
-A local LINK-KG research snapshot may live under `reference/third_party/linkkg/`. Git ignores `reference/`. Do not import that snapshot from production code.
+1. `50_retrieval/08_retrieve` finds passages for each section.
+2. `60_reporting/09_generate_sections` extracts facts and writes the text.
+3. `70_publishing/09b_import_editor_lakebase` copies the run into Lakebase.
 
-RSRS LINK-KG lives under `src/rsrs/linkkg/`, `notebooks/40_linkkg/`, and `assets/prompts/linkkg/`. Those prompt ids are experimental. Notebooks `06a` through `06e` run on the pipeline after chunking and before retrieval. Stage details are in [docs/parse_architecture.md](docs/parse_architecture.md).
+You can run them one by one, or start them from the orchestration notebook.
 
-After vector search, notebook `08_retrieve` can walk `gold_kg_*` from seed chunk ids. It attaches linked chunks and graph fact lines to the retrieval JSON. Notebook `09` can pass those facts into extract as hints.
+### Run the notebooks by hand
+
+Open each notebook in that order. Attach it to cluster `KIUSD-WA-SIRS-CLUSTER`. Do not pick Serverless. Run all cells. Wait until one notebook finishes before you start the next.
+
+### Run them from the orchestration notebook
+
+Open `notebooks/00_orchestration/00_run_pipeline.ipynb`.
+
+Attach this notebook to the cluster. Do not use Serverless.
+
+In Cursor or VS Code, use the Databricks compute picker at the top of the notebook. Pick `KIUSD-WA-SIRS-CLUSTER`. In the Databricks workspace, use the cluster dropdown. Pick the same cluster.
+
+The runner then submits one job for each notebook. Those jobs also need the cluster.
+
+In Step 1, confirm these settings:
+
+- `RUN_NOTEBOOKS` lists `08_retrieve`, `09_generate_sections`, and `09b_import_editor_lakebase`. That list is the default.
+- `CLUSTER_ID` is the cluster id, not `None`. `None` sends the jobs to serverless compute.
+- `SYNC_BEFORE_RUN` is `True`, so your YAML and prompt edits upload first.
+
+Run the cells from top to bottom. The notebook prints a summary when the jobs finish.
