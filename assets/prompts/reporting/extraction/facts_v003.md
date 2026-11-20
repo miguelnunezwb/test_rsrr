@@ -137,7 +137,9 @@ Use exactly one of:
 
 ## Output
 
-Return only valid JSON:
+Return only valid JSON.
+
+Inside JSON strings, write a quotation mark as \" and a backslash as \\.
 
 ```json
 {

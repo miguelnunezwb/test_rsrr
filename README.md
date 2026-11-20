@@ -48,7 +48,7 @@ rsrs-parse-demo-databricks/
 
 ## Local report editor
 
-The editor lives in `apps/report-editor/`. It loads Niger sections 2.1 and 2.2 from Silver JSON on this machine. Edits stay in `.local_data/report-editor/`. Git ignores that folder.
+The editor lives in `apps/report-editor/`. It loads Niger sections 3.1 and 3.2 from Silver JSON on this machine. Edits stay in `.local_data/report-editor/`. Git ignores that folder.
 
 You can type in paragraphs and edit table cells. You can also ask for AI changes and save web research.
 
@@ -64,9 +64,43 @@ Requires Python 3.12 and [uv](https://github.com/astral-sh/uv).
 uv sync --group dev
 ```
 
-The project targets **Databricks Runtime 17.3 LTS**. Code is intended to run both locally and on Databricks via the VS Code extension.
+The project targets **Databricks Runtime 17.3 LTS**. Code is intended to run both locally and on Databricks via the VS Code or Cursor Databricks extension.
 
 Shared catalog, schema, and table names live in `setup.py`. Volume, chunking, and Vector Search settings live there too. Pipeline notebooks load them with `%run ../../setup`. The runner uploads `setup.py` as the workspace notebook `setup`.
+
+### Databricks login
+
+The notebooks run against the Azure Databricks workspace in `databricks.yml`. A profile is a named login stored on your computer. Each person creates their own profile. Do not copy another person's profile name into the repo.
+
+1. Confirm you can open the work workspace in a browser:
+   `https://adb-8552758251265347.7.azuredatabricks.net`
+   Sign in with your work account.
+2. Install the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install.html) if `databricks --version` fails.
+3. Create a profile. Use any name of your own:
+
+```bash
+databricks auth login --host https://adb-8552758251265347.7.azuredatabricks.net --profile <your-name>
+```
+
+4. Finish sign-in in the browser. Use the same work account. Allow `all-apis` if asked.
+5. Check the profile:
+
+```bash
+databricks auth profiles
+```
+
+The new profile should show that host and `Valid`.
+6. Optional: make it the CLI default:
+
+```bash
+databricks auth switch --profile <your-name>
+```
+
+7. In the Databricks extension, set **Auth Type** to that profile.
+
+Leave `DATABRICKS_PROFILE = None` in `00_orchestration/00_run_pipeline.ipynb`. The runner picks a profile whose host matches `databricks.yml`. Set a name there only when you must force one login.
+
+If the browser says the account does not exist in tenant `Default Directory`, you picked the wrong Microsoft account. Sign out of extra accounts. Sign in again with the work account for this workspace.
 
 ## Notebook pipeline
 
@@ -77,7 +111,7 @@ Paths are relative to `notebooks/`. Orchestrate with `00_orchestration/00_run_pi
 | `00_orchestration/00_run_pipeline` | Sync sources and run notebooks via Jobs API serverless |
 | `10_lakehouse/01a_wipe_existing_tables` | Opt-in Delta table wipe. The default pipeline skips it. |
 | `10_lakehouse/01b_setup_lakehouse` | Create catalog, schema, volumes, tables |
-| `20_ingestion/02_load_local_documents` | Sync local files and the volume; maintain the manifest |
+| `20_ingestion/02_load_local_documents` | Sync local files to the volume |
 | `20_ingestion/03_ingest_and_parse` | Parse PDFs and DOCX with `ai_parse_document` |
 | `20_ingestion/04a_process_text` | Clean page text into `silver_document_pages` |
 | `20_ingestion/04b_process_spreadsheets` | Normalize .xlsx into `silver_spreadsheet_sheets` |

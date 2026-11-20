@@ -1,0 +1,151 @@
+entity_category,entity_sub_category,entity,optional_labels,optional_definition,extract_step_2,extract_step_3,extract_step_4
+1. Institutional Actor,Institution or public body,Ministry,,,True,True,True
+1. Institutional Actor,Institution or public body,Directorate,,,True,True,True
+1. Institutional Actor,Institution or public body,Agency,,,True,True,True
+1. Institutional Actor,Institution or public body,Regional Authority / Government,,,True,True,True
+1. Institutional Actor,Institution or public body,Provincial Government,,,True,True,True
+1. Institutional Actor,Institution or public body,Local Government,,,True,True,True
+1. Institutional Actor,Institution or public body,Administrative Unit,,,True,False,False
+1. Institutional Actor,Institution or public body,Coordination Body / Task Force,,,True,False,False
+1. Institutional Actor,Institution or public body,Project Implementation Unit,,,True,True,True
+1. Institutional Actor,Institution or public body,Directorate of infrastructure,,,True,True,True
+1. Institutional Actor,Institution or public body,Committee / Commission,,,True,True,True
+1. Institutional Actor,Individual role,Government Official,,,False,False,False
+1. Institutional Actor,Individual role,Policymaker,,,False,False,False
+1. Institutional Actor,Individual role,Teacher,,,False,False,False
+1. Institutional Actor,Individual role,School Director,,,False,False,True
+1. Institutional Actor,Individual role,School Administrator,,,False,False,False
+1. Institutional Actor,Community or school body,Community,,,False,True,True
+1. Institutional Actor,Private or civil-society actor,Contractor,,,False,True,False
+1. Institutional Actor,Private or civil-society actor,Company / Business,,,False,True,True
+1. Institutional Actor,Private or civil-society actor,NGO,,,False,False,True
+1. Institutional Actor,Development partner,Donor,,,True,True,True
+1. Institutional Actor,Private or civil-society actor,Religious Organization / Faith-based,,,False,False,True
+1. Institutional Actor,Development partner,Development Partner,,,True,True,True
+1. Institutional Actor,Development partner,International Financial Institution,,,True,True,True
+1. Institutional Actor,Development partner,Multilateral development bank,,,True,True,True
+1. Institutional Actor,Development partner,Bilateral development partner,,,True,True,True
+1. Institutional Actor,Community or school body,Community,,,False,True,True
+1. Institutional Actor,Community or school body,Parent Association,,,True,True,True
+1. Institutional Actor,Community or school body,School Management Committee,,,True,True,True
+6. Responsibility Concept,Emergency or recovery,Disaster Risk Management,,,True,True,True
+1. Institutional Actor,Individual role,Technical Expert,,,False,False,False
+1. Institutional Actor,Individual role,Civil Engineer / Structural Engineer,,,False,True,False
+1. Institutional Actor,Individual role,Architect,,,False,True,False
+1. Institutional Actor,Individual role,GIS Specialist,,,False,False,False
+6. Responsibility Concept,Lifecycle delivery,Planning,,,True,True,True
+6. Responsibility Concept,Governance or oversight,Regulation,,,True,True,False
+6. Responsibility Concept,Lifecycle delivery,Design,,,True,True,False
+6. Responsibility Concept,Lifecycle delivery,Construction / Build,,,True,True,True
+6. Responsibility Concept,Lifecycle delivery,Rehabilitation,,,True,True,True
+6. Responsibility Concept,Lifecycle delivery,Retrofitting,,,True,True,True
+6. Responsibility Concept,Lifecycle delivery,Maintenance,,,True,True,True
+6. Responsibility Concept,Lifecycle delivery,Operation,,,True,True,True
+6. Responsibility Concept,Finance or procurement,Financing,,,True,False,True
+6. Responsibility Concept,Finance or procurement,Procurement,,,True,True,False
+6. Responsibility Concept,Governance or oversight,Supervision / Oversight,,,True,True,True
+6. Responsibility Concept,Data or monitoring,Monitoring / Evaluation,,,True,False,True
+6. Responsibility Concept,Data or monitoring,Data Management,,,False,False,False
+6. Responsibility Concept,Data or monitoring,Data collection,,,True,True,False
+6. Responsibility Concept,Governance or oversight,Field inspection ,,,True,True,False
+6. Responsibility Concept,Data or monitoring,Data Analysis,,,True,False,True
+6. Responsibility Concept,Emergency or recovery,Emergency Response,,,False,True,True
+6. Responsibility Concept,Emergency or recovery,Reconstruction,,,True,True,True
+3. Program / Project,Program or project,Program,,,True,False,True
+3. Program / Project,Program or project,Project,,,True,False,True
+2. Governing Instrument,Policy or strategy,Plan / Strategy,,,True,False,True
+8. Financial Resource / Mechanism,Budget or expenditure,Budget / Funding Allocation,,,True,False,True
+7. Information Resource / System,Indicator or target,Indicator / Targets,,,True,False,True
+3. Program / Project,Intervention or activity,Interventions,,,True,True,True
+9. Process / Transaction Concept,Program or evaluation process,Activity / Participation,,,False,False,False
+3. Program / Project,Objective or priority,Objective /Priorities,,,True,False,True
+1. Institutional Actor,Community or school body,School (general institutional entity),public; private; primary; lower secondary; upper secondary; post-secondary;,,True,True,True
+5. Facility / Asset,School facility or space,School facility (physical site),,,True,True,True
+5. Facility / Asset,School facility or space,School building (physical site),,,True,True,True
+5. Facility / Asset,School facility or space,School Grounds,,,True,True,True
+5. Facility / Asset,School facility or space,Classroom,,,True,True,True
+5. Facility / Asset,School facility or space,Physical Learning Environment (PLE),,,True,True,False
+5. Facility / Asset,Utility or infrastructure subsystem,"WASH Facility (water, sanitation, hygiene)",,,True,True,True
+5. Facility / Asset,Utility or infrastructure subsystem,"Energy System (electricity, solar)",,,True,False,False
+5. Facility / Asset,Utility or infrastructure subsystem,Ventilation / Cooling System,,,True,True,False
+5. Facility / Asset,Utility or infrastructure subsystem,Water Supply System,,,True,False,True
+5. Facility / Asset,Utility or infrastructure subsystem,"Sanitation System (toilets, latrines)",,,True,True,True
+6. Responsibility Concept,Governance or oversight,Site Inspection / Assessment,,,True,True,False
+6. Responsibility Concept,Lifecycle delivery,Design,,,True,True,False
+3. Program / Project,Program or project,Construction Project,,,True,True,True
+6. Responsibility Concept,Lifecycle delivery,Retrofit / Rehabilitation,,,True,True,True
+3. Program / Project,Intervention or activity,Civil works,,,True,True,True
+6. Responsibility Concept,Lifecycle delivery,"Maintenance (preventive, corrective)",,,True,True,True
+10. Infrastructure Attribute / Condition,Physical or design characteristic,Building Type,,,False,True,False
+10. Infrastructure Attribute / Condition,Physical or design characteristic,Construction Material,,,False,True,False
+10. Infrastructure Attribute / Condition,Physical or design characteristic,Structural System,,,False,True,False
+10. Infrastructure Attribute / Condition,Physical or design characteristic,Design Type / Standard Plan,,,True,True,False
+10. Infrastructure Attribute / Condition,"Condition, capacity, or performance",Condition / State,,,True,True,True
+10. Infrastructure Attribute / Condition,"Condition, capacity, or performance",Functionality,,,True,True,False
+10. Infrastructure Attribute / Condition,"Condition, capacity, or performance","Capacity (e.g., number of classrooms)",,,True,False,False
+10. Infrastructure Attribute / Condition,"Condition, capacity, or performance",Energy Efficiency,,,False,True,False
+10. Infrastructure Attribute / Condition,"Condition, capacity, or performance",Thermal Performance,,,False,True,False
+11. Risk / Event / Context,Hazard or exposure,Hazard Exposure,,,True,True,True
+11. Risk / Event / Context,Hazard or exposure,Natural hazards,,,True,True,True
+11. Risk / Event / Context,Hazard or exposure,Earthquake Risk,,,False,True,False
+11. Risk / Event / Context,Hazard or exposure,Flood Risk,,,False,True,False
+11. Risk / Event / Context,Hazard or exposure,Landslide Risk,,,False,True,False
+11. Risk / Event / Context,Hazard or exposure,Hurricane / Tropical Cyclone Risk,,,False,True,False
+11. Risk / Event / Context,Hazard or exposure,Heat Stress / Extreme Heat,,,False,True,False
+11. Risk / Event / Context,Climate or environmental condition,Climate Risk,,,True,True,False
+11. Risk / Event / Context,Climate or environmental condition,Climate Change,,,False,False,False
+11. Risk / Event / Context,"Event, context, or vulnerability",Structural Vulnerability,,,False,True,False
+8. Financial Resource / Mechanism,Financing instrument or mechanism,Funding Mechanism / Fund,,,True,False,True
+8. Financial Resource / Mechanism,Financing instrument or mechanism,Grant / Loan,,,False,False,True
+8. Financial Resource / Mechanism,Financing instrument or mechanism,Public investment system,,,False,False,True
+8. Financial Resource / Mechanism,Budget or expenditure,Capital expenditure,,,False,False,True
+8. Financial Resource / Mechanism,Budget or expenditure,Budget allocation,,,True,False,True
+8. Financial Resource / Mechanism,Budget or expenditure,Budget execution,,,False,False,True
+8. Financial Resource / Mechanism,Budget or expenditure,Spending,,,False,False,True
+8. Financial Resource / Mechanism,Funding flow or transfer,Transfer,,,False,False,True
+8. Financial Resource / Mechanism,Funding flow or transfer,Flow of funds,,,False,False,True
+8. Financial Resource / Mechanism,Financing instrument or mechanism,Infrastructure funding,,,True,False,True
+3. Program / Project,Program or project,Government school infrastructure programs,,,True,False,True
+8. Financial Resource / Mechanism,Financing instrument or mechanism,Reconstruction funding,,,True,False,True
+8. Financial Resource / Mechanism,Partnership mechanism,Public Private Partnership / PPP,,,False,True,True
+2. Governing Instrument,Law or regulation,Law / Legal Code,,,True,True,True
+2. Governing Instrument,Policy or strategy,Policy,,,True,False,False
+2. Governing Instrument,Law or regulation,Regulation,,,True,True,True
+2. Governing Instrument,Standard or guideline,Standard / Norm / Guideline,,,True,True,False
+2. Governing Instrument,Law or regulation,Building code,,,True,True,False
+2. Governing Instrument,Standard or guideline,Standar School Design,,,True,True,False
+2. Governing Instrument,Standard or guideline,Construction Standard,,,True,True,False
+2. Governing Instrument,Standard or guideline,Rehabilitation Standard / Guideline,,,True,True,False
+2. Governing Instrument,Standard or guideline,Design Standard / Guideline,,,True,True,False
+2. Governing Instrument,Policy or strategy,Strategic Plan,,,True,False,True
+9. Process / Transaction Concept,Procurement process,Procurement / Tender / Bidding,,,True,True,False
+9. Process / Transaction Concept,Program or evaluation process,Evaluation ,,,False,False,True
+2. Governing Instrument,Contract or project document,Contract,,,False,True,True
+2. Governing Instrument,Contract or project document,Bill of Quantities (BoQ),,,False,True,False
+9. Process / Transaction Concept,Infrastructure lifecycle process,Construction Process,,,True,True,True
+9. Process / Transaction Concept,Infrastructure lifecycle process,Rehabilitation Process,,,True,True,True
+9. Process / Transaction Concept,Infrastructure lifecycle process,Planning Process,,,True,True,True
+9. Process / Transaction Concept,Infrastructure lifecycle process,Maintenance Process,,,True,True,True
+4. Location,Administrative area,Country,,,False,False,False
+4. Location,Administrative area,Region,,,True,True,True
+4. Location,Administrative area,Province,,,True,True,True
+4. Location,Administrative area,Prefecture,,,True,True,True
+4. Location,Administrative area,District,,,True,True,True
+4. Location,Administrative area,Municipality,,,True,True,True
+4. Location,Administrative area,Commune,,,True,True,True
+4. Location,Locality or site,Locality,,,True,True,True
+4. Location,Administrative area,Ward,,,True,True,True
+12. Stakeholder / Beneficiary,Individual stakeholder,Student,,,True,False,True
+12. Stakeholder / Beneficiary,Individual stakeholder,Teacher,,,False,False,False
+12. Stakeholder / Beneficiary,Individual stakeholder,Parent,,,False,False,False
+12. Stakeholder / Beneficiary,Collective stakeholder,Community,,,False,True,True
+12. Stakeholder / Beneficiary,Collective stakeholder,School Staff,,,False,False,False
+7. Information Resource / System,Information system,Data System / Information System,,,True,True,True
+7. Information Resource / System,Dataset or registry,Dataset / Database,,,True,True,False
+7. Information Resource / System,Information system,EMIS (Education Management Information System),,,True,True,False
+7. Information Resource / System,Dataset or registry,Infrastructure Inventory,,,True,True,False
+7. Information Resource / System,Dataset or registry,Geospatial Dataset,,,True,True,False
+11. Risk / Event / Context,"Event, context, or vulnerability","Event / Shock (e.g., natural disaster, conflict)",,,True,True,True
+11. Risk / Event / Context,"Event, context, or vulnerability","Condition / Contextual Factor (e.g., school closures)",,,False,True,False
+11. Risk / Event / Context,Climate or environmental condition,Climate Condition,,,False,True,False
+11. Risk / Event / Context,Climate or environmental condition,Environmental Condition,,,False,False,False

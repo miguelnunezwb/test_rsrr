@@ -279,3 +279,14 @@ def test_serving_caller_missing_auth_message(
     )
     with pytest.raises(ValueError, match="could not find a Databricks token"):
         ServingCaller()
+
+
+def test_pick_struct_field_takes_first_present_name_and_raises_when_missing():
+    import pytest
+
+    from rsrs.linkkg.caller import pick_struct_field
+
+    assert pick_struct_field(["result", "errorMessage"], ("response", "result")) == "result"
+    assert pick_struct_field(["response", "result"], ("response", "result")) == "response"
+    with pytest.raises(ValueError):
+        pick_struct_field(["other"], ("response", "result"))

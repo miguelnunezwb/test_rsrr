@@ -1,0 +1,444 @@
+yaml_format_version: "3.0-nov2026"
+section_id: "5.2"
+step_number: 4
+title: "Financial Environment: Investments in School Infrastructure"
+
+section_question: >
+  Which investment programs have funded new and existing school infrastructure
+  in the country? How were schools and budgets selected? What did the programs
+  deliver, and what results do the sources report?
+
+scope:
+  include:
+    - named government programs, donor financed projects, sector wide programs,
+      and emergency reconstruction initiatives that funded new school
+      infrastructure
+    - named programs and projects that funded maintenance, rehabilitation,
+      repair, or retrofit of existing school infrastructure
+    - program name, period, implementing agency, financiers, objectives, and
+      target education levels
+    - types of infrastructure delivered, such as classrooms, schools, latrines,
+      water systems, fences, teacher housing, boarding facilities, furniture,
+      and equipment
+    - budget, financing amount, disbursement status, and cost per classroom or
+      school where a source states them
+    - the method used to estimate demand for new classrooms
+    - criteria used to select schools or locations, and the basis for allocating
+      the budget
+    - geographic coverage, urban and rural spread, and equity targeting
+    - links between a program and a wider school infrastructure plan or
+      government priority
+    - the project portfolio approach, where requests from local governments or
+      school principals are collected, selected, and partly financed
+    - results, implementation challenges, evaluations, and lessons learned
+    - documented design or construction flaws and the corrections made
+    - documented cases where planned investment volume exceeded local
+      construction capacity
+    - informal community or NGO works outside the public investment system,
+      labeled as informal evidence of an investment gap
+  exclude:
+    - general institutional mandates, roles, and responsibilities of
+      organizations (covered in section 3.1)
+    - education policies and sector plans as documents (covered in section 3.2)
+    - financing sources, funding mechanisms, flow of funds, and budget totals
+      (covered in section 5.1)
+    - construction practices and building typologies (covered in section 4.2)
+    - unit costs and procurement arrangements not tied to a named program
+      (covered in section 4.3)
+    - individual office-holders, position titles, and personnel
+    - scenarios, projections, and recommendations that the writer would have to
+      build rather than quote from a source
+    - informal community or NGO works as rows in the program inventory
+
+key_definitions:
+  - term: "School infrastructure"
+    definition: >
+      School infrastructure means the physical assets and systems that support
+      education facilities, including school buildings, classrooms, school
+      sites, land, utilities, water and sanitation facilities, accessibility,
+      safety systems, equipment fixed to facilities, standard school designs,
+      construction works, rehabilitation works, repairs, maintenance, operation,
+      and the planning, financing, procurement, monitoring, supervision, and
+      oversight connected to those physical facilities.
+  - term: "Investment program"
+    definition: >
+      An investment program is a named, time-bound set of school infrastructure
+      works with its own financing. It includes a government program, a donor
+      financed project, a sector wide program, and an emergency reconstruction
+      initiative. A program is cited by its official name and period. A program
+      is recorded only when a primary source names it.
+  - term: "Existing infrastructure intervention"
+    definition: >
+      An existing infrastructure intervention is work on a school building that
+      is already in use. Repair fixes damage or wear. Rehabilitation restores
+      function or condition. Retrofit upgrades structural performance to meet
+      current code or hazard needs. Maintenance is regular upkeep that keeps the
+      building working. The type is recorded only when a primary source states
+      it.
+  - term: "Prioritization criteria"
+    definition: >
+      Prioritization criteria are the rules used to choose which schools or
+      locations receive investment. Examples are enrollment pressure, building
+      condition, hazard exposure, and poverty level. Criteria are recorded only
+      when a primary source states them. They are not inferred from where a
+      program built.
+  - term: "Project portfolio approach"
+    definition: >
+      The project portfolio approach is a way of allocating funds when no
+      national plan or formal program exists. Local governments or school
+      principals send requests. The requests are gathered into a portfolio. A
+      selection process then picks the projects to finance, and some eligible
+      projects stay unfunded. The approach is recorded only when a primary
+      source describes it.
+  - term: "Formal investment and informal intervention"
+    definition: >
+      Formal investment is spending through the government public investment
+      system and its regulatory framework. An informal intervention is work paid
+      for by a community or NGO outside that system and framework. The two are
+      kept apart. Informal work is not part of the formal program inventory.
+  - term: "Level of government"
+    definition: >
+      Level of government refers to the tier of public authority that runs or
+      funds a program. Levels include national (central government and line
+      ministries), regional or provincial (intermediate authorities), and local
+      or municipal (communes and urban authorities).
+
+sub_sections:
+  - id: new_infrastructure_programs
+    order: 1
+    output_heading: false
+    sub_section_question: >
+      Which programs have funded new school infrastructure in the country, how
+      were they targeted, and what did they deliver?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Investment program"
+      - "Prioritization criteria"
+      - "Level of government"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: program
+          source_types: [project_donor_document, strategic_plan]
+          weight: 3
+        - name: assessment
+          source_types: [diagnostic_assessment, technical_report, statistical_data]
+          weight: 2
+        - name: policy
+          source_types: [policy_strategy, legislation, regulation]
+          weight: 1
+
+    paragraphs:
+      # Paragraph 5.2.1
+      - id: new_programs
+        order: 1
+        purpose: >
+          Identify the main programs that funded new school infrastructure,
+          who implemented and financed them, how resources were allocated and
+          targeted, and what the programs delivered, cost, and achieved.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Investment program key definition to decide what counts as a program.
+          - Name each program by its official name and period, with the implementing agency and main financiers.
+          - State the objectives and education levels targeted.
+          - Add the method used to estimate classroom demand, the criteria used to pick schools or locations, and the urban and rural spread, only when a source states them.
+          - Say whether the program was linked to a wider school infrastructure plan or government priority, only when a source states it.
+          - Report what was built, with the budget, disbursement, and cost per classroom or school when a source gives them. Keep the original currency and price year.
+          - State whether design or construction flaws affected the whole program or only part of it, and what corrections the agencies made.
+          - Note that planned volume exceeded local construction capacity only when a source documents it.
+          - When space is tight, keep programs, financiers, and what was delivered first, then targeting and results. The table holds the rest.
+          - Write "N/A" for any amount that the source does not give.
+          - Do not infer criteria or links from where a program built.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - Which new school infrastructure programs ran, when, and who implemented and financed them?
+          - How was demand for new classrooms estimated, and what criteria selected schools or locations?
+          - How was investment spread across urban, rural, and other areas?
+          - Was each program linked to a wider plan or government priority?
+          - What was built, at what budget, disbursement, and cost per classroom, and how did progress and costs change over time?
+          - What results, design or construction flaws, corrections, or local capacity limits do sources report?
+
+    tables:
+      - id: new_programs_table
+        order: 1
+        position: after_paragraph:new_programs
+        include_sub_sections:
+          - new_infrastructure_programs
+        title: "Investment Programs for New School Infrastructure"
+        table_question: >
+          Which programs have funded new school infrastructure in the country,
+          who ran and financed them, what did they deliver and cost, and how
+          were schools selected?
+        row_definition: >
+          One row is one named formal investment program or project for new
+          school infrastructure confirmed in the retrieved sources. Do not
+          create a row for an institution, an individual office-holder or
+          position title, or an unnamed general reference. Do not create a row
+          for an informal community or NGO work.
+        columns:
+          - id: program_name
+            label: "Program (official name)"
+            content: >
+              The official name of the program or project in the source
+              language.
+          - id: period
+            label: "Period"
+            content: >
+              The start and end years of the program, as stated in the source.
+          - id: agency_and_financiers
+            label: "Implementing agency and financiers"
+            content: >
+              The implementing agency and the main financiers, as stated in the
+              source. Use each institution's official name. Use the fact's
+              surface name only when the official name is missing.
+          - id: objectives_and_levels
+            label: "Objectives and education levels"
+            content: >
+              The objectives and the education levels targeted, as stated in the
+              source.
+          - id: infrastructure_delivered
+            label: "Infrastructure delivered"
+            content: >
+              The types and quantities of infrastructure delivered, such as
+              classrooms, schools, latrines, water systems, fences, teacher
+              housing, boarding facilities, furniture, and equipment, as stated
+              in the source.
+          - id: financing
+            label: "Budget, disbursement, and unit cost (currency, price year)"
+            content: >
+              The budget or financing amount, disbursement status, and cost per
+              classroom or school, in the original currency and price year as
+              stated in the source. Do not convert or adjust.
+          - id: demand_method
+            label: "Demand estimation method"
+            content: >
+              How the program estimated the need for new classrooms, as stated
+              in the source. Write "N/A" if not stated.
+          - id: prioritization
+            label: "Prioritization criteria"
+            content: >
+              The criteria used to select schools or locations, as stated in the
+              source. Write "N/A" if not stated.
+          - id: coverage_and_equity
+            label: "Geographic coverage, spatial distribution, and equity targeting"
+            content: >
+              The regions covered, the urban and rural spread, and any equity
+              targeting such as rural priority, girls' education, or disability
+              access, as stated in the source.
+          - id: results_and_lessons
+            label: "Results, challenges, and lessons"
+            content: >
+              Results, implementation challenges, evaluations, and lessons
+              learned, as stated in the source. Write "N/A" if none is stated.
+          - id: source_reference
+            label: "Source reference"
+            content: >
+              The document title and location of the program document,
+              evaluation, or report supporting the row.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per named formal program found in the usable facts.
+          - Do not create a row for an institution, an individual office-holder, a position title, or an informal community or NGO work.
+          - Keep program names in the source language.
+          - Record every amount in its original currency and price year. Do not convert or adjust.
+          - Write "N/A" when a source gives no amount.
+          - Do not infer a prioritization criterion or a demand method from where a program built.
+          - Use direct source-language quotes or truncated excerpts from source_excerpt for the objectives, infrastructure delivered, prioritization, and results columns.
+          - Use concise bullet fragments inside multi-item cells, separated with <br>.
+          - Truncate quotes only with contiguous source text and an ellipsis.
+          - Order rows from earliest to most recent start year.
+          - Use source_document and source_location for the Source reference column and for inline citations.
+
+  - id: existing_infrastructure_programs
+    order: 2
+    output_heading: false
+    sub_section_question: >
+      Which programs have funded repair, rehabilitation, retrofit, or
+      maintenance of existing school infrastructure, and how were schools and
+      budgets selected?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Investment program"
+      - "Existing infrastructure intervention"
+      - "Prioritization criteria"
+      - "Project portfolio approach"
+      - "Formal investment and informal intervention"
+      - "Level of government"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: program
+          source_types: [project_donor_document, strategic_plan]
+          weight: 3
+        - name: assessment
+          source_types: [diagnostic_assessment, technical_report, statistical_data]
+          weight: 2
+        - name: policy
+          source_types: [policy_strategy, legislation, regulation]
+          weight: 1
+
+    paragraphs:
+      # Paragraph 5.2.2
+      - id: existing_programs
+        order: 1
+        purpose: >
+          Identify the programs that funded repair, rehabilitation, retrofit,
+          or maintenance of existing school infrastructure. Explain how they
+          were defined, formed, and financed. Explain the criteria used to
+          select schools and allocate budgets.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Existing infrastructure intervention key definition to keep repair, rehabilitation, retrofit, and maintenance apart.
+          - State whether each program belonged to a wider investment program and how it related to government priorities.
+          - Where no national plan existed, describe the project portfolio approach only if a source documents it. Cover who sent requests, how they were selected, the share financed, and what happened to unfunded schools.
+          - State the school selection criteria and the budget allocation basis, only when a source states them. Say whether allocation followed data driven criteria or immediate needs, only when a source says so.
+          - Label community or NGO works outside the public investment system as informal evidence of an investment gap. Keep them out of the program inventory.
+          - When space is tight, keep programs and their definitions first, then selection and budget basis, then informal works.
+          - Do not infer a program definition, a selection process, or criteria from where a program worked.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - Which programs funded repair, rehabilitation, retrofit, or maintenance, and how were they defined?
+          - Did they belong to a wider investment program or government priority?
+          - Without a national plan, how were requests collected, selected, and financed as a project portfolio?
+          - What share of the portfolio was financed, and what happened to unfunded schools?
+          - What criteria selected schools, and on what basis was the budget allocated?
+          - Which community or NGO works fall outside the formal system?
+
+    tables:
+      - id: existing_programs_table
+        order: 1
+        position: after_paragraph:existing_programs
+        include_sub_sections:
+          - existing_infrastructure_programs
+        title: "Investment Programs for Existing School Infrastructure"
+        table_question: >
+          Which programs have funded repair, rehabilitation, retrofit, or
+          maintenance of existing school infrastructure in the country? Who ran
+          and financed them? What did they deliver and cost, and how were
+          schools selected?
+        row_definition: >
+          One row is one named formal investment program or project for existing
+          school infrastructure confirmed in the retrieved sources. Do not
+          create a row for an institution, an individual office-holder or
+          position title, or an unnamed general reference. Do not create a row
+          for an informal community or NGO work.
+        columns:
+          - id: program_name
+            label: "Program (official name)"
+            content: >
+              The official name of the program or project in the source
+              language.
+          - id: intervention_type
+            label: "Intervention type"
+            content: >
+              Repair, rehabilitation, retrofit, or maintenance, as stated in
+              the source.
+          - id: period
+            label: "Period"
+            content: >
+              The start and end years of the program, as stated in the source.
+          - id: agency_and_financiers
+            label: "Implementing agency and financiers"
+            content: >
+              The implementing agency and the main financiers, as stated in the
+              source. Use each institution's official name. Use the fact's
+              surface name only when the official name is missing.
+          - id: objectives_and_levels
+            label: "Objectives and education levels"
+            content: >
+              The objectives and the education levels targeted, as stated in the
+              source.
+          - id: infrastructure_delivered
+            label: "Infrastructure delivered"
+            content: >
+              The types and quantities of work delivered, as stated in the
+              source.
+          - id: financing
+            label: "Budget, disbursement, and unit cost (currency, price year)"
+            content: >
+              The budget or financing amount, disbursement status, and cost per
+              classroom or school, in the original currency and price year as
+              stated in the source. Do not convert or adjust.
+          - id: demand_method
+            label: "Need estimation method"
+            content: >
+              How the program estimated the need for the work, as stated in the
+              source. Write "N/A" if not stated.
+          - id: prioritization
+            label: "Prioritization criteria"
+            content: >
+              The criteria used to select schools or locations, as stated in the
+              source. Write "N/A" if not stated.
+          - id: coverage_and_equity
+            label: "Geographic coverage, spatial distribution, and equity targeting"
+            content: >
+              The regions covered, the urban and rural spread, and any equity
+              targeting, as stated in the source.
+          - id: results_and_lessons
+            label: "Results, challenges, and lessons"
+            content: >
+              Results, implementation challenges, evaluations, and lessons
+              learned, as stated in the source. Write "N/A" if none is stated.
+          - id: source_reference
+            label: "Source reference"
+            content: >
+              The document title and location of the program document,
+              evaluation, or report supporting the row.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per named formal program found in the usable facts.
+          - Do not create a row for an institution, an individual office-holder, a position title, or an informal community or NGO work.
+          - Keep program names in the source language.
+          - Keep repair, rehabilitation, retrofit, and maintenance apart in the intervention type column.
+          - Record every amount in its original currency and price year. Do not convert or adjust.
+          - Write "N/A" when a source gives no amount.
+          - Do not infer a prioritization criterion or a need method from where a program worked.
+          - Use direct source-language quotes or truncated excerpts from source_excerpt for the objectives, infrastructure delivered, prioritization, and results columns.
+          - Use concise bullet fragments inside multi-item cells, separated with <br>.
+          - Truncate quotes only with contiguous source text and an ellipsis.
+          - Order rows from earliest to most recent start year.
+          - Use source_document and source_location for the Source reference column and for inline citations.
+
+narrative:
+  organization: sub_sections
+  relationship_to_tables: >
+    Use the program tables to list each named formal program with its period,
+    financiers, deliverables, amounts, and targeting. Narrative paragraphs
+    should explain how schools and budgets were selected
+    rather than repeat each table row.
+  paragraph_rules:
+    - Name institutions and bodies as the actors.
+    - Do not name individual office-holders or position titles as actors.
+    - When requires_institution_actor is true, exclude only individual_role actors; category actors such as collectivités territoriales remain eligible.
+    - Cite each program by its official name and period.
+    - Keep these pairs apart: allocation and execution, source and mechanism, CapEx and OpEx, formal and informal investment, approved commitment and hypothetical scenario.
+    - Name a financial actor only for a documented decision, transfer, approval, implementation, or reporting role.
+    - Do not infer a funding mechanism, decision rule, prioritization criterion, spending capacity problem, or scenario assumption from the existence of a budget or program.
+    - Write "N/A" when a source does not separate school infrastructure from the wider education budget, or does not separate approved, executed, and remaining amounts.
+    - Explain a gap between allocation and execution as evidence about implementation capacity. Do not call it a funding shortage unless a source says so.
+    - Record amounts in the original currency and price year with no conversion.
+    - Keep informal community or NGO works out of the formal program inventory. Label them as informal evidence of an investment gap.

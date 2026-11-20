@@ -1,8 +1,8 @@
 # How to use the report editor
 
-The report editor lets you review Niger sections 2.1 and 2.2 in a browser. You can type in the draft and edit tables. You can also ask for AI changes and save web research.
+The report editor lets you review Niger sections 3.1 and 3.2 in a browser. You can type in the draft and edit tables. You can also ask for AI changes and save web research.
 
-The app runs on your computer. Start it from `apps/report-editor/`. It reads Silver JSON files on this machine.
+The app runs on your computer. Start it from `apps/report-editor/`. It reads reporting JSON from the latest notebook 09 run on this machine.
 
 Edits stay in a local SQLite database. SQLite is a small database stored in one file. That file is `.local_data/report-editor/editor.sqlite`. Git ignores `.local_data/`.
 
@@ -13,25 +13,19 @@ AI and web search are optional. If you set `OPENAI_API_KEY`, the server sends th
 ## What you need
 
 - Node.js 20 or newer, which includes npm
-- Silver files for Niger sections 2.1 and 2.2
+- Reporting JSON for Niger sections 3.1 and 3.2
 - An OpenAI API key in the repo root `.env` if you want AI or web search
 
 The server also reads `apps/report-editor/.env` when that file exists. A sample is in `apps/report-editor/.env.example`. The repo root `.env` is enough for a local demo.
 
-## Get the Silver files
+## Get the reporting files
 
-Import expects these files under the repo root:
+Import reads `latest.json` under `.local_data/gold_artifacts/reporting/`. Then it loads these files for each section:
 
-- `.local_data/silver/editing/NE_2_1_edit.json`
-- `.local_data/silver/editing/NE_2_2_edit.json`
-- `.local_data/silver/coverage/NE_2_1_coverage.json`
-- `.local_data/silver/coverage/NE_2_2_coverage.json`
-- `.local_data/silver/citations/NE_2_1_citation_registry.json`
-- `.local_data/silver/citations/NE_2_2_citation_registry.json`
-- `.local_data/silver/tables/NE_2_1_table.json`
-- `.local_data/silver/tables/NE_2_2_table.json`
+- `{run_id}/NE/3_1/edit.json` and `{run_id}/NE/3_2/edit.json`
+- matching `coverage.json`, `citation_registry.json`, and `table.json`
 
-After notebook 09, run Step 6 in `notebooks/00_orchestration/00_run_pipeline.ipynb` with `DOWNLOAD_SILVER = True`. That step copies the eight files from the workspace files folder onto this machine.
+After notebook 09, run Step 6 in `notebooks/00_orchestration/00_run_pipeline.ipynb` with `DOWNLOAD_SILVER = True`. That step copies the latest reporting folder from the gold_artifacts volume onto this machine.
 
 ## Start the app
 
@@ -47,11 +41,11 @@ Open http://127.0.0.1:5173.
 
 `npm run import:ne` loads the Niger report into the local database. The dev server also imports on startup when that report is not there yet. The page talks to an API on port 8787. You only need to open port 5173.
 
-Run `npm run import:ne` again only when you want a fresh copy of the Silver files. Import clears the live report, the chats, and the research notes. It also clears the collaboration text. Saved versions stay in the database.
+Run `npm run import:ne` again only when you want a fresh copy of the reporting files. Import clears the live report, the chats, and the research notes. It also clears the collaboration text. Saved versions stay in the database.
 
 ## The screen
 
-The top bar shows the report title and the section title. Use **Select a Section** to switch between 2.1 and 2.2.
+The top bar shows the report title and the section title. Use **Select a Section** to switch between 3.1 and 3.2.
 
 Each subsection shows a heading and its question. Under that, each paragraph is a card. The line under the section menu says you can click the paragraph text to edit it.
 

@@ -8,6 +8,12 @@ prompts:
     status: active
     description: Document metadata extraction for notebook 05
 
+  document_metadata.date:
+    file: document_metadata/date_v001.md
+    components: []
+    status: active
+    description: Document date extraction from front matter for notebook 05
+
   reporting.extract:
     file: reporting/extraction/facts_v003.md
     components:
@@ -145,6 +151,14 @@ prompts:
 
   # LINK-KG (Step 1) — experimental; select with allow_experimental
   linkkg.stage_a.actors:
+    file: linkkg/stage_a_ner/actors_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for institutional actors (v002, compact payload)
+
+  linkkg.stage_a.actors.v001:
     file: linkkg/stage_a_ner/actors_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -154,10 +168,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for institutional actors
+    status: retired
+    description: Retired v001. Stage A NER for institutional actors
 
   linkkg.stage_a.instruments:
+    file: linkkg/stage_a_ner/instruments_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for governing instruments (v002, compact payload)
+
+  linkkg.stage_a.instruments.v001:
     file: linkkg/stage_a_ner/instruments_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -167,10 +189,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for governing instruments
+    status: retired
+    description: Retired v001. Stage A NER for governing instruments
 
   linkkg.stage_a.programs:
+    file: linkkg/stage_a_ner/programs_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for programs and projects (v002, compact payload)
+
+  linkkg.stage_a.programs.v001:
     file: linkkg/stage_a_ner/programs_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -180,10 +210,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for programs and projects
+    status: retired
+    description: Retired v001. Stage A NER for programs and projects
 
   linkkg.stage_a.locations:
+    file: linkkg/stage_a_ner/locations_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for locations (v002, compact payload)
+
+  linkkg.stage_a.locations.v001:
     file: linkkg/stage_a_ner/locations_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -193,10 +231,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for locations
+    status: retired
+    description: Retired v001. Stage A NER for locations
 
   linkkg.stage_a.facilities:
+    file: linkkg/stage_a_ner/facilities_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for facilities and assets (v002, compact payload)
+
+  linkkg.stage_a.facilities.v001:
     file: linkkg/stage_a_ner/facilities_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -206,10 +252,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for facilities and assets
+    status: retired
+    description: Retired v001. Stage A NER for facilities and assets
 
   linkkg.stage_a.concepts:
+    file: linkkg/stage_a_ner/concepts_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for controlled concepts (categories 6 and 9) (v002, compact payload)
+
+  linkkg.stage_a.concepts.v001:
     file: linkkg/stage_a_ner/concepts_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -219,10 +273,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for controlled concepts (categories 6 and 9)
+    status: retired
+    description: Retired v001. Stage A NER for controlled concepts (categories 6 and 9)
 
   linkkg.stage_a.information:
+    file: linkkg/stage_a_ner/information_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for hybrid information resources (v002, compact payload)
+
+  linkkg.stage_a.information.v001:
     file: linkkg/stage_a_ner/information_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -232,10 +294,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for hybrid information resources
+    status: retired
+    description: Retired v001. Stage A NER for hybrid information resources
 
   linkkg.stage_a.finance:
+    file: linkkg/stage_a_ner/finance_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for hybrid finance resources (v002, compact payload)
+
+  linkkg.stage_a.finance.v001:
     file: linkkg/stage_a_ner/finance_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -245,10 +315,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for hybrid finance resources
+    status: retired
+    description: Retired v001. Stage A NER for hybrid finance resources
 
   linkkg.stage_a.risk:
+    file: linkkg/stage_a_ner/risk_v002.md
+    components:
+      - linkkg/shared/stage_a_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage A NER for hybrid risk, event, and context (v002, compact payload)
+
+  linkkg.stage_a.risk.v001:
     file: linkkg/stage_a_ner/risk_v001.md
     components:
       - linkkg/shared/stage_a_frame_v001.md
@@ -258,10 +336,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage A NER for hybrid risk, event, and context
+    status: retired
+    description: Retired v001. Stage A NER for hybrid risk, event, and context
 
   linkkg.stage_b.actors:
+    file: linkkg/stage_b_mapping/actors_v002.md
+    components:
+      - linkkg/shared/stage_b_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for institutional actors (v002, shortlist choice)
+
+  linkkg.stage_b.actors.v001:
     file: linkkg/stage_b_mapping/actors_v001.md
     components:
       - linkkg/shared/stage_b_frame_v001.md
@@ -271,10 +357,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage B mapping for institutional actors
+    status: retired
+    description: Retired v001. Stage B mapping for institutional actors
 
   linkkg.stage_b.instruments:
+    file: linkkg/stage_b_mapping/instruments_v002.md
+    components:
+      - linkkg/shared/stage_b_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for governing instruments (v002, shortlist choice)
+
+  linkkg.stage_b.instruments.v001:
     file: linkkg/stage_b_mapping/instruments_v001.md
     components:
       - linkkg/shared/stage_b_frame_v001.md
@@ -284,10 +378,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage B mapping for governing instruments
+    status: retired
+    description: Retired v001. Stage B mapping for governing instruments
 
   linkkg.stage_b.programs:
+    file: linkkg/stage_b_mapping/programs_v002.md
+    components:
+      - linkkg/shared/stage_b_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for programs and projects (v002, shortlist choice)
+
+  linkkg.stage_b.programs.v001:
     file: linkkg/stage_b_mapping/programs_v001.md
     components:
       - linkkg/shared/stage_b_frame_v001.md
@@ -297,10 +399,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage B mapping for programs and projects
+    status: retired
+    description: Retired v001. Stage B mapping for programs and projects
 
   linkkg.stage_b.locations:
+    file: linkkg/stage_b_mapping/locations_v002.md
+    components:
+      - linkkg/shared/stage_b_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for locations (v002, shortlist choice)
+
+  linkkg.stage_b.locations.v001:
     file: linkkg/stage_b_mapping/locations_v001.md
     components:
       - linkkg/shared/stage_b_frame_v001.md
@@ -310,10 +420,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage B mapping for locations
+    status: retired
+    description: Retired v001. Stage B mapping for locations
 
   linkkg.stage_b.facilities:
+    file: linkkg/stage_b_mapping/facilities_v002.md
+    components:
+      - linkkg/shared/stage_b_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for facilities and assets (v002, shortlist choice)
+
+  linkkg.stage_b.facilities.v001:
     file: linkkg/stage_b_mapping/facilities_v001.md
     components:
       - linkkg/shared/stage_b_frame_v001.md
@@ -323,10 +441,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage B mapping for facilities and assets
+    status: retired
+    description: Retired v001. Stage B mapping for facilities and assets
 
   linkkg.stage_b.information_instances:
+    file: linkkg/stage_b_mapping/information_instances_v002.md
+    components:
+      - linkkg/shared/stage_b_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for hybrid information instances (v002, shortlist choice)
+
+  linkkg.stage_b.information_instances.v001:
     file: linkkg/stage_b_mapping/information_instances_v001.md
     components:
       - linkkg/shared/stage_b_frame_v001.md
@@ -336,10 +462,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage B mapping for hybrid information instances
+    status: retired
+    description: Retired v001. Stage B mapping for hybrid information instances
 
   linkkg.stage_b.finance_instances:
+    file: linkkg/stage_b_mapping/finance_instances_v002.md
+    components:
+      - linkkg/shared/stage_b_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for hybrid finance instances (v002, shortlist choice)
+
+  linkkg.stage_b.finance_instances.v001:
     file: linkkg/stage_b_mapping/finance_instances_v001.md
     components:
       - linkkg/shared/stage_b_frame_v001.md
@@ -349,10 +483,18 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage B mapping for hybrid finance instances
+    status: retired
+    description: Retired v001. Stage B mapping for hybrid finance instances
 
   linkkg.stage_b.risk_instances:
+    file: linkkg/stage_b_mapping/risk_instances_v002.md
+    components:
+      - linkkg/shared/stage_b_frame_v002.md
+      - linkkg/locales/fr_v001.md
+    status: experimental
+    description: Stage B mapping for hybrid risk instances (v002, shortlist choice)
+
+  linkkg.stage_b.risk_instances.v001:
     file: linkkg/stage_b_mapping/risk_instances_v001.md
     components:
       - linkkg/shared/stage_b_frame_v001.md
@@ -362,8 +504,8 @@ prompts:
       - linkkg/shared/no_outside_knowledge.md
       - linkkg/shared/source_language_preservation.md
       - linkkg/locales/fr_v001.md
-    status: experimental
-    description: Stage B mapping for hybrid risk instances
+    status: retired
+    description: Retired v001. Stage B mapping for hybrid risk instances
 
   linkkg.stage_b.concepts:
     file: linkkg/stage_b_mapping/concepts_v001.md

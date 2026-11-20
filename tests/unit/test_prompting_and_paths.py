@@ -22,6 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 ACTIVE_IDS = [
     "document_metadata.extract",
+    "document_metadata.date",
     "reporting.extract",
     "reporting.coverage",
     "reporting.table",
@@ -97,6 +98,7 @@ def test_reporting_extract_loads_v003() -> None:
     )
     assert "Graph facts" in loaded.stage_text
     assert "graph_facts" in loaded.stage_text
+    assert 'quotation mark as \\"' in loaded.stage_text
 
     pinned = load_prompt(
         "reporting.extract.v002",
@@ -145,18 +147,18 @@ def test_reporting_render_matches_notebook09_concatenation() -> None:
 LINKKG_FRAME_SAMPLES = [
     (
         "linkkg.stage_a.actors",
-        "linkkg/shared/stage_a_frame_v001.md",
+        "linkkg/shared/stage_a_frame_v002.md",
         '"mentions"',
     ),
     (
         "linkkg.stage_a.concepts",
-        "linkkg/shared/stage_a_frame_v001.md",
+        "linkkg/shared/stage_a_frame_v002.md",
         '"mentions"',
     ),
     (
         "linkkg.stage_b.actors",
-        "linkkg/shared/stage_b_frame_v001.md",
-        '"mappings"',
+        "linkkg/shared/stage_b_frame_v002.md",
+        '"decisions"',
     ),
     (
         "linkkg.stage_b.concepts",
@@ -193,8 +195,8 @@ def test_linkkg_stage_frames_compose_without_duplication() -> None:
 
 
 def test_section_spec_path() -> None:
-    path = section_spec_path("2_1_v2", REPO_ROOT)
-    assert path == REPO_ROOT / "assets" / "specifications" / "sections" / "2_1_v2.yml"
+    path = section_spec_path("3_1", REPO_ROOT)
+    assert path == REPO_ROOT / "assets" / "specifications" / "sections" / "3_1.yml"
     assert path.is_file()
 
 

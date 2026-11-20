@@ -9,7 +9,7 @@ Writers need an active Spark session.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
@@ -52,6 +52,75 @@ PILOT_CATEGORY_NUMBERS: tuple[str, ...] = (
     "3",
     "6",
 )
+# Named category selections. A notebook picks one name, so 06a to 06d agree.
+# "all_supported" is every category that has a Stage A and a Stage B prompt: 1 to 9
+# and 11. Categories 10 (property) and 12 (excluded) have no entity prompt. The
+# step flags in the ontology file then choose which types each document is asked for.
+ALL_SUPPORTED_CATEGORY_NUMBERS: tuple[str, ...] = (
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "11",
+)
+CATEGORY_PRESETS: dict[str, tuple[str, ...]] = {
+    "pilot_four": PILOT_CATEGORY_NUMBERS,
+    "actors_only": ("1",),
+    "all_supported": ALL_SUPPORTED_CATEGORY_NUMBERS,
+}
+DEFAULT_CATEGORY_PRESET = "pilot_four"
+
+
+def category_numbers_for_preset(name: str = DEFAULT_CATEGORY_PRESET) -> tuple[str, ...]:
+    """Return the category numbers for a named preset.
+
+    Takes a preset name from ``CATEGORY_PRESETS``. Raises ``ValueError`` and
+    lists the valid names when the name is unknown.
+    """
+    try:
+        return CATEGORY_PRESETS[name]
+    except KeyError:
+        valid = ", ".join(sorted(CATEGORY_PRESETS))
+        raise ValueError(f"Unknown category preset {name!r}. Valid presets: {valid}")
+
+
+def check_category_agreement(
+    chosen: Sequence[str],
+    available: Sequence[str],
+    *,
+    stage: str,
+) -> tuple[str, ...]:
+    """Check that a later stage only asks for categories an earlier stage made.
+
+    Takes the numbers a stage wants, and the numbers the earlier stage wrote
+    (from its output table). Returns the chosen numbers in order.
+
+    Raises ``ValueError`` when the earlier stage wrote no categories at all,
+    because then there is nothing to read. When it wrote some but not every
+    chosen category, it prints a warning that names the missing ones and still
+    returns. A document can have no mention in a category, so a missing
+    category is not an error. A stage may also use fewer categories.
+    """
+    have = {str(n).strip() for n in available if str(n).strip()}
+    if not have:
+        raise ValueError(
+            f"{stage} found no categories from the earlier stage. "
+            "Run the earlier stage first."
+        )
+    missing = [str(n) for n in chosen if str(n).strip() not in have]
+    if missing:
+        print(
+            f"WARNING {stage}: the earlier stage wrote no rows for categories "
+            f"{missing}. Available: {sorted(have)}. Continuing."
+        )
+    return tuple(str(n).strip() for n in chosen)
+
+
 # Match first-pass ontology allowlist so instruments and other cats can link.
 PILOT_PREDICATE_ALLOWLIST: frozenset[str] = INITIAL_PREDICATE_ALLOWLIST
 
@@ -337,6 +406,9 @@ def parse_mentions_payload(
                     if item.get("candidate_concept_id") in (None, "")
                     else str(item.get("candidate_concept_id"))
                 ),
+                ontology_entity=str(
+                    item.get("ontology_type") or item.get("ontology_entity") or ""
+                ).strip(),
             )
         )
     return out
@@ -531,6 +603,7 @@ def mention_to_row(mention: Mention, *, created_at: Optional[datetime] = None) -
         "confidence": mention.confidence,
         "reason_code": mention.reason_code,
         "candidate_concept_id": mention.candidate_concept_id,
+        "ontology_entity": mention.ontology_entity,
         "prompt_id": p.prompt_id,
         "prompt_fingerprint": p.prompt_fingerprint,
         "ontology_fingerprint": p.ontology_fingerprint,
@@ -562,6 +635,8 @@ def mapping_to_row(
         "chunk_id": chunk_id,
         "document_id": document_id,
         "entity_category": entity_category,
+        "decision_kind": mapping.decision_kind,
+        "decision_source": mapping.decision_source,
         "prompt_id": p.prompt_id,
         "prompt_fingerprint": p.prompt_fingerprint,
         "ontology_fingerprint": p.ontology_fingerprint,
@@ -852,6 +927,7 @@ def mentions_write_schema() -> Any:
             T.StructField("confidence", T.DoubleType(), True),
             T.StructField("reason_code", T.StringType(), True),
             T.StructField("candidate_concept_id", T.StringType(), True),
+            T.StructField("ontology_entity", T.StringType(), True),
             T.StructField("prompt_id", T.StringType(), True),
             T.StructField("prompt_fingerprint", T.StringType(), True),
             T.StructField("ontology_fingerprint", T.StringType(), True),
@@ -877,6 +953,8 @@ def mappings_write_schema() -> Any:
             T.StructField("chunk_id", T.StringType(), True),
             T.StructField("document_id", T.StringType(), True),
             T.StructField("entity_category", T.StringType(), True),
+            T.StructField("decision_kind", T.StringType(), True),
+            T.StructField("decision_source", T.StringType(), True),
             T.StructField("prompt_id", T.StringType(), True),
             T.StructField("prompt_fingerprint", T.StringType(), True),
             T.StructField("ontology_fingerprint", T.StringType(), True),
@@ -994,29 +1072,50 @@ def replace_document_rows(
     document_col: str = "document_id",
     schema: Any = None,
 ) -> int:
-    """Delete existing rows for *document_id* then append *rows*.
+    """Replace all rows for *document_id* with *rows* in one atomic write.
 
     Takes a SparkSession, fully-qualified table name, document id, and row
     mappings. Optional *schema* is a Spark StructType; pass it when rows may
     contain all-null optional fields (Spark Connect cannot infer those types).
-    Returns the number of rows appended. When *rows* is empty, only the delete
-    runs (clears the document's prior pilot output).
+    Returns the number of rows written.
+
+    The write uses Delta ``replaceWhere``, so readers see the old rows or the
+    new rows, never a half state. When *rows* is empty and a schema is given,
+    the same write clears the document. If ``replaceWhere`` fails, the
+    function falls back to delete then append and prints a notice.
     """
     if not document_id:
         raise ValueError("document_id is required for replace_document_rows")
     safe_col = document_col.replace("`", "")
-    spark.sql(
-        f"DELETE FROM {table_fqn} WHERE `{safe_col}` = '{document_id.replace(chr(39), '')}'"
-    )
-    if not rows:
-        return 0
+    safe_id = document_id.replace(chr(39), "")
+    predicate = f"`{safe_col}` = '{safe_id}'"
     data = [dict(r) for r in rows]
-    if schema is not None:
-        df = spark.createDataFrame(data, schema=schema)
-    else:
-        df = spark.createDataFrame(data)
-    df.write.format("delta").mode("append").saveAsTable(table_fqn)
-    return len(rows)
+
+    def _frame() -> Any:
+        if schema is not None:
+            return spark.createDataFrame(data, schema=schema)
+        return spark.createDataFrame(data)
+
+    if data or schema is not None:
+        try:
+            (
+                _frame()
+                .write.format("delta")
+                .mode("overwrite")
+                .option("replaceWhere", predicate)
+                .saveAsTable(table_fqn)
+            )
+            return len(data)
+        except Exception as exc:  # noqa: BLE001 - fall back on any write error
+            print(
+                f"replaceWhere failed for {table_fqn} ({type(exc).__name__}); "
+                "falling back to delete then append"
+            )
+    spark.sql(f"DELETE FROM {table_fqn} WHERE {predicate}")
+    if not data:
+        return 0
+    _frame().write.format("delta").mode("append").saveAsTable(table_fqn)
+    return len(data)
 
 
 def replace_mention_rows(
@@ -1142,8 +1241,325 @@ def replace_gold_entities_for_document(
     return len(entity_rows)
 
 
+# ---------------------------------------------------------------------------
+# Identity publish: gold entities and mention links straight from Stage B
+# ---------------------------------------------------------------------------
+
+GOLD_ENTITY_MENTION_COLUMNS: tuple[str, ...] = (
+    "entity_id",
+    "mention_id",
+    "chunk_id",
+    "document_id",
+    "country",
+    "surface_text",
+    "char_start",
+    "char_end",
+    "entity_category",
+    "created_at",
+)
+
+
+def _entity_from_memory_item(item: Mapping[str, Any], memory_version: str) -> Optional[CanonicalEntity]:
+    """Build a CanonicalEntity from one ``entities_json`` item, or None."""
+    if not isinstance(item, Mapping) or not item.get("entity_id"):
+        return None
+    prov_raw = item.get("provenance") or {}
+    prov = parse_provenance(prov_raw, defaults=None)
+    return CanonicalEntity(
+        entity_id=str(item["entity_id"]),
+        canonical_name=str(item.get("canonical_name") or ""),
+        entity_category=str(item.get("entity_category") or ""),
+        entity_sub_category=str(item.get("entity_sub_category") or ""),
+        processing_mode=str(item.get("processing_mode") or ""),
+        node_origin=item.get("node_origin") or "extracted_instance",
+        aliases=tuple(item.get("aliases") or ()),
+        description=str(item.get("description") or ""),
+        status=item.get("status") or "provisional",
+        source_mention_ids=tuple(item.get("source_mention_ids") or ()),
+        source_chunk_ids=tuple(item.get("source_chunk_ids") or ()),
+        memory_version=str(item.get("memory_version") or memory_version or ""),
+        provenance=prov,
+        country=item.get("country"),
+        administrative_level=item.get("administrative_level"),
+    )
+
+
+def final_memory_rows(memory_rows: Iterable[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+    """Return the last memory snapshot for each document and category stream.
+
+    Takes memory row dicts. Returns one row per ``(document_id, entity_category)``:
+    the newest by ``created_at``. When the times tie, the longer entity list
+    wins, because memory only grows inside a stream.
+    """
+    best: dict[tuple[str, str], tuple[tuple, Mapping[str, Any]]] = {}
+    for idx, row in enumerate(memory_rows):
+        key = (str(row.get("document_id") or ""), str(row.get("entity_category") or ""))
+        # Memory only grows inside a stream, so a longer entity list is later.
+        stamp = (
+            row.get("created_at") or datetime.min.replace(tzinfo=timezone.utc),
+            len(row.get("entities_json") or ""),
+            idx,
+        )
+        if key not in best or stamp >= best[key][0]:
+            best[key] = (stamp, row)
+    return [v[1] for v in best.values()]
+
+
+def entities_from_memory_rows(
+    memory_rows: Iterable[Mapping[str, Any]],
+    *,
+    include_controlled: bool = True,
+) -> dict[str, CanonicalEntity]:
+    """Return canonical entities by id from the final memory of each stream.
+
+    Takes memory row dicts. Uses :func:`final_memory_rows`, so each stream
+    contributes its last snapshot only. The stored name of each entity is its
+    final French name. Stage C and Stage D read entities through this function.
+    """
+    out: dict[str, CanonicalEntity] = {}
+    for mem in final_memory_rows(memory_rows):
+        try:
+            items = json.loads(mem.get("entities_json") or "[]")
+        except json.JSONDecodeError:
+            items = []
+        for item in items:
+            ent = _entity_from_memory_item(item, str(mem.get("memory_version") or ""))
+            if ent is None:
+                continue
+            if ent.node_origin == "controlled_ontology" and not include_controlled:
+                continue
+            out.setdefault(ent.entity_id, ent)
+    return out
+
+
+def build_gold_entities_from_memory(
+    memory_rows: Iterable[Mapping[str, Any]],
+    mapping_rows: Iterable[Mapping[str, Any]],
+    mention_rows: Iterable[Mapping[str, Any]] = (),
+    *,
+    include_controlled: bool = False,
+    created_at: Optional[datetime] = None,
+) -> tuple[list[dict], list[dict]]:
+    """Build gold entity rows and entity-mention link rows from Stage B output.
+
+    Takes memory rows, mapping rows, and mention rows (dicts). Uses only the
+    final memory snapshot of each document and category stream. Joins the
+    mapped mentions to the entities, so ``source_chunk_ids`` lists the chunks
+    that hold a mapped mention of the entity. An entity with no mapped
+    mention keeps the chunk ids stored in memory.
+
+    Returns ``(entity_rows, link_rows)``. ``entity_rows`` use the base
+    ``gold_kg_entities`` columns. ``link_rows`` match
+    ``gold_kg_entity_mentions``. Entities with no relationships are included.
+    Controlled concept entities are left out unless ``include_controlled``.
+    """
+    ts = created_at or _utc_now()
+    mentions_by_id = {str(m.get("mention_id")): m for m in mention_rows}
+    mapped: dict[str, list[Mapping[str, Any]]] = {}
+    for mp in mapping_rows:
+        if mp.get("status") == "mapped" and mp.get("canonical_entity_id"):
+            mapped.setdefault(str(mp["canonical_entity_id"]), []).append(mp)
+
+    entity_rows: list[dict] = []
+    link_rows: list[dict] = []
+    seen_entities: set[str] = set()
+    for mem in final_memory_rows(memory_rows):
+        try:
+            items = json.loads(mem.get("entities_json") or "[]")
+        except json.JSONDecodeError:
+            items = []
+        for item in items:
+            ent = _entity_from_memory_item(item, str(mem.get("memory_version") or ""))
+            if ent is None or ent.entity_id in seen_entities:
+                continue
+            if ent.node_origin == "controlled_ontology" and not include_controlled:
+                continue
+            seen_entities.add(ent.entity_id)
+            links = [
+                mp
+                for mp in mapped.get(ent.entity_id, [])
+                if str(mp.get("document_id") or "") == str(mem.get("document_id") or "")
+            ]
+            chunk_ids = tuple(dict.fromkeys(str(mp.get("chunk_id")) for mp in links if mp.get("chunk_id")))
+            mention_ids = tuple(dict.fromkeys(str(mp["mention_id"]) for mp in links))
+            ent = replace(
+                ent,
+                source_chunk_ids=chunk_ids or ent.source_chunk_ids,
+                source_mention_ids=mention_ids or ent.source_mention_ids,
+            )
+            entity_rows.append(gold_entity_base_row(ent, created_at=ts))
+            for mp in links:
+                m = mentions_by_id.get(str(mp["mention_id"]), {})
+                link_rows.append(
+                    {
+                        "entity_id": ent.entity_id,
+                        "mention_id": str(mp["mention_id"]),
+                        "chunk_id": str(mp.get("chunk_id") or m.get("chunk_id") or ""),
+                        "document_id": str(mp.get("document_id") or ""),
+                        "country": m.get("country") or ent.country,
+                        "surface_text": m.get("surface_text"),
+                        "char_start": m.get("char_start"),
+                        "char_end": m.get("char_end"),
+                        "entity_category": str(mp.get("entity_category") or ent.entity_category),
+                        "created_at": ts,
+                    }
+                )
+    return entity_rows, link_rows
+
+
+def merge_gold_entity_rows(
+    existing_rows: Sequence[Mapping[str, Any]],
+    new_rows: Sequence[Mapping[str, Any]],
+    document_chunk_ids: Iterable[str],
+    *,
+    protected_ids: Iterable[str] = (),
+) -> tuple[list[str], list[dict]]:
+    """Merge one document's gold entities with the rows already published.
+
+    Takes the existing ``gold_kg_entities`` rows that touch this document, the
+    new rows, and every chunk id of the republished document. First it removes
+    only this document's chunk ids from each existing row. Then it adds the new
+    chunk ids and aliases, so other documents keep their chunk ids.
+
+    An existing row that is not in the new set and has no chunk ids left is
+    deleted, unless its id is in ``protected_ids`` (for example, an entity
+    that a relationship still uses). Returns ``(ids_to_delete, rows_to_write)``.
+    Every id in ``rows_to_write`` is also deleted first, so the write never
+    duplicates a row.
+    """
+    doc_chunks = set(document_chunk_ids)
+    protected = set(protected_ids)
+    existing_by_id = {str(r["entity_id"]): dict(r) for r in existing_rows if r.get("entity_id")}
+    new_by_id = {str(r["entity_id"]): dict(r) for r in new_rows if r.get("entity_id")}
+    to_write: dict[str, dict] = {}
+    to_delete: set[str] = set(existing_by_id) | set(new_by_id)
+
+    for eid, new in new_by_id.items():
+        old = existing_by_id.get(eid)
+        merged = dict(new)
+        if old is not None:
+            kept_chunks = [c for c in (old.get("source_chunk_ids") or []) if c not in doc_chunks]
+            merged["source_chunk_ids"] = list(dict.fromkeys([*kept_chunks, *(new.get("source_chunk_ids") or [])]))
+            merged["aliases"] = list(dict.fromkeys([*(old.get("aliases") or []), *(new.get("aliases") or [])]))
+            merged["created_at"] = old.get("created_at") or new.get("created_at")
+        to_write[eid] = merged
+
+    for eid, old in existing_by_id.items():
+        if eid in new_by_id:
+            continue
+        kept_chunks = [c for c in (old.get("source_chunk_ids") or []) if c not in doc_chunks]
+        if kept_chunks != list(old.get("source_chunk_ids") or []):
+            if kept_chunks or eid in protected:
+                row = dict(old)
+                row["source_chunk_ids"] = kept_chunks
+                to_write[eid] = row
+            # else: no chunks left and not protected, so the row is deleted.
+        else:
+            to_delete.discard(eid)  # untouched by this document
+    return sorted(to_delete), [to_write[k] for k in sorted(to_write)]
+
+
+def publish_gold_entities(
+    spark: Any,
+    table_fqn: str,
+    new_rows: Sequence[Mapping[str, Any]],
+    document_chunk_ids: Sequence[str],
+    *,
+    relationships_table_fqn: Optional[str] = None,
+    only_ids: Optional[Iterable[str]] = None,
+    exclude_ids: Iterable[str] = (),
+) -> int:
+    """Publish one document's gold entities, merging with other documents.
+
+    Reads existing rows that share an id with ``new_rows`` or hold one of the
+    document's chunk ids. Calls :func:`merge_gold_entity_rows`, deletes the
+    affected ids, and appends the merged rows. Returns the rows written.
+
+    ``only_ids`` limits the call to those entity ids, and ``exclude_ids``
+    leaves those ids alone. Notebook 06b leaves controlled concepts alone.
+    Notebook 06d touches only controlled concepts. So neither one removes
+    the other's chunk ids.
+    """
+    from pyspark.sql import functions as F
+
+    only = None if only_ids is None else {str(i) for i in only_ids}
+    skip = {str(i) for i in exclude_ids}
+    new_rows = [
+        r
+        for r in new_rows
+        if str(r.get("entity_id")) not in skip and (only is None or str(r.get("entity_id")) in only)
+    ]
+    ids = [str(r["entity_id"]) for r in new_rows if r.get("entity_id")]
+    existing_df = spark.table(table_fqn)
+    cond = F.col("entity_id").isin(ids) if ids else F.lit(False)
+    if document_chunk_ids:
+        cond = cond | F.arrays_overlap(F.col("source_chunk_ids"), F.array(*[F.lit(c) for c in document_chunk_ids]))
+    if only is not None:
+        cond = cond & F.col("entity_id").isin(sorted(only)) if only else F.lit(False)
+    if skip:
+        cond = cond & ~F.col("entity_id").isin(sorted(skip))
+    existing = [r.asDict(recursive=True) for r in existing_df.where(cond).collect()]
+    protected: set[str] = set()
+    if relationships_table_fqn:
+        rels = spark.table(relationships_table_fqn)
+        for row in rels.select("subject_entity_id").union(rels.select("object_entity_id")).distinct().collect():
+            if row[0]:
+                protected.add(str(row[0]))
+    delete_ids, write_rows = merge_gold_entity_rows(
+        existing, new_rows, document_chunk_ids, protected_ids=protected
+    )
+    if delete_ids:
+        spark.createDataFrame([(i,) for i in delete_ids], ["entity_id"]).createOrReplaceTempView(
+            "_linkkg_drop_entities"
+        )
+        spark.sql(
+            f"DELETE FROM {table_fqn} WHERE entity_id IN (SELECT entity_id FROM _linkkg_drop_entities)"
+        )
+    if not write_rows:
+        return 0
+    spark.createDataFrame(write_rows, schema=gold_entities_write_schema()).write.format("delta").mode(
+        "append"
+    ).saveAsTable(table_fqn)
+    return len(write_rows)
+
+
+def gold_entity_mentions_write_schema() -> Any:
+    """Return the Spark schema for ``gold_kg_entity_mentions`` appends."""
+    T = _spark_types()
+    return T.StructType(
+        [
+            T.StructField("entity_id", T.StringType(), True),
+            T.StructField("mention_id", T.StringType(), True),
+            T.StructField("chunk_id", T.StringType(), True),
+            T.StructField("document_id", T.StringType(), True),
+            T.StructField("country", T.StringType(), True),
+            T.StructField("surface_text", T.StringType(), True),
+            T.StructField("char_start", T.IntegerType(), True),
+            T.StructField("char_end", T.IntegerType(), True),
+            T.StructField("entity_category", T.StringType(), True),
+            T.StructField("created_at", T.TimestampType(), True),
+        ]
+    )
+
+
+def replace_gold_entity_mention_rows(
+    spark: Any,
+    table_fqn: str,
+    document_id: str,
+    rows: Sequence[Mapping[str, Any]],
+) -> int:
+    """Replace one document's rows in ``gold_kg_entity_mentions``."""
+    return replace_document_rows(
+        spark, table_fqn, document_id, rows, schema=gold_entity_mentions_write_schema()
+    )
+
+
 __all__ = [
     "PILOT_CATEGORY_NUMBERS",
+    "CATEGORY_PRESETS",
+    "DEFAULT_CATEGORY_PRESET",
+    "category_numbers_for_preset",
+    "check_category_agreement",
     "PILOT_COUNTRY",
     "PILOT_DOCUMENT_ID",
     "PILOT_DOCUMENT_NAME",
@@ -1181,6 +1597,14 @@ __all__ = [
     "replace_assertion_rows",
     "replace_gold_relationship_rows",
     "replace_gold_entities_for_document",
+    "GOLD_ENTITY_MENTION_COLUMNS",
+    "final_memory_rows",
+    "entities_from_memory_rows",
+    "build_gold_entities_from_memory",
+    "merge_gold_entity_rows",
+    "publish_gold_entities",
+    "gold_entity_mentions_write_schema",
+    "replace_gold_entity_mention_rows",
     "replace_kg_raw_rows",
     "pending_document_ids",
     "rows_by_document",

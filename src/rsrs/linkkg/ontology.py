@@ -9,7 +9,7 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal, Optional, Sequence
 
 from rsrs.linkkg.provenance import file_fingerprint
 from rsrs.platform.runtime import find_repo_root, ontology_dir
@@ -22,8 +22,18 @@ ProcessingMode = Literal[
     "excluded",
 ]
 
-ENTITIES_FILENAME = "20260926_parse_entities_v2.csv"
+ENTITIES_FILENAME = "20261116_parse_entities_v3.csv"
 RELATIONSHIPS_FILENAME = "20260926_parse_relationships.csv"
+
+# Writing step number -> ontology column that says whether to extract the row.
+# Step 2 documents feed report section 3, step 3 feeds section 4, step 4
+# feeds section 5.
+STEP_COLUMNS: dict[int, str] = {
+    2: "extract_step_2",
+    3: "extract_step_3",
+    4: "extract_step_4",
+}
+STEP_TO_SECTION: dict[int, int] = {2: 3, 3: 4, 4: 5}
 
 # Predicates skipped in the first extraction pass.
 # The ontology CSV may still list them. They add noise or duplicate edges.
@@ -259,6 +269,26 @@ class OntologyRow:
     optional_labels: str
     optional_definition: str
     processing_mode: ProcessingMode
+    # Whether a document of this writing step should extract this row.
+    # The loader always sets these from the CSV. Hand-built rows default to True.
+    extract_step_2: bool = True
+    extract_step_3: bool = True
+    extract_step_4: bool = True
+
+    def enabled_for_step(self, step_number: int) -> bool:
+        """Return True when this row is extracted for the given writing step.
+
+        Takes a step number (2, 3, or 4). Raises ValueError for any other step.
+        """
+        column = STEP_COLUMNS.get(int(step_number))
+        if column is None:
+            raise ValueError(f"Unsupported writing step: {step_number!r}")
+        return bool(getattr(self, column))
+
+    @property
+    def key(self) -> tuple[str, str, str]:
+        """Return the (category, sub-category, entity) identity of this row."""
+        return (self.entity_category, self.entity_sub_category, self.entity)
 
 
 @dataclass(frozen=True)
@@ -271,6 +301,57 @@ class Ontology:
     rows: tuple[OntologyRow, ...]
     fingerprint: str
     path: Path
+
+    def rows_for_step(
+        self,
+        step_number: int,
+        category_numbers: tuple[str, ...] | list[str] | None = None,
+    ) -> tuple[OntologyRow, ...]:
+        """Return rows enabled for a writing step, optionally for some categories.
+
+        Takes a step number and optional category number strings such as
+        ``('1', '6')``. Returns rows in file order. No category filter means
+        every category.
+        """
+        wanted = (
+            {str(n).strip() for n in category_numbers}
+            if category_numbers is not None
+            else None
+        )
+        return tuple(
+            r
+            for r in self.rows
+            if r.enabled_for_step(step_number)
+            and (wanted is None or category_number(r.entity_category) in wanted)
+        )
+
+    def for_step(
+        self,
+        step_number: int,
+        category_numbers: tuple[str, ...] | list[str] | None = None,
+    ) -> "Ontology":
+        """Return a view that holds only the rows enabled for one step.
+
+        Takes a step number and optional category numbers. Stage A and Stage B
+        both use this view, so they read the same rows. The fingerprint of the
+        view is the selection fingerprint of those rows, so it changes when the
+        step flags or the chosen categories change.
+        """
+        rows = self.rows_for_step(step_number, category_numbers)
+        return Ontology(rows=rows, fingerprint=selection_fingerprint(rows), path=self.path)
+
+    def outside_coverage_rows(self, step_number: int) -> tuple[OntologyRow, ...]:
+        """Return rows enabled for a step whose category has no Stage A extractor.
+
+        Categories 10 (property) and 12 (excluded) have no Stage A prompt.
+        A True flag on such a row is reported, never sent to a model.
+        """
+        return tuple(
+            r
+            for r in self.rows
+            if r.enabled_for_step(step_number)
+            and not stage_a_supported(r.entity_category)
+        )
 
     def categories(self) -> tuple[str, ...]:
         """Return unique entity categories in file order."""
@@ -292,6 +373,17 @@ class Ontology:
             r.entity_category == entity_category
             and r.entity_sub_category == entity_sub_category
             for r in self.rows
+        )
+
+    def rows_for_type(
+        self, entity_category: str, entity: str
+    ) -> tuple[OntologyRow, ...]:
+        """Return rows in a category whose ``entity`` label matches (any subcategory)."""
+        label = (entity or "").strip()
+        return tuple(
+            r
+            for r in self.rows
+            if r.entity_category == entity_category and r.entity == label
         )
 
 
@@ -432,44 +524,139 @@ def categories_for_numbers(
     return out
 
 
-def _entities_path(repo_root: Path | None) -> Path:
-    return ontology_dir(repo_root) / ENTITIES_FILENAME
+def stage_a_supported(entity_category: str) -> bool:
+    """Return True when Stage A has an extractor for this category.
+
+    Takes a category label. Categories 10 (property) and 12 (excluded)
+    return False. An unknown category also returns False.
+    """
+    try:
+        stage_a_prompt_id(entity_category)
+    except ValueError:
+        return False
+    return True
+
+
+def selection_fingerprint(rows: Sequence[OntologyRow]) -> str:
+    """Return a short fingerprint of a filtered set of ontology rows.
+
+    Takes the rows one request would offer to the model. The fingerprint
+    covers the category, subcategory, entity, labels, and definition of each
+    row, in order. It goes into response cache keys, so a change to the
+    eligible rows for a step gives a new key.
+    """
+    material = "\n".join(
+        "|".join(
+            (
+                r.entity_category,
+                r.entity_sub_category,
+                r.entity,
+                r.optional_labels,
+                r.optional_definition,
+            )
+        )
+        for r in rows
+    )
+    return file_fingerprint(material)
+
+
+def parse_strict_bool(value: object, *, row: int, column: str) -> bool:
+    """Parse the exact strings ``True`` and ``False`` into a bool.
+
+    Takes the cell value, the CSV line number, and the column name. Raises
+    ``ValueError`` naming the row and column when the value is missing,
+    blank, or anything else. Python's ``bool("False")`` is ``True``, so this
+    function never calls ``bool`` on text.
+    """
+    if value is None:
+        raise ValueError(f"Ontology row {row}, column {column!r}: value is missing")
+    text = str(value).strip()
+    if text == "":
+        raise ValueError(f"Ontology row {row}, column {column!r}: value is blank")
+    if text == "True":
+        return True
+    if text == "False":
+        return False
+    raise ValueError(
+        f"Ontology row {row}, column {column!r}: expected True or False, got {text!r}"
+    )
+
+
+def _entities_path(repo_root: Path | None, filename: str | None = None) -> Path:
+    return ontology_dir(repo_root) / (filename or ENTITIES_FILENAME)
 
 
 def _relationships_path(repo_root: Path | None) -> Path:
     return ontology_dir(repo_root) / RELATIONSHIPS_FILENAME
 
 
-def load_ontology(repo_root: Path | str | None = None) -> Ontology:
-    """Load entity rows from the ontology CSV file.
+def parse_ontology_text(raw: str, path: Path) -> Ontology:
+    """Parse ontology CSV text into an :class:`Ontology`.
 
-    Takes an optional repo_root path. When omitted, finds the repo root.
-    Returns an Ontology with parsed rows, a fingerprint, and the file path.
+    Takes the file text and its path. Checks that the three step columns
+    exist, parses each flag with :func:`parse_strict_bool`, and strips
+    whitespace from labels. A row that repeats the same (category,
+    sub-category, entity) with the same flags is kept once. A repeat with
+    different flags raises ``ValueError``. Raises ``ValueError`` naming the
+    row and column for any bad flag.
     """
-    root = Path(repo_root) if repo_root is not None else find_repo_root()
-    path = _entities_path(root)
-    raw = path.read_text(encoding="utf-8")
     reader = csv.DictReader(raw.splitlines())
+    fields = reader.fieldnames or []
+    for column in STEP_COLUMNS.values():
+        if column not in fields:
+            raise ValueError(
+                f"Ontology file {path.name}: required column {column!r} is missing"
+            )
     rows: list[OntologyRow] = []
+    seen: dict[tuple[str, str, str], tuple[int, OntologyRow]] = {}
     for rec in reader:
+        line = reader.line_num
         category = (rec.get("entity_category") or "").strip()
         if not category:
             continue
-        rows.append(
-            OntologyRow(
-                entity_category=category,
-                entity_sub_category=(rec.get("entity_sub_category") or "").strip(),
-                entity=(rec.get("entity") or "").strip(),
-                optional_labels=(rec.get("optional_labels") or "").strip(),
-                optional_definition=(rec.get("optional_definition") or "").strip(),
-                processing_mode=category_mode(category),
-            )
+        flags = {
+            column: parse_strict_bool(rec.get(column), row=line, column=column)
+            for column in STEP_COLUMNS.values()
+        }
+        row = OntologyRow(
+            entity_category=category,
+            entity_sub_category=(rec.get("entity_sub_category") or "").strip(),
+            entity=(rec.get("entity") or "").strip(),
+            optional_labels=(rec.get("optional_labels") or "").strip(),
+            optional_definition=(rec.get("optional_definition") or "").strip(),
+            processing_mode=category_mode(category),
+            **flags,
         )
-    return Ontology(
-        rows=tuple(rows),
-        fingerprint=file_fingerprint(raw),
-        path=path,
-    )
+        earlier = seen.get(row.key)
+        if earlier is not None:
+            first_line, first_row = earlier
+            if first_row != row:
+                raise ValueError(
+                    f"Ontology rows {first_line} and {line} repeat "
+                    f"{row.key!r} with different values"
+                )
+            continue
+        seen[row.key] = (line, row)
+        rows.append(row)
+    return Ontology(rows=tuple(rows), fingerprint=file_fingerprint(raw), path=path)
+
+
+def load_ontology(
+    repo_root: Path | str | None = None,
+    *,
+    filename: str | None = None,
+) -> Ontology:
+    """Load entity rows from the ontology CSV file.
+
+    Takes an optional repo_root path and an optional file name inside the
+    ontology directory. The default file is ``ENTITIES_FILENAME`` (v3).
+    Returns an Ontology with parsed rows, a fingerprint, and the file path.
+    Raises ``ValueError`` when a step column is missing or a flag is invalid.
+    """
+    root = Path(repo_root) if repo_root is not None else find_repo_root()
+    path = _entities_path(root, filename)
+    raw = path.read_text(encoding="utf-8")
+    return parse_ontology_text(raw, path)
 
 
 def load_predicates(repo_root: Path | str | None = None) -> PredicateSet:

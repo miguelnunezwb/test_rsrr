@@ -156,15 +156,14 @@ def test_build_stage_a_request_selects_prompt_and_payload() -> None:
     assert "Individual role" in req.allowed_sub_categories
     payload = req.user_payload
     assert payload["entity_category"] == CAT_ACTOR
-    assert payload["processing_mode"] == "identity"
-    assert payload["chunk_text"] == chunk["chunk_text"]
-    assert payload["chunk_char_start"] == 100
-    assert payload["chunk_order"] == 3
-    assert payload["administrative_levels"] == ["National", "Regional"]
-    assert payload["source_language"] == "fr"
-    assert payload["locale_component"] == "fr_rsrs"
-    assert payload["project_name"] == "demo"
-    assert payload["ontology_fingerprint"] == "test-ontology-fp"
+    assert payload["passages"] == [
+        {"chunk_id": chunk["chunk_id"], "chunk_text": chunk["chunk_text"]}
+    ]
+    # Compact payload: no repeated metadata and no category or mode fields.
+    assert set(payload) == {"document_id", "entity_category", "types", "passages"}
+    assert req.chunk_ids == ("c1",)
+    assert "Ministry" in str(payload["types"][SUB_INSTITUTION])
+    assert req.selection_fingerprint
     assert req.provenance.prompt_id == "linkkg.stage_a.actors"
 
 
@@ -405,3 +404,308 @@ def test_dedupe_does_not_collapse_across_chunks_by_surface() -> None:
     )
     out = dedupe_overlap_mentions([a, b])
     assert len(out) == 2
+
+
+# ---------------------------------------------------------------------------
+# Four-chunk packing: pack building, response checks, and flattening
+# ---------------------------------------------------------------------------
+
+import json  # noqa: E402
+
+from linkkg_fakes import (  # noqa: E402
+    MINISTRY_TEXT,
+    packed_answer,
+    stage_a_chunks,
+    stage_a_jobs,
+)
+from rsrs.linkkg.responses import (  # noqa: E402
+    STATUS_EMPTY,
+    STATUS_PARSE_FAILED,
+    STATUS_SUCCESS,
+    InMemoryResponseStore,
+)
+from rsrs.linkkg.stage_a import STAGE_A_PACK_SIZE, pack_chunks  # noqa: E402
+from rsrs.linkkg.stage_a_run import (  # noqa: E402
+    PackedResponseError,
+    classify_packed_response,
+    collect_stage_a,
+    parse_packed_response,
+    response_from_ai_query,
+)
+
+
+def _pack_sizes(jobs) -> list[int]:
+    return [len(j.chunk_ids) for j in jobs]
+
+
+def _job_for(chunks=None, **kwargs):
+    jobs, _plan, onto = stage_a_jobs(chunks or stage_a_chunks("d1", 2), **kwargs)
+    return jobs[0], onto
+
+
+def _raw(answer: dict) -> str:
+    return json.dumps(answer, ensure_ascii=False)
+
+
+def test_pack_size_constant_is_four() -> None:
+    assert STAGE_A_PACK_SIZE == 4
+
+
+def test_nine_adjacent_chunks_make_packs_of_four_four_one() -> None:
+    jobs, plan, _ = stage_a_jobs(stage_a_chunks("d1", 9))
+    assert _pack_sizes(jobs) == [4, 4, 1]
+    assert plan.pack_size_distribution == {4: 2, 1: 1}
+    assert [j.chunk_ids for j in jobs] == [
+        ("d1-c0", "d1-c1", "d1-c2", "d1-c3"),
+        ("d1-c4", "d1-c5", "d1-c6", "d1-c7"),
+        ("d1-c8",),
+    ]
+
+
+def test_two_documents_with_three_chunks_each_never_share_a_pack() -> None:
+    chunks = stage_a_chunks("d1", 3) + stage_a_chunks("d2", 3)
+    jobs, _, _ = stage_a_jobs(chunks)
+    assert _pack_sizes(jobs) == [3, 3]
+    for job in jobs:
+        assert len({cid.split("-")[0] for cid in job.chunk_ids}) == 1
+        assert {p["chunk_id"].split("-")[0] for p in job.request.passages} == {
+            job.request.document_id
+        }
+
+
+def test_chunks_from_different_steps_are_never_packed_together() -> None:
+    chunks = stage_a_chunks("d1", 2, step=2) + [
+        {**c, "chunk_id": c["chunk_id"] + "-s3"} for c in stage_a_chunks("d1", 2, step=3)
+    ]
+    jobs, _, _ = stage_a_jobs(chunks)
+    assert sorted(_pack_sizes(jobs)) == [2, 2]
+    assert {j.request.step_number for j in jobs} == {2, 3}
+    for job in jobs:
+        steps = {c["step_number"] for c in chunks if c["chunk_id"] in job.chunk_ids}
+        assert steps == {job.request.step_number}
+
+
+def test_order_and_request_keys_are_deterministic() -> None:
+    chunks = stage_a_chunks("d1", 6) + stage_a_chunks("d2", 5)
+    first, _, _ = stage_a_jobs(chunks)
+    shuffled = list(reversed(chunks))
+    second, _, _ = stage_a_jobs(shuffled)
+    by_ids = lambda jobs: {j.chunk_ids: j.request_key for j in jobs}  # noqa: E731
+    assert by_ids(first) == by_ids(second)
+    again, _, _ = stage_a_jobs(chunks)
+    assert [j.request_key for j in first] == [j.request_key for j in again]
+
+
+def test_pack_chunks_orders_by_chunk_order_then_page_then_char_start() -> None:
+    chunks = [
+        {"chunk_id": "a", "chunk_order": 2},
+        {"chunk_id": "b", "chunk_order": 1, "page_start": 9},
+        {"chunk_id": "c", "chunk_order": 1, "page_start": 2, "chunk_char_start": 50},
+        {"chunk_id": "d", "chunk_order": 1, "page_start": 2, "chunk_char_start": 10},
+        {"chunk_id": "e"},
+    ]
+    packs = pack_chunks(chunks, 4)
+    assert [[c["chunk_id"] for c in p] for p in packs] == [["e", "d", "c", "b"], ["a"]]
+    with pytest.raises(ValueError):
+        pack_chunks(chunks, 0)
+
+
+def test_request_lists_types_once_and_all_passages_in_order() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 3))
+    payload = job.request.user_payload
+    assert set(payload) == {"document_id", "entity_category", "types", "passages"}
+    assert [p["chunk_id"] for p in payload["passages"]] == ["d1-c0", "d1-c1", "d1-c2"]
+    assert json.dumps(payload, ensure_ascii=False).count("Ministry") == 1
+
+
+def test_valid_packed_response_flattens_to_mentions_with_original_ids_and_offsets() -> None:
+    chunks = stage_a_chunks("d1", 3)
+    job, onto = _job_for(chunks)
+    store = InMemoryResponseStore()
+    answer = packed_answer(job, {"d1-c0": [MINISTRY_TEXT], "d1-c2": [MINISTRY_TEXT]})
+    store.put(response_from_ai_query(job, _raw(answer), None, model="m"))
+    collected = collect_stage_a(
+        [job], store, onto, provenance_for_job=lambda j: _prov()
+    )
+    mentions = collected.mentions_by_document["d1"]
+    assert [m.chunk_id for m in mentions] == ["d1-c0", "d1-c2"]
+    for m in mentions:
+        text = job.chunk_texts[m.chunk_id]
+        assert text[m.char_start : m.char_end] == MINISTRY_TEXT
+        assert m.document_id == "d1" and m.country == "NE"
+        assert m.entity_category == CAT_ACTOR and m.ontology_entity == "Ministry"
+    assert collected.expected_units == {"d1": 1}
+    assert collected.done_units == {"d1": 1}
+
+
+def test_passage_without_mentions_is_an_explicit_empty_result() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 4))
+    answer = packed_answer(job, {"d1-c1": [MINISTRY_TEXT]})
+    parsed = parse_packed_response(_raw(answer), job)
+    assert list(parsed) == list(job.chunk_ids)
+    assert parsed["d1-c0"] == [] and parsed["d1-c2"] == [] and parsed["d1-c3"] == []
+    assert len(parsed["d1-c1"]) == 1
+    status, _, error = classify_packed_response(_raw(answer), job)
+    assert status == STATUS_SUCCESS and error == ""
+
+
+def test_four_explicit_empty_passages_are_a_valid_empty_response() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 4))
+    raw = _raw(packed_answer(job))
+    status, parsed, error = classify_packed_response(raw, job)
+    assert status == STATUS_EMPTY and error == ""
+    assert all(v == [] for v in parsed.values())
+    saved = response_from_ai_query(job, raw, None, model="m")
+    assert saved.status == STATUS_EMPTY
+
+
+def test_missing_passage_result_makes_the_response_unusable() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 3))
+    answer = packed_answer(job)
+    answer["passages"].pop()  # drop the last passage
+    with pytest.raises(PackedResponseError, match="missing"):
+        parse_packed_response(_raw(answer), job)
+    saved = response_from_ai_query(job, _raw(answer), None, model="m")
+    assert saved.status == STATUS_PARSE_FAILED
+    assert "d1-c2" in saved.error
+    assert saved.raw_text  # kept, so the failure can be inspected
+
+
+def test_unknown_chunk_id_makes_the_response_unusable() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 2))
+    answer = packed_answer(job)
+    answer["passages"][1]["chunk_id"] = "not-in-this-pack"
+    with pytest.raises(PackedResponseError, match="unknown chunk_id"):
+        parse_packed_response(_raw(answer), job)
+
+
+def test_duplicate_chunk_id_makes_the_response_unusable() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 2))
+    answer = packed_answer(job)
+    answer["passages"][1]["chunk_id"] = answer["passages"][0]["chunk_id"]
+    with pytest.raises(PackedResponseError, match="more than once"):
+        parse_packed_response(_raw(answer), job)
+
+
+def test_wrong_shape_makes_the_response_unusable() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 2))
+    for raw in ('{"mentions": []}', '{"passages": "x"}', '{"passages": [1]}'):
+        status, parsed, error = classify_packed_response(raw, job)
+        assert status == STATUS_PARSE_FAILED and parsed is None and error
+
+
+def test_type_disabled_for_the_step_makes_the_response_unusable() -> None:
+    # Agency is enabled at step 2 and disabled at step 3.
+    job, _ = _job_for(stage_a_chunks("d1", 2, step=3))
+    answer = packed_answer(job, {"d1-c0": [MINISTRY_TEXT]}, ontology_type="Agency")
+    with pytest.raises(PackedResponseError, match="disabled"):
+        parse_packed_response(_raw(answer), job)
+    ok_job, _ = _job_for(stage_a_chunks("d1", 2, step=2))
+    ok = packed_answer(ok_job, {"d1-c0": [MINISTRY_TEXT]}, ontology_type="Agency")
+    assert parse_packed_response(_raw(ok), ok_job)["d1-c0"]
+
+
+def test_span_repair_uses_the_text_of_the_returned_chunk_id() -> None:
+    chunks = stage_a_chunks("d1", 2)
+    # Passage 1 is longer, so its real offset differs from passage 0.
+    chunks[1] = {**chunks[1], "chunk_text": "Début plus long de texte. " + chunks[1]["chunk_text"]}
+    job, onto = _job_for(chunks)
+    real = job.chunk_texts["d1-c1"].index(MINISTRY_TEXT)
+    wrong = job.chunk_texts["d1-c0"].index(MINISTRY_TEXT)
+    assert real != wrong
+    answer = {
+        "passages": [
+            {"chunk_id": "d1-c0", "mentions": []},
+            {
+                "chunk_id": "d1-c1",
+                "mentions": [
+                    {
+                        "surface_text": MINISTRY_TEXT,
+                        "char_start": wrong,  # offset from the other passage
+                        "char_end": wrong + len(MINISTRY_TEXT),
+                        "ontology_type": "Ministry",
+                        "confidence": 0.9,
+                    }
+                ],
+            },
+        ]
+    }
+    store = InMemoryResponseStore()
+    store.put(response_from_ai_query(job, _raw(answer), None, model="m"))
+    collected = collect_stage_a([job], store, onto, provenance_for_job=lambda j: _prov())
+    (m,) = collected.mentions_by_document["d1"]
+    assert m.chunk_id == "d1-c1"
+    assert (m.char_start, m.char_end) == (real, real + len(MINISTRY_TEXT))
+    assert job.chunk_texts["d1-c1"][m.char_start : m.char_end] == MINISTRY_TEXT
+    assert collected.reject_counts.get("span_recovered") == 1
+
+
+def test_surface_found_only_in_another_passage_is_dropped_not_a_failed_pack() -> None:
+    chunks = stage_a_chunks("d1", 2)
+    chunks[1] = {**chunks[1], "chunk_text": "Aucun acteur ici."}
+    job, _ = _job_for(chunks)
+    answer = {
+        "passages": [
+            {"chunk_id": "d1-c0", "mentions": []},
+            {
+                "chunk_id": "d1-c1",
+                "mentions": [
+                    {
+                        "surface_text": MINISTRY_TEXT,
+                        "char_start": 8,
+                        "char_end": 8 + len(MINISTRY_TEXT),
+                        "ontology_type": "Ministry",
+                        "confidence": 0.9,
+                    }
+                ],
+            },
+        ]
+    }
+    parsed = parse_packed_response(_raw(answer), job)
+    counts: dict[str, int] = {}
+    accepted = validate_mentions(
+        parsed["d1-c1"],
+        job.chunk_texts["d1-c1"],
+        _ontology(),
+        reject_counts=counts,
+        entity_category=job.request.entity_category,
+        step_number=job.request.step_number,
+    )
+    assert accepted == []
+    assert counts["bad_span"] == 1
+
+
+def test_a_mention_cannot_claim_another_chunk_id() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 2))
+    answer = packed_answer(job, {"d1-c0": [MINISTRY_TEXT]})
+    answer["passages"][0]["mentions"][0]["chunk_id"] = "d1-c1"
+    parsed = parse_packed_response(_raw(answer), job)
+    assert parsed["d1-c0"][0].chunk_id == "d1-c0"
+    assert parsed["d1-c1"] == []
+
+
+def test_surface_found_in_no_passage_is_dropped_as_bad_span_not_a_failed_pack() -> None:
+    job, _ = _job_for(stage_a_chunks("d1", 2))
+    answer = packed_answer(job, {"d1-c0": [MINISTRY_TEXT]})
+    answer["passages"][0]["mentions"].append(
+        {
+            "surface_text": "texte qui ne figure nulle part",
+            "char_start": 0,
+            "char_end": 10,
+            "ontology_type": "Ministry",
+            "confidence": 0.9,
+        }
+    )
+    parsed = parse_packed_response(_raw(answer), job)
+    assert len(parsed["d1-c0"]) == 2
+    counts: dict[str, int] = {}
+    accepted = validate_mentions(
+        parsed["d1-c0"],
+        job.chunk_texts["d1-c0"],
+        _ontology(),
+        reject_counts=counts,
+        entity_category=job.request.entity_category,
+        step_number=job.request.step_number,
+    )
+    assert counts["bad_span"] == 1
+    assert len(accepted) == 1

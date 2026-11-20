@@ -1,6 +1,6 @@
 # Local report editor
 
-Edit the latest Niger 2.1 and 2.2 drafts in the browser.
+Edit the latest Niger 3.1 and 3.2 drafts in the browser.
 
 ## Run
 
@@ -14,24 +14,15 @@ npm run dev
 
 Open http://127.0.0.1:5173. The server reads `OPENAI_API_KEY` from the repo root `.env`.
 
-## Silver files
+## Reporting files
 
-Import reads:
+Import reads `.local_data/gold_artifacts/reporting/latest.json`, then:
 
-- `.local_data/silver/editing/NE_2_1_edit.json`
-- `.local_data/silver/editing/NE_2_2_edit.json`
+- `{run_id}/NE/3_1/edit.json`
+- `{run_id}/NE/3_2/edit.json`
 - matching coverage, citations, and tables files
 
-If 2.2 is missing locally, export it from the Databricks workspace:
-
-```text
-databricks workspace export \
-  "/Users/lauren.n.dahlin@gmail.com/.bundle/rsrs-parse-demo-databricks/dev/files/.local_data/silver/editing/NE_2_2_edit.json" \
-  --file "../../.local_data/silver/editing/NE_2_2_edit.json" \
-  --format AUTO
-```
-
-Repeat for coverage, citations, and tables.
+If those files are missing locally, run Step 6 in `notebooks/00_orchestration/00_run_pipeline.ipynb` with `DOWNLOAD_SILVER = True`.
 
 ## Tests
 

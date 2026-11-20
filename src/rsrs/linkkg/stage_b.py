@@ -11,6 +11,7 @@ import re
 from dataclasses import asdict, replace
 from typing import Any, Mapping, Sequence
 
+from rsrs.linkkg.name_match import strip_leading_article, text_key
 from rsrs.linkkg.ontology import Ontology, category_mode
 from rsrs.linkkg.provenance import concept_entity_id, deterministic_id
 from rsrs.linkkg.records import CanonicalEntity, IdentityMemory, MentionMapping
@@ -79,6 +80,26 @@ def _looks_like_concatenated_plural(
     return False
 
 
+def _attested_in_source(name: str, source_texts: Sequence[str]) -> bool:
+    """Return True when a name appears verbatim in a source passage.
+
+    Compares :func:`rsrs.linkkg.name_match.text_key` forms, so case, accents,
+    apostrophe style, and OCR spacing do not hide a match. A name that the
+    document prints is a real name, even when it contains ``et`` or a comma.
+    """
+    needle = text_key(strip_leading_article(name or ""))
+    if not needle:
+        return False
+    return any(needle in text_key(text) for text in source_texts if text)
+
+
+def _is_synthetic_plural(name: str, source_texts: Sequence[str]) -> bool:
+    """Return True for a joined-list name that no source passage prints."""
+    return _looks_like_concatenated_plural(name) and not _attested_in_source(
+        name, source_texts
+    )
+
+
 def mapping_canonical_id(mapping: MentionMapping) -> str | None:
     """Return the mapped entity id from a Stage B mapping.
 
@@ -100,11 +121,17 @@ def _unique_join(*sequences: tuple[str, ...] | list[str]) -> tuple[str, ...]:
     return tuple(seen)
 
 
-def _merge_entity(prior: CanonicalEntity, incoming: CanonicalEntity) -> CanonicalEntity:
+def _merge_entity(
+    prior: CanonicalEntity,
+    incoming: CanonicalEntity,
+    source_texts: Sequence[str] = (),
+) -> CanonicalEntity:
     """Merge two canonical entities with the same entity id.
 
-    Takes prior and incoming :class:`CanonicalEntity` records. Returns one
-    merged entity. Never collapses a role entity into an institution entity.
+    Takes prior and incoming :class:`CanonicalEntity` records, and optional
+    source passages. Returns one merged entity. Never collapses a role entity
+    into an institution entity. A fuller name replaces the prior name unless
+    it looks like a joined list that no source passage prints.
     """
     if _role_institution_conflict(prior, incoming):
         # Keep the prior name. Only attach new mention and chunk ids.
@@ -143,7 +170,7 @@ def _merge_entity(prior: CanonicalEntity, incoming: CanonicalEntity) -> Canonica
     if (
         incoming.canonical_name
         and incoming.canonical_name != prior.canonical_name
-        and not _looks_like_concatenated_plural(incoming.canonical_name)
+        and not _is_synthetic_plural(incoming.canonical_name, source_texts)
     ):
         canonical_name = incoming.canonical_name
         preserved_prior_name = prior.canonical_name
@@ -246,6 +273,7 @@ def update_memory(
     entities: list[CanonicalEntity],
     *,
     after_chunk_id: str,
+    source_texts: Sequence[str] = (),
 ) -> IdentityMemory:
     """Return updated identity memory after processing one chunk.
 
@@ -254,20 +282,21 @@ def update_memory(
 
     Merges entities by ``entity_id`` in caller list order. Keeps role and
     institution entities separate. Skips synthetic concatenated plural names.
+    A name that appears verbatim in one of *source_texts* is never skipped.
     Attaches mapped mention ids from *mappings*. Unresolved mappings never
     create entities. The memory version is idempotent for the same inputs.
     """
     by_id: dict[str, CanonicalEntity] = {e.entity_id: e for e in memory.entities}
 
     for ent in entities:
-        if _looks_like_concatenated_plural(ent.canonical_name):
-            # Skip synthetic plural list names.
+        if _is_synthetic_plural(ent.canonical_name, source_texts):
+            # Skip synthetic plural list names that no source passage prints.
             continue
         prior = by_id.get(ent.entity_id)
         if prior is None:
             by_id[ent.entity_id] = ent
             continue
-        by_id[ent.entity_id] = _merge_entity(prior, ent)
+        by_id[ent.entity_id] = _merge_entity(prior, ent, source_texts)
 
     _associate_mappings(by_id, mappings)
 
@@ -366,6 +395,54 @@ def normalize_concept(
     return None
 
 
+def _matching_aliases(known: Any, surface: str) -> list[str]:
+    """Return up to three printed aliases of a candidate that fit a surface."""
+    from rsrs.linkkg.name_match import acronym_key, similarity
+
+    out: list[str] = []
+    akey = acronym_key(surface)
+    for alias in known.entity.aliases:
+        if akey and acronym_key(alias) == akey:
+            out.append(alias)
+        elif not akey and similarity(surface, alias) >= 0.5:
+            out.append(alias)
+    return out[:3]
+
+
+def _candidate_payload(known: Any, surface: str) -> dict:
+    return {
+        "id": known.entity.entity_id,
+        "name": known.entity.canonical_name,
+        "aliases": _matching_aliases(known, surface),
+        "evidence": known.evidence,
+    }
+
+
+def _parse_model_decisions(raw: Any) -> dict[str, dict]:
+    """Return ``{mention_id: decision dict}`` from a Stage B model answer.
+
+    The answer holds ``decisions``, each with ``mention_id`` and ``choice``.
+    A malformed item is ignored, so its mention ends up unresolved.
+    """
+    if not isinstance(raw, Mapping):
+        return {}
+    items = raw.get("decisions")
+    if not isinstance(items, list):
+        return {}
+    out: dict[str, dict] = {}
+    for item in items:
+        if isinstance(item, Mapping) and item.get("mention_id"):
+            out[str(item["mention_id"])] = dict(item)
+    return out
+
+
+def _confidence(value: Any, default: float = 0.7) -> float:
+    try:
+        return max(0.0, min(1.0, float(value)))
+    except (TypeError, ValueError):
+        return default
+
+
 def map_category_stream(
     *,
     document_id: str,
@@ -380,14 +457,18 @@ def map_category_stream(
     caller: Any,
     model: str,
     reasoning_effort: str,
-    administrative_levels: Sequence[str],
-    source_language: str,
-    output_language: str,
-    project_context_fingerprint: str,
-    locale_fingerprint: str,
-    ontology_fingerprint: str,
-    input_table_version: str,
+    administrative_levels: Sequence[str] = (),
+    source_language: str = "",
+    output_language: str = "",
+    project_context_fingerprint: str = "",
+    locale_fingerprint: str = "",
+    ontology_fingerprint: str = "",
+    input_table_version: str = "",
     debug: bool = False,
+    country_registry: Sequence[CanonicalEntity] = (),
+    document_chunks: Sequence[Mapping[str, Any]] | None = None,
+    step_number: int | None = None,
+    stats: dict | None = None,
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """Map mentions for one document and one entity category.
 
@@ -395,25 +476,46 @@ def map_category_stream(
     Processes chunks in page, then character start, then chunk id order.
     Identity memory is created here and chains only inside this stream.
 
+    Code decides most mentions (see :mod:`rsrs.linkkg.stage_b_local`). Only
+    unclear mentions reach the model, and each gets a short candidate list
+    (about 5 entities) with the French sentence and heading. A mention the
+    model cannot place may ask for a registry search. Code then builds a
+    wider list (about 25) and asks once more. A chunk with no unclear mentions
+    makes no call.
+
+    ``country_registry`` holds entities from other documents of the same
+    country. ``document_chunks`` holds every chunk of this document (with
+    ``chunk_id`` and ``chunk_text``) so acronym definitions are found even in
+    chunks that have no mentions. ``stats``, when given, receives the counts
+    ``model_calls``, ``rule_decisions``, and ``model_decisions``.
+
     Returns mapping row dicts, memory row dicts, and optional debug rows.
     """
-    from rsrs.linkkg.pipeline import (
-        mapping_to_row,
-        memory_to_row,
-        parse_mappings_payload,
+    from rsrs.linkkg.name_match import (
+        build_acronym_index,
+        sentence_around,
+        type_bucket,
     )
+    from rsrs.linkkg.pipeline import mapping_to_row, memory_to_row
     from rsrs.linkkg.provenance import build_provenance
+    from rsrs.linkkg.stage_b_local import (
+        DECISION_EXISTING,
+        DECISION_NEW,
+        DECISION_UNRESOLVED,
+        FALLBACK_SIZE,
+        SOURCE_MODEL,
+        Decision,
+        Known,
+        NeedsModel,
+        Registry,
+        StreamContext,
+        classify_mention,
+        make_new_entity,
+        touch_entity,
+    )
 
+    counts = {"model_calls": 0, "rule_decisions": 0, "model_decisions": 0}
     mode = category_mode(entity_category)
-    ontology_entities = [
-        {
-            "entity_sub_category": r.entity_sub_category,
-            "entity": r.entity,
-            "optional_labels": r.optional_labels,
-            "optional_definition": r.optional_definition,
-        }
-        for r in ontology.rows_for_category(entity_category)
-    ]
     memory = IdentityMemory(
         country=country,
         document_id=document_id,
@@ -427,6 +529,38 @@ def map_category_stream(
         entities=(),
         after_chunk_id=None,
     )
+    all_chunks = list(document_chunks) if document_chunks is not None else [
+        {"chunk_id": cid, "chunk_text": (meta or {}).get("chunk_text") or ""}
+        for cid, meta in chunk_meta.items()
+    ]
+    index = build_acronym_index((str(c["chunk_id"]), str(c.get("chunk_text") or "")) for c in all_chunks)
+    source_texts = [str(c.get("chunk_text") or "") for c in all_chunks]
+
+    def make_provenance(chunk_id: str) -> Provenance:
+        return build_provenance(
+            prompt_id=prompt_id,
+            prompt_fingerprint=prompt_fingerprint,
+            project_context_fingerprint=project_context_fingerprint,
+            locale_fingerprint=locale_fingerprint,
+            model=model,
+            reasoning_effort=reasoning_effort,
+            ontology_fingerprint=ontology_fingerprint,
+            predicate_fingerprint="",
+            input_table_version=input_table_version,
+            memory_version=memory.version or None,
+        )
+
+    ctx = StreamContext(
+        country=country,
+        document_id=document_id,
+        entity_category=entity_category,
+        ontology=ontology,
+        acronyms=index,
+        make_provenance=make_provenance,
+        mode=mode,
+    )
+    evidence: dict[str, str] = {}
+
     chunk_ids = sorted(
         mentions_by_chunk.keys(),
         key=lambda cid: (
@@ -442,105 +576,196 @@ def map_category_stream(
     mapping_rows: list[dict] = []
     memory_rows: list[dict] = []
     debug_rows: list[dict] = []
+
     for chunk_id in chunk_ids:
         chunk_mentions = list(mentions_by_chunk[chunk_id])
         meta = chunk_meta.get(chunk_id) or {}
-        mentions_payload = []
-        for m in chunk_mentions:
-            mentions_payload.append(
-                {
-                    "mention_id": m["mention_id"],
-                    "surface_text": m["surface_text"],
-                    "char_start": m["char_start"],
-                    "char_end": m["char_end"],
-                    "entity_category": m["entity_category"],
-                    "entity_sub_category": m["entity_sub_category"],
-                    "processing_mode": m["processing_mode"],
-                    "mention_kind": m.get("mention_kind") or "",
-                    "description": m.get("description") or "",
-                    "confidence": m.get("confidence"),
-                    "candidate_concept_id": m.get("candidate_concept_id"),
-                }
-            )
-        memory_payload = {
-            "version": memory.version,
-            "entities": [asdict(e) for e in memory.entities],
-            "after_chunk_id": memory.after_chunk_id,
-        }
-        user_payload = {
-            "chunk_id": chunk_id,
-            "document_id": document_id,
-            "country": meta.get("country") or country,
-            "chunk_text": meta.get("chunk_text") or "",
-            "entity_category": entity_category,
-            "processing_mode": mode,
-            "mentions": mentions_payload,
-            "identity_memory": memory_payload,
-            "ontology_entities": ontology_entities,
-            "administrative_levels": list(administrative_levels),
-            "source_language": source_language,
-            "output_language": output_language,
-        }
-        defaults = build_provenance(
-            prompt_id=prompt_id,
-            prompt_fingerprint=prompt_fingerprint,
-            project_context_fingerprint=project_context_fingerprint,
-            locale_fingerprint=locale_fingerprint,
-            model=model,
-            reasoning_effort=reasoning_effort,
-            ontology_fingerprint=ontology_fingerprint,
-            predicate_fingerprint="",
-            input_table_version=input_table_version,
-            memory_version=memory.version or None,
+        chunk_text = meta.get("chunk_text") or ""
+        heading = str(meta.get("section_heading") or meta.get("heading") or "")
+
+        in_memory = {e.entity_id for e in memory.entities}
+        registry = Registry(
+            [Known.of(e, evidence.get(e.entity_id, "")) for e in country_registry if e.entity_id not in in_memory]
+            + [Known.of(e, evidence.get(e.entity_id, "")) for e in memory.entities]
         )
-        raw = caller.complete_json(
-            prompt_rendered,
-            json.dumps(user_payload, ensure_ascii=False),
-            model=model,
-            reasoning_effort=reasoning_effort,
-        )
-        if debug:
-            debug_rows.append(
-                {
-                    "chunk_id": chunk_id,
-                    "document_id": document_id,
-                    "entity_category": entity_category,
-                    "prompt_id": prompt_id,
-                    "mentions": mentions_payload,
-                    "identity_memory": memory_payload,
-                    "raw_response": raw,
-                }
-            )
-        mappings, entities = parse_mappings_payload(
-            raw,
-            defaults=defaults,
-            memory_version=memory.version or "",
-        )
-        if mode in ("controlled", "hybrid"):
-            by_mid = {m["mention_id"]: m for m in chunk_mentions}
-            fixed_mappings = []
-            for mp in mappings:
-                if mp.status == "mapped" and mp.canonical_entity_id:
-                    fixed_mappings.append(mp)
-                    continue
-                surface = (by_mid.get(mp.mention_id) or {}).get("surface_text") or ""
-                concept_id = normalize_concept(
-                    surface, ontology=ontology, category=entity_category
+
+        decisions: dict[str, Decision] = {}
+        pending: list[NeedsModel] = []
+
+        def remember(decision: Decision, mention: Mapping[str, Any]) -> None:
+            ent = decision.entity
+            if ent is not None:
+                registry.add(Known.of(ent, evidence.get(ent.entity_id, "")))
+                evidence.setdefault(
+                    ent.entity_id,
+                    sentence_around(chunk_text, int(mention["char_start"]), int(mention["char_end"]), limit=200),
                 )
-                if concept_id:
-                    fixed_mappings.append(
-                        replace(
-                            mp,
-                            status="mapped",
-                            canonical_entity_id=concept_id,
-                        )
+            decisions[decision.mention_id] = decision
+
+        for m in chunk_mentions:
+            outcome = classify_mention(m, ctx, registry, chunk_id)
+            if isinstance(outcome, NeedsModel):
+                pending.append(outcome)
+            else:
+                counts["rule_decisions"] += 1
+                remember(outcome, m)
+
+        def ask(items: list[NeedsModel], *, registry_search: bool) -> dict[str, dict]:
+            mention_payload = []
+            for item in items:
+                m = item.mention
+                mention_payload.append(
+                    {
+                        "mention_id": m["mention_id"],
+                        "surface_text": m["surface_text"],
+                        "type": m.get("ontology_entity") or m.get("entity_sub_category") or "",
+                        "sentence": sentence_around(chunk_text, int(m["char_start"]), int(m["char_end"])),
+                        "why_unclear": item.reason,
+                        "candidates": [_candidate_payload(k, str(m["surface_text"])) for k in item.candidates],
+                    }
+                )
+            user_payload = {
+                "chunk_id": chunk_id,
+                "heading": heading,
+                "entity_category": entity_category,
+                "registry_search": registry_search,
+                "mentions": mention_payload,
+            }
+            if hasattr(caller, "set_context"):
+                caller.set_context(
+                    stage="B",
+                    step_number=step_number,
+                    selection_fingerprint=ontology_fingerprint,
+                    memory_version=memory.version,
+                    document_id=document_id,
+                    chunk_id=chunk_id,
+                    entity_category=entity_category,
+                )
+            counts["model_calls"] += 1
+            raw = caller.complete_json(
+                prompt_rendered,
+                json.dumps(user_payload, ensure_ascii=False),
+                model=model,
+                reasoning_effort=reasoning_effort,
+            )
+            if debug:
+                debug_rows.append(
+                    {
+                        "chunk_id": chunk_id,
+                        "document_id": document_id,
+                        "entity_category": entity_category,
+                        "prompt_id": prompt_id,
+                        "request": user_payload,
+                        "identity_memory_version": memory.version,
+                        "raw_response": raw,
+                    }
+                )
+            return _parse_model_decisions(raw)
+
+        def apply_choice(item: NeedsModel, choice: dict | None) -> bool:
+            """Apply a model choice. Return True when it asks for a registry search."""
+            m = item.mention
+            mid = str(m["mention_id"])
+            kind = str((choice or {}).get("choice") or "unresolved").strip().lower()
+            conf = _confidence((choice or {}).get("confidence"))
+            why = str((choice or {}).get("evidence_basis") or kind)
+            if kind == "search_registry":
+                return True
+            if kind == "existing":
+                offered = {k.entity.entity_id: k for k in item.candidates}
+                known = offered.get(str((choice or {}).get("entity_id") or ""))
+                if known is not None:
+                    d = Decision(
+                        mid, "mapped", DECISION_EXISTING, SOURCE_MODEL, why,
+                        entity_id=known.entity.entity_id, confidence=conf,
+                        touch=touch_entity(known, chunk_id, str(m["surface_text"])),
                     )
-                else:
-                    fixed_mappings.append(mp)
-            mappings = fixed_mappings
+                    counts["model_decisions"] += 1
+                    remember(d, m)
+                    return False
+            if kind == "new":
+                from rsrs.linkkg.name_match import (
+                    is_acronym_like,
+                    is_generic_phrase,
+                    split_name_and_acronym,
+                )
+
+                proposed = str((choice or {}).get("canonical_name") or m["surface_text"]).strip()
+                proposed, _acr = split_name_and_acronym(proposed)
+                ok = (
+                    proposed
+                    and not is_acronym_like(proposed)
+                    and not is_generic_phrase(proposed)
+                    and _attested_in_source(proposed, [chunk_text, str(m["surface_text"])])
+                )
+                if ok:
+                    ent = make_new_entity(m, proposed, ctx, chunk_id, extra_aliases=(str(m["surface_text"]),))
+                    known = registry.by_id.get(ent.entity_id)
+                    d = Decision(
+                        mid, "mapped",
+                        DECISION_EXISTING if known else DECISION_NEW,
+                        SOURCE_MODEL, why, entity_id=ent.entity_id, confidence=conf,
+                        entity=None if known else ent,
+                        touch=touch_entity(known, chunk_id, str(m["surface_text"])) if known else None,
+                    )
+                    counts["model_decisions"] += 1
+                    remember(d, m)
+                    return False
+            d = Decision(mid, "unresolved", DECISION_UNRESOLVED, SOURCE_MODEL, why if choice else "model_omitted", confidence=0.0)
+            counts["model_decisions"] += 1
+            decisions[mid] = d
+            return False
+
+        if pending:
+            answers = ask(pending, registry_search=False)
+            retry: list[NeedsModel] = []
+            for item in pending:
+                wants_search = apply_choice(item, answers.get(str(item.mention["mention_id"])))
+                if wants_search:
+                    m = item.mention
+                    bucket = type_bucket(
+                        str(m.get("entity_category") or entity_category),
+                        str(m.get("entity_sub_category") or ""),
+                    )
+                    wide = [k for _s, k in registry.similar(str(m["surface_text"]), bucket, limit=FALLBACK_SIZE)]
+                    retry.append(NeedsModel(m, wide, "registry_search"))
+            if retry:
+                answers = ask(retry, registry_search=True)
+                for item in retry:
+                    choice = answers.get(str(item.mention["mention_id"]))
+                    if apply_choice(item, choice):
+                        mid = str(item.mention["mention_id"])
+                        decisions[mid] = Decision(
+                            mid, "unresolved", DECISION_UNRESOLVED, SOURCE_MODEL,
+                            "registry_search_found_nothing", confidence=0.0,
+                        )
+                        counts["model_decisions"] += 1
+
+        mappings: list[MentionMapping] = []
+        entities: list[CanonicalEntity] = []
+        provenance = make_provenance(chunk_id)
+        for m in chunk_mentions:
+            d = decisions[str(m["mention_id"])]
+            if d.entity is not None:
+                entities.append(d.entity)
+            if d.touch is not None:
+                entities.append(d.touch)
+            mappings.append(
+                MentionMapping(
+                    mention_id=d.mention_id,
+                    status=d.status,  # type: ignore[arg-type]
+                    confidence=d.confidence,
+                    evidence_basis=d.evidence,
+                    memory_version=memory.version or "",
+                    provenance=provenance,
+                    canonical_entity_id=d.entity_id if d.status == "mapped" else None,
+                    decision_kind=d.kind,
+                    decision_source=d.source,
+                )
+            )
 
         memory = update_memory(
-            memory, mappings, entities, after_chunk_id=chunk_id
+            memory, mappings, entities, after_chunk_id=chunk_id, source_texts=source_texts
         )
         for mp in mappings:
             mapping_rows.append(
@@ -552,4 +777,6 @@ def map_category_stream(
                 )
             )
         memory_rows.append(memory_to_row(memory))
+    if stats is not None:
+        stats.update(counts)
     return mapping_rows, memory_rows, debug_rows

@@ -1,5 +1,6 @@
-spec_version: "2.2-draft"
-section_id: "2.1"
+yaml_format_version: "3.0-nov2026"
+section_id: "3.1"
+step_number: 2
 title: "School Infrastructure Institutional Framework"
 
 section_question: >
@@ -157,7 +158,8 @@ sub_sections:
         order: 1
         purpose: >
           Identify the legal, regulatory, and policy instruments that define
-          national-level school infrastructure responsibilities.
+          national-level school infrastructure responsibilities and how
+          responsibilities are assigned across levels of government.
         paragraph_writing_instructions:
           - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
           - Name the law, decree, order, policy, strategy, ministry organization text, or national program when the source title is available.
@@ -171,6 +173,10 @@ sub_sections:
 
       - id: central_actor_mandates
         order: 2
+        retrieval:
+          graph_expansion:
+            enabled: true
+            max_hops: 1
         purpose: >
           Explain which national or central government institutions or bodies
           have formal school infrastructure mandates and what responsibilities
@@ -234,6 +240,10 @@ sub_sections:
     paragraphs:
       - id: regional_intermediate_mandates
         order: 1
+        retrieval:
+          graph_expansion:
+            enabled: true
+            max_hops: 1
         purpose: >
           Explain formal school infrastructure mandates assigned to regional or
           intermediate-level institutions or bodies and their coordination with
@@ -249,9 +259,14 @@ sub_sections:
           - Which regional or intermediate-level institutions or bodies have formal school infrastructure mandates?
           - What school infrastructure responsibilities related to planning, prioritization, implementation, oversight, construction, and maintenance are assigned to regional or intermediate-level institutions or bodies?
           - How are regional or intermediate-level institutions or bodies expected to coordinate with local governments on school infrastructure?
+          - How are responsibilities divided between general-purpose regional governments and decentralized education authorities?
 
       - id: local_school_mandates
         order: 2
+        retrieval:
+          graph_expansion:
+            enabled: true
+            max_hops: 1
         purpose: >
           Explain school infrastructure responsibilities assigned to local
           governments, schools, and school-level management bodies.
@@ -265,6 +280,7 @@ sub_sections:
         paragraph_questions:
           - What school infrastructure responsibilities are assigned to local governments?
           - What school infrastructure responsibilities are assigned directly to schools or school-level management bodies?
+          - How are capital works and major maintenance responsibilities distinguished from routine facility care and maintenance?
 
 
   - id: infrastructure_cycle_roles
@@ -302,8 +318,26 @@ sub_sections:
           weight: 1
 
     paragraphs:
-      - id: planning_phase_roles
+      - id: school_infrastructure_management_overview
         order: 1
+        purpose: >
+          Identify the key institutions and units responsible for overall school
+          infrastructure management, and explain how they depend on and support
+          one another across the school infrastructure cycle.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name the institutions and units that hold overall responsibility for school infrastructure management across planning, design, construction, and operation and maintenance.
+          - Describe interdependencies and shared responsibilities only when the legal or policy source supports them.
+          - Do not repeat the detail of each phase; the phase paragraphs that follow cover it.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - Which key institutions and units are responsible for overall school infrastructure management?
+          - How do these institutions and units depend on or support one another across the planning, design, construction, and operation and maintenance phases?
+
+      - id: planning_phase_roles
+        order: 2
         purpose: >
           Explain which institutions are involved in the planning phase and
           what planning activities they are responsible for.
@@ -319,7 +353,7 @@ sub_sections:
           - What planning activities are those institutions responsible for?
 
       - id: design_phase_roles
-        order: 2
+        order: 3
         purpose: >
           Explain which institutions are involved in the design phase and what
           design-related activities they are responsible for.
@@ -335,7 +369,7 @@ sub_sections:
           - What design-related activities are those institutions responsible for?
 
       - id: construction_phase_roles
-        order: 3
+        order: 4
         purpose: >
           Explain which institutions are involved in the construction phase and
           what construction-related activities they are responsible for.
@@ -351,7 +385,7 @@ sub_sections:
           - What construction-related activities are those institutions responsible for?
 
       - id: operation_maintenance_phase_roles
-        order: 4
+        order: 5
         purpose: >
           Explain which institutions are involved in operation and maintenance
           and what activities they are responsible for.
@@ -368,6 +402,10 @@ sub_sections:
     tables:
       - id: education_actor_mandates_table
         order: 1
+        retrieval:
+          graph_expansion:
+            enabled: true
+            max_hops: 1
         position: after_paragraph:operation_maintenance_phase_roles
         include_sub_sections:
           - national_central_mandates

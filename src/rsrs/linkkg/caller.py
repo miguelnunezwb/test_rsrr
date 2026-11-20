@@ -184,6 +184,27 @@ class ServingCaller:
     ) -> dict:
         """Call the serving endpoint and return a parsed JSON object.
 
+        Same as :meth:`complete_raw`, then parses the text. A 429 rate limit
+        or empty model reply waits and retries. Other errors raise at once.
+        """
+        raw = self.complete_raw(
+            system, user, model=model, reasoning_effort=reasoning_effort
+        )
+        return _parse_json_content(raw.text)
+
+    def complete_raw(
+        self,
+        system: str,
+        user: str,
+        *,
+        model: str,
+        reasoning_effort: str,
+    ):
+        """Call the serving endpoint and return the raw answer.
+
+        Returns a :class:`rsrs.linkkg.responses.RawResult` with the text, the
+        token usage when the endpoint reports it, and the elapsed seconds.
+
         Databricks/OpenAI require the word ``json`` in the messages when
         ``response_format`` is ``json_object``. Stage B system prompts already
         mention JSON, but some endpoints still reject unless the user message
@@ -192,6 +213,8 @@ class ServingCaller:
         A 429 rate limit or empty model reply waits and retries.
         Other errors raise at once.
         """
+        from rsrs.linkkg.responses import RawResult
+
         system_text = system or ""
         user_text = (user or "").rstrip()
         if "json" not in user_text.lower():
@@ -215,10 +238,27 @@ class ServingCaller:
         attempts = RATE_LIMIT_RETRIES + 1
         last_exc: Exception | None = None
         for attempt in range(1, attempts + 1):
+            started = time.monotonic()
             try:
                 response = self._client.chat.completions.create(**kwargs)
                 content = response.choices[0].message.content or ""
-                return _parse_json_content(content)
+                text = _message_content_to_text(content)
+                if not text.strip():
+                    raise ValueError(
+                        "Model returned empty content; expected a JSON object"
+                    )
+                usage_obj = getattr(response, "usage", None)
+                usage = {
+                    "prompt_tokens": getattr(usage_obj, "prompt_tokens", None),
+                    "completion_tokens": getattr(usage_obj, "completion_tokens", None),
+                }
+                if not isinstance(usage["prompt_tokens"], (int, type(None))):
+                    usage = {}
+                return RawResult(
+                    text=text,
+                    usage=usage,
+                    elapsed_seconds=time.monotonic() - started,
+                )
             except Exception as exc:
                 last_exc = exc
                 if not _is_retryable_model_error(exc) or attempt >= attempts:
@@ -320,7 +360,9 @@ def _resolve_serving_credentials(
 _SAFE_ENDPOINT_RE = re.compile(r"^[A-Za-z0-9._\-]+$")
 
 
-def build_ai_query_expr(model_endpoint: str, prompt_col: str) -> str:
+def build_ai_query_expr(
+    model_endpoint: str, prompt_col: str, *, fail_on_error: bool = True
+) -> str:
     """Return a Spark SQL ``ai_query`` expression string.
 
     Matches the notebook 05 shape: endpoint name, prompt column, and
@@ -328,6 +370,12 @@ def build_ai_query_expr(model_endpoint: str, prompt_col: str) -> str:
 
     Takes a Foundation Model endpoint id and a DataFrame column name that
     holds the full prompt text. Returns an expression for ``F.expr(...)``.
+
+    With ``fail_on_error=False`` the expression adds ``failOnError => false``.
+    A failed row then returns a struct instead of stopping the whole query.
+    Databricks names the struct fields ``response`` and ``errorStatus`` on some
+    runtimes, and ``result`` and ``errorMessage`` on others.
+    :func:`pick_struct_field` finds the name that is present.
     """
     endpoint = (model_endpoint or "").strip()
     col = (prompt_col or "").strip()
@@ -335,10 +383,24 @@ def build_ai_query_expr(model_endpoint: str, prompt_col: str) -> str:
         raise ValueError(f"Invalid model_endpoint for ai_query: {model_endpoint!r}")
     if not col or not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", col):
         raise ValueError(f"Invalid prompt_col for ai_query: {prompt_col!r}")
+    suffix = "" if fail_on_error else ", failOnError => false"
     return (
         f"ai_query('{endpoint}', {col}, "
-        "responseFormat => '{\"type\":\"json_object\"}')"
+        "responseFormat => '{\"type\":\"json_object\"}'" + suffix + ")"
     )
+
+
+def pick_struct_field(field_names: Any, candidates: tuple[str, ...]) -> str:
+    """Return the first candidate name found in ``field_names``.
+
+    Takes the field names of a Spark struct and the names to look for, in order
+    of preference. Raises ``ValueError`` when none is present.
+    """
+    names = list(field_names)
+    for name in candidates:
+        if name in names:
+            return name
+    raise ValueError(f"None of {list(candidates)} found in struct fields {names}")
 
 
 def run_ai_query_json_column(
@@ -347,15 +409,32 @@ def run_ai_query_json_column(
     prompt_col: str,
     *,
     output_col: str = "model_json",
-    expr_builder: Callable[[str, str], str] = build_ai_query_expr,
+    error_col: str = "model_error",
+    fail_on_error: bool = True,
+    expr_builder: Callable[..., str] = build_ai_query_expr,
 ) -> Any:
     """Add an ``ai_query`` JSON column to a Spark DataFrame.
 
     Notebooks call this when ``STEP1_AUTHORING_ONLY`` is False. Unit tests
     may pass a custom ``expr_builder``. Requires an active Spark session and
     PySpark DataFrame.
+
+    With ``fail_on_error=False``, one bad row does not stop the query. The
+    result has ``output_col`` (the answer text, null on error) and
+    ``error_col`` (the error text, null on success).
     """
     from pyspark.sql import functions as F
 
-    expr = expr_builder(model_endpoint, prompt_col)
-    return df.withColumn(output_col, F.expr(expr))
+    if fail_on_error:
+        expr = expr_builder(model_endpoint, prompt_col)
+        return df.withColumn(output_col, F.expr(expr))
+    expr = expr_builder(model_endpoint, prompt_col, fail_on_error=False)
+    with_result = df.withColumn("_ai_result", F.expr(expr))
+    struct_names = with_result.schema["_ai_result"].dataType.fieldNames()
+    response_field = pick_struct_field(struct_names, ("response", "result"))
+    error_field = pick_struct_field(struct_names, ("errorStatus", "errorMessage"))
+    return (
+        with_result.withColumn(output_col, F.col(f"_ai_result.{response_field}"))
+        .withColumn(error_col, F.col(f"_ai_result.{error_field}"))
+        .drop("_ai_result")
+    )

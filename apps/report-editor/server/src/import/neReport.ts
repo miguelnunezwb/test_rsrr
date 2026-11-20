@@ -49,15 +49,14 @@ type CitationArt = {
 };
 
 const SECTIONS = [
-  { stem: "2_1_v2", fs: "2_1", order: 1 },
-  { stem: "2_2_v2", fs: "2_2", order: 2 },
+  { stem: "3_1", fs: "3_1", order: 1 },
+  { stem: "3_2", fs: "3_2", order: 2 },
 ] as const;
 
 function readJson<T>(filePath: string, label: string): T {
   if (!fs.existsSync(filePath)) {
     throw new Error(
-      `Missing ${label}: ${filePath}. Export it from Databricks with:\n` +
-        `  databricks workspace export "<workspace silver path>/${path.basename(filePath)}" --file "${filePath}" --format AUTO`,
+      `Missing ${label}: ${filePath}. Download the reporting run folder from gold_artifacts/reporting/.`,
     );
   }
   return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
@@ -79,7 +78,11 @@ export function importNigerReport(country = "NE"): { reportId: string } {
 
   resetReportData();
   const reportId = country;
-  const specVersion = edits["2_1"].artifact_version || "2.2-draft";
+  const firstSpec = loadYaml(SECTIONS[0].stem);
+  const specVersion =
+    firstSpec.yaml_format_version ||
+    edits[SECTIONS[0].fs].artifact_version ||
+    "3.0-nov2026";
   db.prepare(
     `INSERT INTO reports (id, country_code, title, spec_version) VALUES (?, ?, ?, ?)`,
   ).run(reportId, country, "Niger School Infrastructure Report", specVersion);
@@ -255,6 +258,6 @@ export function reportExists(country = "NE"): boolean {
 
 export function maybeImport(country = "NE"): void {
   if (reportExists(country)) return;
-  console.log(`Importing ${country} report from ${path.relative(REPO_ROOT, silverPath("editing", country, "2_1"))}`);
+  console.log(`Importing ${country} report from ${path.relative(REPO_ROOT, silverPath("editing", country, "3_1"))}`);
   importNigerReport(country);
 }

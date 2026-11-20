@@ -58,6 +58,8 @@ class Mention:
     provenance: Provenance
     administrative_level: Optional[str] = None
     candidate_concept_id: Optional[str] = None
+    # The ontology type the model chose (the ``entity`` column of the ontology).
+    ontology_entity: str = ""
 
 
 @dataclass(frozen=True)
@@ -74,6 +76,10 @@ class MentionMapping:
     memory_version: str
     provenance: Provenance
     canonical_entity_id: Optional[str] = None
+    # existing_entity, new_entity, or unresolved.
+    decision_kind: str = ""
+    # rule when code decided, model when a model call decided.
+    decision_source: str = ""
 
 
 @dataclass(frozen=True)
@@ -193,6 +199,10 @@ class StageARequest:
     """Inputs prepared for a Stage A NER structured call.
 
     Bundles prompt id, chunk context, user payload, and provenance.
+    One request covers a pack of adjacent chunks from one document.
+    ``chunk_ids`` lists the pack's chunk ids in order. ``passages`` holds
+    one ``{"chunk_id", "chunk_text"}`` dict per chunk, in the same order.
+    ``chunk_id`` is the first chunk id of the pack.
     """
 
     prompt_id: str
@@ -203,3 +213,10 @@ class StageARequest:
     user_payload: dict
     provenance: Provenance
     allowed_sub_categories: tuple[str, ...] = field(default_factory=tuple)
+    # Writing step used to filter the ontology rows. None means no step filter.
+    step_number: Optional[int] = None
+    # Fingerprint of the exact ontology rows offered in this request.
+    selection_fingerprint: str = ""
+    # Ordered chunk ids and passages of the pack this request covers.
+    chunk_ids: tuple[str, ...] = field(default_factory=tuple)
+    passages: tuple[dict, ...] = field(default_factory=tuple)

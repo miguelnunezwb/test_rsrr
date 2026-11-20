@@ -10,10 +10,10 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://adb-7405607887819432.12.azuredatabricks.net
+      host: https://adb-8552758251265347.7.azuredatabricks.net
 
   ## Optionally, there could be 'staging' or 'prod' targets here.
   #
   # prod:
   #   workspace:
-  #     host: https://adb-7405607887819432.12.azuredatabricks.net
+  #     host: https://adb-8552758251265347.7.azuredatabricks.net

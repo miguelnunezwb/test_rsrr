@@ -1,0 +1,685 @@
+yaml_format_version: "3.0-nov2026"
+section_id: "4.1"
+step_number: 3
+title: "Construction Environment — Regulatory Framework"
+
+section_question: >
+  Which laws, decrees, technical codes, and standards govern school
+  infrastructure in the country, how have they evolved, and what gaps and
+  reform opportunities exist?
+
+scope:
+  include:
+    - national, regional, and municipal laws and decrees governing planning,
+      land use, building permits, accessibility, fire safety, environmental
+      protection, drainage and stormwater, and inspection or maintenance regimes
+    - technical building codes and structural standards including seismic, wind,
+      and flood provisions
+    - national design guidelines or standards specific to schools, covering space
+      standards, daylighting, ventilation, acoustics, and sanitation
+    - accessibility and fire-egress standards
+    - standards for materials and testing
+    - school-specific applicability, exemptions, or requirements stated in any
+      legal or technical instrument
+    - hazard-specific provisions and school emergency protocols in legislation or codes
+    - school importance factor (occupancy or risk category) in structural codes
+    - standard school designs or prototype plans issued by any level of government
+    - coverage of existing buildings (assessment, rehabilitation, retrofitting) in codes
+    - history of building code revisions and their implications for school construction periods
+    - gaps identified in laws, codes, and standards
+    - opportunities and recommendations for strengthening the regulatory framework
+  exclude:
+    - institutional mandates, roles, and responsibilities of organizations
+      (covered in section 3.1)
+    - education policies, sector plans, and government programs for school
+      infrastructure (covered in section 3.2)
+    - construction practices, building typologies, and procurement arrangements
+      (covered in sections 4.2 and 4.3)
+    - individual office-holders, position titles, and personnel
+    - general urban planning or housing regulation with no specific applicability
+      to school or education facilities
+
+key_definitions:
+  - term: "School infrastructure"
+    definition: >
+      School infrastructure means the physical assets and systems that support
+      education facilities, including school buildings, classrooms, school
+      sites, land, utilities, water and sanitation facilities, accessibility,
+      safety systems, equipment fixed to facilities, standard school designs,
+      construction works, rehabilitation works, repairs, maintenance, operation,
+      and the planning, financing, procurement, monitoring, supervision, and
+      oversight connected to those physical facilities.
+  - term: "Legal instrument"
+    definition: >
+      A legal instrument is a formally enacted text that creates binding rules.
+      It includes a national law or code, an executive decree, a ministerial
+      or interministerial order, a municipal code or by-law, or the equivalent
+      in the source language, or any other regulatory text issued under a legal
+      delegation. An instrument is cited by its official title, number, and date.
+  - term: "Technical code or standard"
+    definition: >
+      A technical code or standard is a document that specifies minimum
+      technical requirements for the design, construction, materials, or
+      performance of buildings. It includes structural codes, loading standards,
+      fire-egress standards, accessibility standards, school design guidelines,
+      and material testing standards. A technical code may be given mandatory
+      force by a legal instrument, or it may be voluntary.
+  - term: "Applicability to school infrastructure"
+    definition: >
+      Applicability is the extent to which a legal instrument or technical code
+      applies to school buildings, education facilities, or school sites.
+      Applicability may be general (covering all buildings), specific (naming
+      schools or public buildings), or conditional (applying only where a
+      threshold such as occupancy or height is met). Applicability is taken
+      only from the instrument itself or from an authoritative source that
+      interprets it; it is not inferred.
+  - term: "Regulatory gap"
+    definition: >
+      A regulatory gap is a topic, hazard type, building life-cycle phase, or
+      school-specific requirement that the available legal instruments and
+      technical codes do not address, address inadequately, or address in a
+      way that is inconsistent across levels of government. A gap is stated
+      only when a source identifies it or when the absence of a provision is
+      confirmed from the text of the instrument itself.
+  - term: "Level of government"
+    definition: >
+      Level of government refers to the tier of public authority that issues
+      or enforces a legal or technical instrument. Levels include national
+      (central government and line ministries), regional or provincial
+      (intermediate authorities), and local or municipal (communes and urban
+      authorities).
+  - term: "Existing building intervention"
+    definition: >
+      An existing building intervention is an action applied to a building
+      already in use. It includes renovation (non-structural improvements),
+      rehabilitation (restoring function or condition), structural retrofitting
+      (upgrading structural performance to meet current code or hazard
+      requirements), and change of use (converting a building to a new function
+      such as a school). Whether a code covers existing buildings is stated only
+      when the instrument or a primary source confirms it.
+  - term: "Natural hazard provision"
+    definition: >
+      A natural hazard provision is a clause, article, or annex in a legal or
+      technical instrument that sets requirements related to seismic, wind,
+      flood, heat, or landslide hazards. This includes load combinations, design
+      spectra, inundation levels, wind speed maps, and evacuation or emergency
+      protocol requirements. A provision is recorded only when the source text
+      confirms it.
+  - term: "Importance factor"
+    definition: >
+      An importance factor (also called occupancy category or risk category) is
+      a code multiplier that raises the design load or performance target for
+      buildings whose failure would have serious social consequences. Schools and
+      other high-occupancy public buildings are often assigned a higher importance
+      factor such as Occupancy Category III or IV in IBC-derived codes. The
+      factor is recorded only when the structural code states it.
+  - term: "Standard school design"
+    definition: >
+      A standard school design (also called a prototype or template design) is a
+      pre-approved architectural and structural plan issued by a government body
+      for repeated use in school construction. Standard designs specify
+      dimensions, materials, structural systems, and sometimes equipment. Their
+      period of use, issuing body, and geographic coverage are recorded only when
+      a primary source confirms them.
+  - term: "Planning phase"
+    definition: >
+      Planning is the foundational phase of the school infrastructure project
+      cycle in which needs assessment, school mapping, demographic demand
+      projections, enrollment pressure, existing deficits, facility condition,
+      utilization, site selection, hazard exposure, financial capacity,
+      prioritization criteria, resource allocation, strategies, investment plans,
+      and intervention programs are developed to guide future school building,
+      rehabilitation, maintenance, and facility investment decisions.
+  - term: "Design phase"
+    definition: >
+      Design is the phase in which physical and technical specifications for
+      school buildings and facilities are prepared. It includes engineering and
+      geotechnical studies, architectural and engineering designs, standard school
+      plans, prototype designs, building codes, national standards, safety
+      requirements, accessibility, environmental and climate resilience measures,
+      natural hazard protection, cost implications, technical review, and
+      compliance approval before construction or rehabilitation.
+  - term: "Construction phase"
+    definition: >
+      Construction is the implementation phase in which school buildings,
+      classrooms, facilities, and rehabilitation works are procured, built,
+      supervised, inspected, quality assured, accepted, and handed over. It
+      includes bidding, contractor selection, works mobilization, site
+      supervision, technical control, quality assurance, fraud and corruption
+      controls, accountability, completion certification, and transfer to the
+      project owner or facility operator.
+  - term: "Operation and maintenance phase"
+    definition: >
+      Operation and maintenance covers the day-to-day physical use, management,
+      safety, utilities, environmental controls, health and safety compliance,
+      preventive maintenance, corrective maintenance, recurrent upkeep,
+      non-structural repairs, maintenance financing, preservation of building
+      condition and functionality, protection of capital investment, and
+      reduction of long-term facility costs after completion and handover.
+
+sub_sections:
+  - id: laws_and_decrees
+    order: 1
+    output_heading: false
+    sub_section_question: >
+      Which laws and decrees apply to school infrastructure in the country, what
+      do they require, and what are the main gaps?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Legal instrument"
+      - "Applicability to school infrastructure"
+      - "Regulatory gap"
+      - "Level of government"
+      - "Existing building intervention"
+      - "Natural hazard provision"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: legal
+          source_types: [legislation, regulation]
+          weight: 3
+        - name: technical
+          source_types: [standards_norms, technical_specification]
+          weight: 2
+        - name: context
+          source_types: [diagnostic_assessment, project_donor_document]
+          weight: 1
+
+    paragraphs:
+      - id: legal_instruments_overview
+        order: 1
+        purpose: >
+          Identify the main laws and decrees governing school infrastructure,
+          state which level of government issues each, and note whether each
+          instrument covers only new construction or also renovation, retrofitting,
+          and change of use.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name each instrument by its official title, number, and date.
+          - State the level of government that issued the instrument (national, regional, or local).
+          - Note which topic areas the instrument covers among land-use planning, building
+            permits, accessibility, fire safety, environmental requirements, drainage, and
+            inspection or maintenance regimes.
+          - Do not infer coverage or applicability not stated in the source text.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the relevant laws and decrees for planning, design, construction,
+            and maintenance of school infrastructure in the country?
+          - Which level of government issues each instrument, and does it cover only
+            new construction or also renovation, retrofitting, and change of use?
+
+      - id: school_applicability_and_hazards
+        order: 2
+        purpose: >
+          Explain the specific applicability of each law or decree to school
+          infrastructure and whether any instrument addresses natural hazards
+          or school emergency protocols.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - State whether applicability is general (all buildings), specific to schools
+            or public buildings, or conditional on a threshold.
+          - Report any hazard-specific provisions for seismic, flood, wind, heat, or
+            landslide hazards only when the source text confirms them.
+          - Report school emergency protocol requirements only when confirmed in the source.
+          - Do not infer applicability or hazard provisions not stated in the source.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What is the applicability of each identified law or decree to school
+            infrastructure, and what specific requirements does it set for school buildings?
+          - Do any laws or decrees address natural hazards (seismic, flood, wind, heat,
+            landslide) or school emergency protocols?
+
+      - id: legal_gaps
+        order: 3
+        purpose: >
+          Summarize the main gaps in the identified laws and decrees as they relate
+          to school infrastructure safety and resilience.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - State gaps only when a source identifies them or when the absence of a
+            provision is confirmed from the instrument text.
+          - Group gaps by theme where the evidence supports it, for example hazard
+            integration, inspection regimes, school-specific provisions, or coverage
+            of existing buildings.
+          - Do not propose reforms in this paragraph; that belongs in the
+            regulatory_strengthening_opportunities paragraph.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the main gaps in the identified laws and decrees as they relate
+            to school infrastructure?
+          - Which gaps most affect the safety and resilience of school buildings?
+
+    tables:
+      - id: laws_decrees_table
+        order: 1
+        position: after_paragraph:legal_gaps
+        include_sub_sections:
+          - laws_and_decrees
+        title: "Laws and Decrees Governing School Infrastructure"
+        table_question: >
+          Which laws and decrees apply to school infrastructure in the country, what
+          does each require, what is its applicability to schools, what are the
+          main gaps, and which school infrastructure phases does it cover?
+        row_definition: >
+          One row is one named legal instrument (law, decree, order, or municipal
+          code) confirmed in the retrieved sources. Do not create a row for an
+          institution, an office-holder, or an unnamed general reference. A single
+          instrument that covers multiple topics gets one row, with topics listed
+          as bullets inside that row.
+        columns:
+          - id: instrument_name
+            label: "Laws and Decrees"
+            content: >
+              The official title, number, and date of the legal instrument in
+              the source language.
+          - id: summary
+            label: "Summary"
+            content: >
+              A short description of what the instrument regulates, drawn from
+              the source text.
+          - id: applicability
+            label: "Applicability"
+            content: >
+              Whether the instrument applies to all buildings, public buildings,
+              or schools specifically, as stated in the source.
+          - id: gaps
+            label: "Gaps"
+            content: >
+              Gaps in the instrument as identified in the sources. Write "N/A"
+              if no gap is identified in the sources.
+          - id: si_phase
+            label: "School Infrastructure Phase"
+            content: >
+              The school infrastructure phase or phases that the instrument
+              covers: Planning, Design, Construction, Operation and maintenance.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per named legal instrument found in the usable facts.
+          - Do not create a row for an institution, a body, or an individual office-holder.
+          - Keep instrument titles in the source language.
+          - Do not infer information that is not stated in the source.
+          - Use direct source-language quotes or truncated excerpts for the summary
+            and applicability columns.
+          - Use source_document and source_location for inline citations.
+          - Order rows from most recent to oldest where the year is known.
+
+  - id: technical_codes_and_standards
+    order: 2
+    output_heading: false
+    sub_section_question: >
+      Which technical codes and standards apply to school infrastructure in
+      the country, do they cover hazards and existing buildings, and what are
+      the main gaps?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Technical code or standard"
+      - "Applicability to school infrastructure"
+      - "Regulatory gap"
+      - "Natural hazard provision"
+      - "Importance factor"
+      - "Existing building intervention"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: legal
+          source_types: [legislation, regulation]
+          weight: 3
+        - name: technical
+          source_types: [standards_norms, technical_specification]
+          weight: 2
+        - name: context
+          source_types: [diagnostic_assessment, project_donor_document]
+          weight: 1
+
+    paragraphs:
+      - id: technical_codes_overview
+        order: 1
+        purpose: >
+          Identify the main technical codes and standards that apply to school
+          infrastructure, state their issuing body and edition, and note whether
+          compliance is mandatory or voluntary.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name each code or standard by its official title and edition or date.
+          - Note the issuing body and state whether compliance is legally mandatory
+            (citing the instrument that gives it mandatory force) or voluntary.
+          - Cover structural design, loading, accessibility, fire egress, school-specific
+            architecture, and materials testing where the evidence supports each topic.
+          - Do not infer mandatory status or issuing body from general context.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the relevant technical codes and standards for planning, design,
+            construction, and maintenance of school infrastructure in the country?
+          - Is compliance with each technical code mandatory or voluntary, and which
+            legal instrument gives it mandatory force?
+
+      - id: school_design_standards_and_importance
+        order: 2
+        purpose: >
+          Explain whether a school-specific design standard or guideline exists,
+          whether it is mandatory, and whether structural codes assign schools a
+          higher importance factor or include hazard-specific provisions.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - State whether a school-specific design standard (space standards, classroom
+            size, daylighting, ventilation, acoustics, sanitation) exists and who issued it.
+          - Report the importance factor or occupancy or risk category assigned to schools
+            in structural codes only when the code states it explicitly.
+          - Report hazard-specific provisions (seismic, wind, flood, heat) in structural
+            codes only when confirmed in the source.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - Is there a school-specific design standard or guideline issued by the
+            education authority in the country, and is it mandatory?
+          - Do the structural codes include hazard-specific provisions, and do they
+            treat schools as essential or high-occupancy facilities with a higher
+            importance factor?
+
+      - id: existing_buildings_and_code_gaps
+        order: 3
+        purpose: >
+          Explain whether the codes cover existing buildings and identify the main
+          gaps in the technical codes and standards.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - State whether codes cover structural assessment, rehabilitation, and
+            retrofitting of existing buildings, or only new construction.
+          - Identify gaps only when a source states them or when the absence of a
+            provision is confirmed from the code text.
+          - Group gaps by theme where the evidence supports it.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What is the applicability of the identified technical codes and standards
+            to school infrastructure, and what specific requirements do they set?
+          - Do the codes cover existing buildings (assessment, rehabilitation,
+            retrofitting) or only new construction?
+          - What are the main gaps in the identified technical codes and standards?
+
+    tables:
+      - id: technical_codes_table
+        order: 1
+        position: after_paragraph:existing_buildings_and_code_gaps
+        include_sub_sections:
+          - technical_codes_and_standards
+        title: "Technical Codes and Standards for School Infrastructure"
+        table_question: >
+          Which technical codes and standards apply to school infrastructure in
+          the country, what does each require, what is its applicability, what hazards
+          does it cover, and is compliance mandatory or voluntary?
+        row_definition: >
+          One row is one named technical code or standard confirmed in the
+          retrieved sources. Do not create a row for an institution, a legal
+          instrument, or an unnamed general reference.
+        columns:
+          - id: code_name
+            label: "Technical Code / Standard (name, edition/date)"
+            content: >
+              The official title and edition or date of the code or standard
+              in the source language.
+          - id: summary
+            label: "Summary"
+            content: >
+              A short description of what the code regulates, drawn from the
+              source text.
+          - id: applicability
+            label: "Applicability"
+            content: >
+              Whether the code applies to all buildings, public buildings, or
+              schools specifically, as stated in the source.
+          - id: gaps
+            label: "Gaps"
+            content: >
+              Gaps in the code as identified in the sources. Write "N/A" if no
+              gap is identified in the sources.
+          - id: si_phase
+            label: "School Infrastructure Phase"
+            content: >
+              The school infrastructure phase the code covers: Planning, Design,
+              Construction, Operation and maintenance.
+          - id: hazard_coverage
+            label: "Hazard Coverage"
+            content: >
+              The hazard domain the code addresses such as Structural,
+              Accessibility and Inclusive Safety, Fire and Life Safety,
+              Multi-hazard, or Planning and Design. Write "N/A" if not applicable.
+          - id: hazard_type
+            label: "Hazard Type"
+            content: >
+              The specific hazard type addressed, chosen from the fixed list:
+              Seismic, Wind, Flood, Heat, Landslide, Fire, Structural,
+              Inclusive Safety, Planning and Design, or Multi-hazard.
+              Write "N/A" if not applicable.
+          - id: mandatory_voluntary
+            label: "Mandatory / Voluntary"
+            content: >
+              Whether compliance is mandatory, citing the legal instrument that
+              makes it so, or voluntary.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per named technical code or standard found in the usable facts.
+          - Do not create a row for a legal instrument or an institution.
+          - Keep code titles in the source language.
+          - Do not infer information that is not stated in the source.
+          - Use only the fixed hazard type categories listed in the Hazard Type
+            column definition; do not create new categories.
+          - Use source_document and source_location for inline citations.
+
+  - id: code_evolution
+    order: 3
+    output_heading: false
+    sub_section_question: >
+      How have building codes evolved in the country, and what standard school
+      designs have been used?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Legal instrument"
+      - "Technical code or standard"
+      - "Standard school design"
+      - "Natural hazard provision"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: legal
+          source_types: [legislation, regulation]
+          weight: 3
+        - name: technical
+          source_types: [standards_norms, technical_specification]
+          weight: 2
+        - name: context
+          source_types: [diagnostic_assessment, technical_report, project_donor_document]
+          weight: 1
+
+    paragraphs:
+      - id: code_timeline
+        order: 1
+        purpose: >
+          Describe when the main building codes and seismic, wind, and flood
+          provisions were first introduced or substantially updated.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Give the year each code was first issued and each major revision,
+            citing a source for every date.
+          - Note which hazard provisions (seismic, wind, flood) were introduced
+            or updated in each revision.
+          - Link each code period to construction-year bands in the school baseline
+            where the evidence supports that link.
+          - Mark the implication for school performance as an inference with
+            "(inference)" unless a source states it directly.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - When were the main building codes and the seismic, wind, and flood
+            provisions first introduced or substantially updated in the country?
+          - What are the implications of each code period for the structural
+            performance of school buildings constructed in that period?
+
+      - id: standard_school_designs
+        order: 2
+        purpose: >
+          Identify whether standard school designs or prototype plans have been
+          used, in which periods and regions, and what structural system they specify.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name each standard design, its issuing body, the period of use, the regions
+            or settings it was applied in, and the structural system it specifies.
+          - Cite a source for every claim about a standard design.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - Which standard school designs or prototypes have been used for school
+            construction in the country, in which periods and regions?
+          - What structural system and construction period does each standard design represent?
+
+    tables:
+      - id: code_evolution_table
+        order: 1
+        position: after_paragraph:standard_school_designs
+        include_sub_sections:
+          - code_evolution
+        title: "Building Code and Standard School Design Timeline"
+        table_question: >
+          What building codes and standard school designs have been used in the
+          country, in which periods, and what do they imply for school structural performance?
+        row_definition: >
+          One row is one code period or one named standard school design confirmed
+          in the retrieved sources. Do not create a row for an institution or an
+          individual office-holder.
+        columns:
+          - id: period
+            label: "Period"
+            content: >
+              The year range the code or design was in force or in use, as stated
+              in the source.
+          - id: code_or_design
+            label: "Code or standard design"
+            content: >
+              The name of the building code, standard, or prototype school design.
+          - id: key_provisions
+            label: "Key provisions introduced or changed"
+            content: >
+              A short description of the main provisions or features, drawn from
+              the source text.
+          - id: implication
+            label: "Implication for school performance"
+            content: >
+              The implication for how school buildings from that period are likely
+              to perform. Always label this cell "(inference)" unless a source
+              states the implication directly. Write "N/A" if no implication is
+              stated or inferable from the source.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per code period or named standard design confirmed in
+            the usable facts.
+          - Cite a source for every date and code entry.
+          - Always label implication cells "(inference)" unless the source states
+            the implication directly.
+          - Do not create a row for an institution or office-holder.
+          - Use source_document and source_location for inline citations.
+          - Order rows from earliest to most recent period.
+
+  - id: regulatory_opportunities
+    order: 4
+    output_heading: false
+    sub_section_question: >
+      What are the main opportunities for strengthening the regulatory framework
+      for school infrastructure in the country?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Regulatory gap"
+      - "Level of government"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: legal
+          source_types: [legislation, regulation]
+          weight: 3
+        - name: technical
+          source_types: [standards_norms, technical_specification]
+          weight: 2
+        - name: context
+          source_types: [diagnostic_assessment, project_donor_document]
+          weight: 1
+
+    paragraphs:
+      - id: regulatory_strengthening_opportunities
+        order: 1
+        purpose: >
+          Identify opportunities to strengthen the regulatory framework based only
+          on the gaps found in the laws and decrees, technical codes, and code
+          evolution evidence. Group them by theme and name the institution that
+          would need to act for each one.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Base opportunities only on gaps already stated in the laws_and_decrees
+            and technical_codes_and_standards evidence; do not propose reforms
+            that lack a supporting gap in the evidence.
+          - Group opportunities by theme, for example hazard integration, coverage
+            of existing buildings, school-specific provisions, enforcement capacity,
+            or alignment between levels of government.
+          - Name the institution that would need to act for each opportunity, drawing
+            on the Step 2 institutional framework where available.
+          - Classify each opportunity as short, medium, or long term with a one-line reason.
+          - Benchmark against international practice only where a retrieved source
+            cites the benchmark; do not assert a benchmark that is not in the evidence.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What are the main gaps in the identified laws, decrees, and technical
+            codes that most affect the safety and resilience of school buildings?
+          - Which gaps are most feasible to close in the short, medium, and long term,
+            and which institutions would need to lead each reform?
+
+narrative:
+  organization: sub_sections
+  relationship_to_tables: >
+    Use tables to list legal instruments, technical codes, and code periods with
+    their applicability, gaps, and hazard coverage. Narrative paragraphs should
+    synthesize the most important patterns and gaps rather than repeat each table row.
+  paragraph_rules:
+    - Cite legal instruments by official title, number, and date.
+    - Do not infer legal applicability, hazard provisions, or code coverage.
+    - Label inferences about code implications for school performance as "(inference)".
+    - Report mandatory or voluntary status only when a source states it.

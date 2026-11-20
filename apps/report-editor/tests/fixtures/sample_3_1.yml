@@ -1,5 +1,6 @@
-spec_version: "2.2-draft"
-section_id: "2.1"
+yaml_format_version: "3.0-nov2026"
+section_id: "3.1"
+step_number: 2
 title: "School Infrastructure Institutional Framework"
 sub_sections:
   - id: national_central_mandates

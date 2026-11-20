@@ -16,7 +16,8 @@ export type SpecSubSection = {
 export type SectionSpec = {
   section_id: string;
   title: string;
-  spec_version?: string;
+  yaml_format_version?: string;
+  step_number?: number;
   sub_sections?: SpecSubSection[];
 };
 
@@ -135,7 +136,7 @@ export function buildEditArtifact(opts: {
     });
   }
   return {
-    artifact_version: opts.spec.spec_version || "2.2-draft",
+    artifact_version: opts.spec.yaml_format_version || "3.0-nov2026",
     country: opts.country,
     section_id: opts.spec.section_id,
     section_title: opts.spec.title,

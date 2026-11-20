@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from linkkg_fakes import CountingCaller
 from rsrs.linkkg.consolidate import consolidate_cross_document
 from rsrs.linkkg.ontology import Ontology, OntologyRow, load_ontology
 from rsrs.linkkg.provenance import build_provenance, concept_entity_id
@@ -330,51 +331,6 @@ def test_consolidate_acronym_and_explicit_identity() -> None:
     assert linked[0].entity_id == "x1"
 
 
-class _FakeStageBCaller:
-    """Record chunk ids and return one mapped entity per call."""
-
-    def __init__(self) -> None:
-        self.chunk_ids: list[str] = []
-        self.memory_versions: list[str] = []
-
-    def complete_json(self, system, user, *, model, reasoning_effort):
-        import json
-
-        payload = json.loads(user)
-        chunk_id = payload["chunk_id"]
-        category = payload["entity_category"]
-        self.chunk_ids.append(chunk_id)
-        self.memory_versions.append(
-            str((payload.get("identity_memory") or {}).get("version") or "")
-        )
-        mention = payload["mentions"][0]
-        entity_id = f"{category}::{chunk_id}"
-        return {
-            "mappings": [
-                {
-                    "mention_id": mention["mention_id"],
-                    "status": "mapped",
-                    "canonical_entity_id": entity_id,
-                    "confidence": 0.9,
-                    "evidence_basis": "exact_name",
-                }
-            ],
-            "entities": [
-                {
-                    "entity_id": entity_id,
-                    "canonical_name": mention["surface_text"],
-                    "entity_category": category,
-                    "entity_sub_category": mention["entity_sub_category"],
-                    "processing_mode": mention["processing_mode"],
-                    "node_origin": "extracted_instance",
-                    "status": "provisional",
-                    "source_mention_ids": [mention["mention_id"]],
-                    "source_chunk_ids": [chunk_id],
-                }
-            ],
-        }
-
-
 def _mention_row(
     mention_id: str,
     surface: str,
@@ -394,6 +350,7 @@ def _mention_row(
         "description": "",
         "confidence": 0.9,
         "candidate_concept_id": None,
+        "ontology_entity": "Ministry",
         "chunk_id": chunk_id,
     }
 
@@ -425,8 +382,8 @@ def test_map_category_stream_keeps_chunk_order_and_isolates_memory() -> None:
             "document_id": "doc-b",
         },
     }
-    caller_a = _FakeStageBCaller()
-    caller_b = _FakeStageBCaller()
+    caller_a = CountingCaller()
+    caller_b = CountingCaller()
     shared_kwargs = dict(
         ontology=ontology,
         prompt_rendered="return json",
@@ -448,10 +405,20 @@ def test_map_category_stream_keeps_chunk_order_and_isolates_memory() -> None:
         entity_category=cat_a,
         mentions_by_chunk={
             "c-late": [
-                _mention_row("m-late", "MEN", category=cat_a, chunk_id="c-late")
+                _mention_row(
+                    "m-late",
+                    "Ministère de la Promotion de la Femme",
+                    category=cat_a,
+                    chunk_id="c-late",
+                )
             ],
             "c-early": [
-                _mention_row("m-early", "MEP", category=cat_a, chunk_id="c-early")
+                _mention_row(
+                    "m-early",
+                    "Ministère de l'Éducation nationale",
+                    category=cat_a,
+                    chunk_id="c-early",
+                )
             ],
         },
         chunk_meta=chunk_meta,
@@ -466,7 +433,10 @@ def test_map_category_stream_keeps_chunk_order_and_isolates_memory() -> None:
         mentions_by_chunk={
             "c-other": [
                 _mention_row(
-                    "m-other", "Arrêté", category=cat_b, chunk_id="c-other"
+                    "m-other",
+                    "Arrêté portant création du comité",
+                    category=cat_b,
+                    chunk_id="c-other",
                 )
             ],
         },
@@ -476,9 +446,14 @@ def test_map_category_stream_keeps_chunk_order_and_isolates_memory() -> None:
         **shared_kwargs,
     )
 
-    assert caller_a.chunk_ids == ["c-early", "c-late"]
-    assert caller_a.memory_versions[0] == ""
-    assert caller_a.memory_versions[1] != ""
+    # Full names with no similar entity are settled by rules: no model call.
+    assert caller_a.calls == 0
+    assert caller_b.calls == 0
+    assert [row["decision_source"] for row in map_a] == ["rule", "rule"]
+    assert [row["decision_kind"] for row in map_a] == ["new_entity", "new_entity"]
+    # Chunks run in page order, and memory chains from the early chunk.
+    assert [r["after_chunk_id"] for r in mem_a] == ["c-early", "c-late"]
+    assert mem_a[0]["memory_version"] != mem_a[1]["memory_version"]
     assert [row["chunk_id"] for row in map_a] == ["c-early", "c-late"]
     assert all(row["entity_category"] == cat_a for row in map_a)
     assert all(row["document_id"] == "doc-a" for row in map_a)

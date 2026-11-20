@@ -5,6 +5,7 @@ The index is a searchable catalog of document pages. Gold table
 writes do not update it. A triggered index needs an explicit sync.
 
 The helpers also check search rows for expected document ids.
+They also say whether gold holds the documents the probes need.
 They do not call Databricks. Unit tests run locally.
 """
 
@@ -76,6 +77,24 @@ def search_rows_have_document(
     if not want:
         return False
     return any(str(row.get("document_id") or "").strip() == want for row in rows)
+
+
+def gold_has_probe_documents(
+    gold_document_ids: Sequence[str],
+    *,
+    national_arrete_id: str = NE_NATIONAL_ARRETE_ID,
+    pacte_id: str = NE_PACTE_ID,
+) -> bool:
+    """Return True when gold holds the Niger documents the probes look for.
+
+    Takes the distinct document ids in the gold retrieval table. The
+    probes search for the Niger national arrete and the Pacte. A test
+    run that loaded only another country has neither, so the probes
+    could never pass. Returns False in that case, and the notebook
+    skips the probes instead of failing.
+    """
+    present = {str(item).strip() for item in gold_document_ids if str(item).strip()}
+    return national_arrete_id in present and pacte_id in present
 
 
 def assert_index_document_probes(

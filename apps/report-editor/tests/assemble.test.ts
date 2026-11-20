@@ -16,7 +16,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 describe("assemble", () => {
   it("maps yaml order to paragraphs and tables", () => {
     const spec = parseYaml(
-      fs.readFileSync(path.join(dir, "fixtures/sample_2_1.yml"), "utf8"),
+      fs.readFileSync(path.join(dir, "fixtures/sample_3_1.yml"), "utf8"),
     ) as SectionSpec;
     const edit = JSON.parse(
       fs.readFileSync(path.join(dir, "fixtures/sample_edit.json"), "utf8"),
@@ -39,7 +39,7 @@ describe("assemble", () => {
 
   it("exports the silver edit shape", () => {
     const spec = parseYaml(
-      fs.readFileSync(path.join(dir, "fixtures/sample_2_1.yml"), "utf8"),
+      fs.readFileSync(path.join(dir, "fixtures/sample_3_1.yml"), "utf8"),
     ) as SectionSpec;
     const paras = new Map([
       ["central_legal_instruments", "**One.**[^citation-001]"],
@@ -58,7 +58,7 @@ describe("assemble", () => {
         },
       ],
     });
-    expect(artifact.section_id).toBe("2.1");
+    expect(artifact.section_id).toBe("3.1");
     expect(artifact.used_citation_ids).toEqual(["citation-001", "citation-002"]);
     expect(artifact.sub_sections[0].paragraphs?.[1].paragraph_id).toBe(
       "central_actor_mandates",

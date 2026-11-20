@@ -11,6 +11,7 @@ pipe-delimited STRING values. Example: "e1|e2". Empty means no ids.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
 from rsrs.reporting.hierarchy import parent_by_child, walk_to_root
@@ -148,6 +149,117 @@ def _entity_by_id(
     return out
 
 
+@dataclass(frozen=True)
+class ParentIndex:
+    """Lookups for confirmed parents, built once for many seed chunks.
+
+    ``entities_by_chunk`` maps a chunk id to entity ids. ``parents`` maps a
+    child entity id to its confirmed ``part_of`` parent. ``entity_chunks``
+    maps an entity id to its source chunk ids.
+    """
+
+    entities_by_chunk: Mapping[str, list]
+    parents: Mapping[str, str]
+    entity_chunks: Mapping[str, list]
+
+
+def build_parent_index(
+    entities: Sequence[Mapping[str, Any]],
+    relationships: Sequence[Mapping[str, Any]],
+) -> ParentIndex:
+    """Build a :class:`ParentIndex` from gold_kg_* shaped rows."""
+    by_chunk: dict[str, list] = {}
+    entity_chunks: dict[str, list] = {}
+    for ent in entities:
+        eid = str(ent.get("entity_id") or "").strip()
+        if not eid or eid in entity_chunks:
+            continue
+        chunks = _source_chunk_ids(ent)
+        entity_chunks[eid] = chunks
+        for cid in chunks:
+            by_chunk.setdefault(cid, []).append(eid)
+    for cid in by_chunk:
+        by_chunk[cid].sort()
+    return ParentIndex(
+        entities_by_chunk=by_chunk,
+        parents=parent_by_child(relationships),
+        entity_chunks=entity_chunks,
+    )
+
+
+def confirmed_parent_chunk_ids_batch(
+    seed_chunks: Sequence[str],
+    index: ParentIndex,
+) -> dict[str, list[str]]:
+    """Return confirmed parent chunk ids for many seed chunks at once.
+
+    Takes seed chunk ids and a :class:`ParentIndex`. For each seed it finds
+    the entities on that chunk. When one has a confirmed ``part_of`` parent,
+    it returns that parent's source chunk ids, skipping the seed itself.
+    Seeds with no parent map to an empty list.
+    """
+    out: dict[str, list[str]] = {}
+    for raw in seed_chunks:
+        seed = str(raw or "").strip()
+        if not seed:
+            continue
+        found: list[str] = []
+        seen: set[str] = set()
+        for child in index.entities_by_chunk.get(seed, ()):
+            parent = index.parents.get(child)
+            if not parent:
+                continue
+            for cid in index.entity_chunks.get(parent, ()):
+                if cid and cid != seed and cid not in seen:
+                    seen.add(cid)
+                    found.append(cid)
+        found.sort()
+        out[seed] = found
+    return out
+
+
+def hierarchy_ids_for_chunks(
+    chunk_ids: Sequence[str],
+    index: ParentIndex,
+) -> dict[str, tuple[list[str], list[str]]]:
+    """Return ``(entity_ids, ancestor_entity_ids)`` for many chunks at once.
+
+    Uses one :class:`ParentIndex`, so the cost grows with the number of
+    chunks, not with chunks times entities. Entity ids come from the index.
+    Ancestors follow confirmed ``part_of`` edges only. Each entity's
+    ancestor path is walked once and reused. Raises
+    ``HierarchyCycleError`` when a ``part_of`` cycle exists, the same as
+    :func:`ancestor_entity_ids_for_entities`. Both lists are sorted.
+    """
+    path_cache: dict[str, list[str]] = {}
+
+    def _path(eid: str) -> list[str]:
+        if eid not in path_cache:
+            walk_to_root(eid, index.parents)  # raises on a cycle
+            path: list[str] = []
+            cur = eid
+            while True:
+                parent = index.parents.get(cur)
+                if not parent:
+                    break
+                path.append(parent)
+                cur = parent
+            path_cache[eid] = path
+        return path_cache[eid]
+
+    out: dict[str, tuple[list[str], list[str]]] = {}
+    for raw in chunk_ids:
+        cid = str(raw or "").strip()
+        if not cid:
+            continue
+        eids = sorted(set(index.entities_by_chunk.get(cid, ())))
+        ancestors: set[str] = set()
+        for eid in eids:
+            ancestors.update(_path(eid))
+        out[cid] = (eids, sorted(ancestors))
+    return out
+
+
 def confirmed_parent_chunk_ids(
     seed_chunk: str,
     entities: Sequence[Mapping[str, Any]],
@@ -159,31 +271,15 @@ def confirmed_parent_chunk_ids(
     rows. Finds entities on the seed chunk. When a part_of parent
     exists, returns that parent's source_chunk_ids. Skips the seed
     chunk itself. Empty when no confirmed parent exists.
+
+    This wraps :func:`confirmed_parent_chunk_ids_batch` for one seed. For
+    many seeds, build a :class:`ParentIndex` once and call the batch form.
     """
     seed = str(seed_chunk or "").strip()
     if not seed:
         return []
-    child_ids = entity_ids_for_chunk(seed, entities)
-    if not child_ids:
-        return []
-    parents = parent_by_child(relationships)
-    by_id = _entity_by_id(entities)
-    out: list[str] = []
-    seen: set[str] = set()
-    for child in child_ids:
-        parent = parents.get(child)
-        if not parent:
-            continue
-        parent_ent = by_id.get(parent)
-        if parent_ent is None:
-            continue
-        for cid in _source_chunk_ids(parent_ent):
-            if not cid or cid == seed or cid in seen:
-                continue
-            seen.add(cid)
-            out.append(cid)
-    out.sort()
-    return out
+    index = build_parent_index(entities, relationships)
+    return confirmed_parent_chunk_ids_batch([seed], index).get(seed, [])
 
 
 def _canonical_name(entity: Mapping[str, Any]) -> str:
@@ -198,6 +294,8 @@ def likely_parent_chunk_ids(
     seed_chunk_row: Mapping[str, Any],
     same_document_rows: Sequence[Mapping[str, Any]],
     entities: Sequence[Mapping[str, Any]],
+    *,
+    by_entity_names: bool = True,
 ) -> list[str]:
     """Return extra same-document chunk ids that look like a parent passage.
 
@@ -206,6 +304,9 @@ def likely_parent_chunk_ids(
     a child name. Returns extra chunk ids from the same document.
     Never invents a part_of row. Those hits are extra context only.
     They are not confirmed containment.
+
+    Set ``by_entity_names=False`` for a heading-only rule. That skips the
+    entity name comparison, which is the slow and noisy part.
     """
     seed = str(seed_chunk_row.get("chunk_id") or "").strip()
     if not seed:
@@ -241,6 +342,10 @@ def likely_parent_chunk_ids(
                 continue
             if seed_h.startswith(other_h) or other_h in seed_h:
                 _add(cid)
+
+    if not by_entity_names:
+        found.sort()
+        return found
 
     seed_entities = [
         ent

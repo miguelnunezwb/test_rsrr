@@ -125,6 +125,7 @@ All chunks should preserve useful provenance metadata, such as:
 - Select prompts by logical id from `assets/prompts/registry.yml`.
 - Shared instruction fragments live under `assets/prompts/shared/`.
 - Section YAML lives under `assets/specifications/sections/`.
+- Countries, sections, and knowledge graph mode live in `assets/specifications/retrieval_and_generation.yml`. Notebooks 08 through 11 load that file. Do not hard-code those lists or graph expansion flags in the notebooks.
 - Retired prompts and draft specs stay under `retired/` directories and are not auto-loaded.
 - Record prompt fingerprints for runs when the notebook already does so.
 

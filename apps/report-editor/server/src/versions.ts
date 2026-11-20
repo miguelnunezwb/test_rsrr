@@ -89,7 +89,7 @@ function collectEditTimestamps(country: string, sectionFs: string): string[] {
 
 export function readSilverRunStamp(country: string): string {
   const candidates: string[] = [];
-  for (const sectionFs of ["2_1", "2_2"]) {
+  for (const sectionFs of ["3_1", "3_2"]) {
     const file = silverRunPath(country, sectionFs);
     if (fs.existsSync(file)) {
       try {

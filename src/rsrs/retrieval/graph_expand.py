@@ -83,21 +83,51 @@ def _adjacency(
     return dict(adj)
 
 
-def walk_graph(
-    seed_chunk_ids: Iterable[str],
+@dataclass(frozen=True)
+class GraphIndex:
+    """Lookups built once from entities and relationships.
+
+    ``by_chunk`` maps a chunk id to entity ids. ``degrees`` counts edges for
+    each entity. ``adjacency`` lists the edges that touch each entity. Build
+    it once with :func:`build_graph_index` and reuse it for every
+    sub-section, so the rows are not scanned again for each walk.
+    """
+
+    by_chunk: Mapping[str, set]
+    degrees: Mapping[str, int]
+    adjacency: Mapping[str, list]
+    has_relationships: bool
+
+
+def build_graph_index(
     entities: Sequence[Mapping[str, Any]],
     relationships: Sequence[Mapping[str, Any]],
+) -> GraphIndex:
+    """Build a :class:`GraphIndex` from gold_kg_* shaped rows."""
+    return GraphIndex(
+        by_chunk=index_entities_by_chunk(entities),
+        degrees=_entity_degrees(relationships),
+        adjacency=_adjacency(relationships),
+        has_relationships=bool(relationships),
+    )
+
+
+def walk_graph_indexed(
+    seed_chunk_ids: Iterable[str],
+    index: GraphIndex,
     *,
-    max_hops: int = 2,
+    max_hops: int = 1,
     hub_degree_cap: int = 25,
     max_edges: int = 60,
 ) -> list[GraphEdge]:
     """Walk relationships outward from entities on the seed chunks.
 
-    Starts from entities whose source_chunk_ids intersect *seed_chunk_ids*.
-    Collects edges up to *max_hops*. Keeps edges that touch a hub entity
-    (degree above *hub_degree_cap*) but does not expand further through
-    that hub. Stops after *max_edges* unique relationships.
+    Same walk as :func:`walk_graph`, but it reads a prebuilt
+    :class:`GraphIndex`. Starts from entities whose source_chunk_ids
+    intersect *seed_chunk_ids*. Collects edges up to *max_hops*. Keeps edges
+    that touch a hub entity (degree above *hub_degree_cap*) but does not
+    expand further through that hub. Stops after *max_edges* unique
+    relationships.
 
     Returns edges ordered by hop, then relationship_id, then seed_chunk_id.
     """
@@ -105,12 +135,12 @@ def walk_graph(
         return []
 
     seeds = [str(c).strip() for c in seed_chunk_ids if str(c or "").strip()]
-    if not seeds or not relationships:
+    if not seeds or not index.has_relationships:
         return []
 
-    by_chunk = index_entities_by_chunk(entities)
-    degrees = _entity_degrees(relationships)
-    adj = _adjacency(relationships)
+    by_chunk = index.by_chunk
+    degrees = index.degrees
+    adj = index.adjacency
 
     # First seed chunk (stable order) that introduces each entity.
     seed_origin: dict[str, str] = {}
@@ -173,6 +203,32 @@ def walk_graph(
         key=lambda e: (e.hop, e.relationship_id, e.seed_chunk_id)
     )
     return collected
+
+
+def walk_graph(
+    seed_chunk_ids: Iterable[str],
+    entities: Sequence[Mapping[str, Any]],
+    relationships: Sequence[Mapping[str, Any]],
+    *,
+    max_hops: int = 2,
+    hub_degree_cap: int = 25,
+    max_edges: int = 60,
+) -> list[GraphEdge]:
+    """Walk relationships outward from entities on the seed chunks.
+
+    Builds a :class:`GraphIndex` for this one call, then calls
+    :func:`walk_graph_indexed`. Use ``build_graph_index`` once and
+    ``walk_graph_indexed`` when you walk many sub-sections.
+    """
+    if not relationships:
+        return []
+    return walk_graph_indexed(
+        seed_chunk_ids,
+        build_graph_index(entities, relationships),
+        max_hops=max_hops,
+        hub_degree_cap=hub_degree_cap,
+        max_edges=max_edges,
+    )
 
 
 def candidate_chunk_ids(

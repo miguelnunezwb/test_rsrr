@@ -1,0 +1,545 @@
+yaml_format_version: "3.0-nov2026"
+section_id: "5.1"
+step_number: 4
+title: "Financial Environment: Financing Investment System"
+
+section_question: >
+  How is school infrastructure financed in the country, and how do funds move
+  from approval to spending? How have budget allocations and actual spending
+  changed over time? What financing scenarios or gaps do the sources state?
+
+scope:
+  include:
+    - financing sources for school infrastructure, including the education sector
+      annual budget, central government transfers, and internal and external loans
+    - donor grants, pooled funds, community contributions, private
+      contributions, and public-private partnerships
+    - formal government funding mechanisms set up and run through the public
+      investment system
+    - whether a mechanism funds capital expenditure, operating expenditure, or both
+    - operating rules of each mechanism, such as eligible expenditures, access
+      conditions, priorities, implementation period, and reporting requirements
+    - emergency, humanitarian, and resilience financing for school infrastructure
+    - financial decision makers and administering entities that have a role in a
+      funding mechanism, an allocation decision, a transfer, or a spending report
+    - how responsibility for construction, maintenance, furniture, sanitation,
+      and school mapping is split between national and subnational authorities
+    - the chain of steps from eligibility to reporting, including project
+      submission, technical documents, prioritization, approval, allocation,
+      transfer, and the permitted spending period
+    - bottlenecks in information flow, project documents, decision making,
+      transfers, and technical or human capacity
+    - budget allocations for school infrastructure by funding source, level of
+      government, and expenditure category
+    - approved allocation, final execution, and unspent balance
+    - maintenance budgets, including amount, source, frequency, and activity types
+    - financing forecasts, costed targets, financing gaps, and scenarios that a
+      source states
+  exclude:
+    - general institutional mandates, roles, and responsibilities of
+      organizations (covered in section 3.1)
+    - education policies and sector plans, except where they state a financing
+      forecast, a costed target, or a financing gap (covered in section 3.2)
+    - construction costs per unit and procurement arrangements (covered in
+      section 4.3)
+    - inventories of named investment programs and their results (covered in
+      section 5.2)
+    - individual office-holders, position titles, and personnel
+    - scenarios, sensitivity ranges, asset counts, or financing mixes that the
+      writer would have to build rather than quote from a source
+
+key_definitions:
+  - term: "School infrastructure"
+    definition: >
+      School infrastructure means the physical assets and systems that support
+      education facilities, including school buildings, classrooms, school
+      sites, land, utilities, water and sanitation facilities, accessibility,
+      safety systems, equipment fixed to facilities, standard school designs,
+      construction works, rehabilitation works, repairs, maintenance, operation,
+      and the planning, financing, procurement, monitoring, supervision, and
+      oversight connected to those physical facilities.
+  - term: "Financing source"
+    definition: >
+      A financing source is where money for school infrastructure comes from.
+      Sources include the education sector annual budget, central government
+      transfers, internal and external loans, donor contributions, community
+      contributions, and private contributions. A source is recorded only when
+      a primary source names it. A source is not automatically a government
+      funding mechanism.
+  - term: "Funding mechanism"
+    definition: >
+      A funding mechanism is a formal financial option that the government sets
+      up and runs through its public investment system. A mechanism has rules
+      for who can apply, what it can pay for, and how funds are approved and
+      reported. A donor, NGO, community, or private contribution is not a
+      government funding mechanism unless a source says the government approves
+      and runs it. An external source can be treated as part of the regular
+      allocation only when it is government approved, under government
+      oversight, and predictable over time. Continuous funding over five years
+      or more is an example of predictable funding.
+  - term: "Flow of funds"
+    definition: >
+      The flow of funds is the path that money follows from a financing source
+      to the school or project that uses it. It includes eligibility, project
+      submission, technical documents, prioritization, approval, allocation,
+      transfer, spending, and reporting, and the actors who decide at each step.
+  - term: "Allocation versus execution"
+    definition: >
+      An allocation is the amount approved in a budget. Execution is the amount
+      actually spent. The unspent balance is the approved allocation minus the
+      final executed amount. The three amounts are kept separate. A gap between
+      allocation and execution is evidence about spending or implementation
+      capacity. It is not automatically a shortage of funds.
+  - term: "CapEx and OpEx"
+    definition: >
+      Capital expenditure (CapEx) is spending that builds, improves, or expands
+      school infrastructure. Operating expenditure (OpEx) is spending that keeps
+      infrastructure working, such as maintenance, utilities, and repairs.
+      Separate mechanisms can exist for each. The category is recorded only when
+      a primary source states it.
+  - term: "Decentralized transfer"
+    definition: >
+      A decentralized transfer is money that the central government sends to a
+      regional or local authority for school infrastructure. The source,
+      conditions, timing, and reporting rules of the transfer are recorded only
+      when a primary source states them.
+  - term: "Source-stated scenario"
+    definition: >
+      A source-stated scenario is a financing forecast, costed target, financing
+      gap, or hypothetical scenario that a source document already presents.
+      Each one is labeled as an approved commitment, a planned allocation, a
+      forecast, or a hypothetical scenario. The writer does not build new
+      scenarios.
+
+sub_sections:
+  - id: funding_sources_and_mechanisms
+    order: 1
+    output_heading: false
+    sub_section_question: >
+      Which financing sources and formal funding mechanisms support school
+      infrastructure in the country, and who administers each one?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Financing source"
+      - "Funding mechanism"
+      - "CapEx and OpEx"
+      - "Decentralized transfer"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: fiscal
+          source_types: [statistical_data, diagnostic_assessment, technical_report]
+          weight: 3
+        - name: planning
+          source_types: [strategic_plan, policy_strategy, project_donor_document]
+          weight: 2
+        - name: legal
+          source_types: [legislation, regulation, institutional_organization]
+          weight: 1
+
+    paragraphs:
+      # Paragraph 5.1.1
+      - id: financing_sources_and_mechanisms
+        order: 1
+        purpose: >
+          Identify the financing sources for school infrastructure, separate the
+          formal government funding mechanisms from other sources, and state
+          whether each mechanism pays for capital expenditure, operating
+          expenditure, or both. Say who administers each mechanism and which
+          level of government is responsible for construction, maintenance,
+          furniture, sanitation, and school mapping.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Funding mechanism key definition to separate a mechanism from a source.
+          - Name the main financing sources found, such as the education sector annual budget, central government transfers, loans, and donor contributions.
+          - Call something a funding mechanism only when a source shows it is run through the government public investment system.
+          - Say whether an external source is government approved, under oversight, and predictable, only when a source states it.
+          - Say whether each mechanism covers CapEx, OpEx, or both.
+          - Name the entity that administers each funding mechanism, and the level of government responsible for construction, maintenance, furniture, sanitation, and school mapping.
+          - When space is tight, keep sources, mechanisms, and CapEx or OpEx first, then administrators and responsibilities, then operating rules. The table holds the rest.
+          - Name an institution only for a role that a source documents in a mechanism or an allocation decision.
+          - Do not infer a mechanism, a CapEx or OpEx category, or a responsibility that the source does not state.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - Which financing sources fund school infrastructure, such as the sector budget, transfers, loans, donors, community, or private contributions?
+          - Which of these sources are formal government funding mechanisms in the public investment system?
+          - Is each external source government approved, under oversight, and predictable over time?
+          - Does each mechanism fund capital expenditure, operating expenditure, or both?
+          - What are each mechanism's eligible expenditures, access conditions, priorities, period, and reporting rules?
+          - Who administers each funding mechanism, and which level of government handles construction, maintenance, furniture, sanitation, and school mapping?
+
+    tables:
+      - id: financing_mechanisms_table
+        order: 1
+        position: after_paragraph:financing_sources_and_mechanisms
+        include_sub_sections:
+          - funding_sources_and_mechanisms
+        title: "Financing Sources and Mechanisms for School Infrastructure"
+        table_question: >
+          Which financing sources and funding mechanisms support school
+          infrastructure in the country? What is the legal basis of each, and who
+          administers it? What does it pay for, and what are its limits?
+        row_definition: >
+          One row is one named financing source or funding mechanism confirmed in
+          the retrieved sources. Do not create a row for an institution, an
+          individual office-holder or position title, or an unnamed general
+          reference. A source that is not a government funding mechanism stays
+          a row, and its mechanism cell says so.
+        columns:
+          - id: mechanism
+            label: "Mechanism or source"
+            content: >
+              The name of the financing source or funding mechanism in the
+              source language.
+          - id: financing_source
+            label: "Financing source"
+            content: >
+              Where the money comes from, such as the education sector budget,
+              central government transfer, loan, donor, community, or private
+              contribution, as stated in the source.
+          - id: legal_basis
+            label: "Legal or institutional basis"
+            content: >
+              The law, decree, agreement, or program document that sets up the
+              mechanism, as stated in the source. Write "N/A" if none is stated.
+          - id: administering_entity
+            label: "Administering and implementing entity"
+            content: >
+              The institution that administers the mechanism and the one that
+              carries out the spending, as stated in the source. Use the
+              institution's official name. Use the fact's surface name only
+              when the official name is missing.
+          - id: capex_opex
+            label: "CapEx / OpEx"
+            content: >
+              Whether the mechanism funds capital expenditure, operating
+              expenditure, or both, as stated in the source.
+          - id: expenditure_covered
+            label: "Expenditure covered"
+            content: >
+              The types of spending the mechanism pays for, such as
+              construction, rehabilitation, equipment, furniture, sanitation, or
+              maintenance, as stated in the source.
+          - id: operating_rules
+            label: "Operating rules"
+            content: >
+              Eligible expenditures, access conditions, priorities,
+              implementation period, and reporting requirements, as stated in
+              the source. Write "N/A" if none is stated.
+          - id: geographic_targeting
+            label: "Geographic targeting"
+            content: >
+              The regions, settings, or groups the mechanism targets, as stated
+              in the source. Write "N/A" if none is stated.
+          - id: limitations
+            label: "Known limitations"
+            content: >
+              Limitations of the mechanism that a source identifies. Write
+              "N/A" if none is stated.
+          - id: source_reference
+            label: "Source reference"
+            content: >
+              The document title and location of the law, decree, program
+              document, or report supporting the row.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per named financing source or funding mechanism found in the usable facts.
+          - Do not create a row for an institution, an individual office-holder, or a position title.
+          - Keep names in the source language.
+          - Keep source and mechanism apart. A donor, NGO, community, or private contribution is not a government funding mechanism unless a source says so.
+          - Keep CapEx and OpEx apart. Use "N/A" if the source does not say which one applies.
+          - Do not infer a funding mechanism, decision rule, or operating rule from the existence of a budget or program.
+          - Use direct source-language quotes or truncated excerpts from source_excerpt for the legal basis, expenditure covered, operating rules, and limitations columns.
+          - Use concise bullet fragments inside multi-item cells, separated with <br>.
+          - Truncate quotes only with contiguous source text and an ellipsis.
+          - Order rows from the formal government funding mechanisms to the other financing sources.
+          - Use source_document and source_location for the Source reference column and for inline citations.
+
+  - id: flow_of_funds
+    order: 2
+    output_heading: false
+    sub_section_question: >
+      How do funds for school infrastructure move from eligibility and approval
+      to transfer and reporting, and where do bottlenecks slow them down?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Flow of funds"
+      - "Funding mechanism"
+      - "Decentralized transfer"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: fiscal
+          source_types: [statistical_data, diagnostic_assessment, technical_report]
+          weight: 3
+        - name: planning
+          source_types: [strategic_plan, policy_strategy, project_donor_document]
+          weight: 2
+        - name: legal
+          source_types: [legislation, regulation, institutional_organization]
+          weight: 1
+
+    paragraphs:
+      # Paragraph 5.1.2
+      - id: flow_of_funds_and_bottlenecks
+        order: 1
+        purpose: >
+          Trace how funds move through each financing mechanism, from
+          eligibility and project submission to approval, allocation, transfer,
+          spending, and reporting. Name the decision makers at each stage.
+          Explain the documented bottlenecks that delay or block funds.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Flow of funds key definition to interpret the steps.
+          - Cover the steps in this order when the evidence supports them: eligibility, submission and technical documents, prioritization and approval, allocation and transfer, spending period, and reporting.
+          - Name the decision maker at each step. These are usually the finance, education, and public works ministries and the subnational implementers.
+          - Say how central and local mechanisms connect, only when a source describes the link.
+          - Report transfer delays, weak information flow, poor project or technical documents, slow or unclear decisions, and limited technical or human capacity, only when a source documents each one. Say where the problem sits, especially at subnational level.
+          - Keep transfer delays apart from the other causes.
+          - When space is tight, keep the decision chain first, then the bottlenecks.
+          - Do not infer a step, a decision maker, or a spending capacity problem that the source does not state.
+          - Attribute responsibilities to the institution or body, not to an individual office-holder.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What eligibility and access conditions apply, and how are projects submitted with technical documents?
+          - Who prioritizes and approves projects, and who allocates and transfers the funds?
+          - What time frame and reporting rules apply to spending?
+          - How do central and local funding mechanisms connect?
+          - Where do transfers or approvals get delayed?
+          - Do weak information flow, poor project documents, or limited technical capacity at subnational level hold back spending?
+
+  - id: budget_allocations_and_spending
+    order: 3
+    output_heading: false
+    sub_section_question: >
+      How have budget allocations and actual spending for school infrastructure
+      changed over time, by funding source, level of government, and type of
+      expenditure?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Financing source"
+      - "Allocation versus execution"
+      - "CapEx and OpEx"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: fiscal
+          source_types: [statistical_data, diagnostic_assessment, technical_report]
+          weight: 3
+        - name: planning
+          source_types: [strategic_plan, policy_strategy, project_donor_document]
+          weight: 2
+        - name: legal
+          source_types: [legislation, regulation, institutional_organization]
+          weight: 1
+
+    paragraphs:
+      # Paragraph 5.1.3
+      - id: allocations_and_spending
+        order: 1
+        purpose: >
+          Describe how budget allocations for school infrastructure have
+          changed over time by funding source, and how they split between new
+          and existing infrastructure. Compare the approved allocation with
+          the final amount spent and the unspent balance.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Allocation versus execution key definition to interpret the three amounts.
+          - Report allocations by funding source, not only the total education budget.
+          - Separate new infrastructure from existing infrastructure, meaning repair, rehabilitation, retrofit, operation, and maintenance.
+          - Treat maintenance on its own, with amount, source, frequency, and activity types funded when the source gives them.
+          - Include external funding in the trend only when its government approval, oversight, and predictability are documented. Label short or ad hoc funds as such.
+          - Give the approved allocation, the final executed amount, and the unspent balance as three separate figures, by level of government when the source allows.
+          - Read the gap as evidence about implementation capacity. Do not call it a funding shortage unless a source says so. Give only the reasons that the source supports, such as administrative bottlenecks, emergency reallocations, or weak subnational capacity.
+          - When space is tight, keep allocations by source and the three execution figures first. The table holds the rest.
+          - Prefer at least five years of evidence when it exists. Do not say that a longer period is required.
+          - Use a peer-country or subnational comparison only when a source makes it.
+          - Write "N/A" when the source does not separate school infrastructure from the wider education budget, or does not separate approved, executed, and remaining amounts.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are school infrastructure allocations by funding source over time, split between new and existing infrastructure?
+          - What is the maintenance budget, its source, how often it is paid, and what it covers?
+          - Is external funding in the trend government approved, under oversight, and predictable?
+          - What were the approved allocation, final execution, and unspent balance?
+          - How does execution differ by level of government?
+          - What do sources say explains the gap between allocation and spending?
+
+    tables:
+      - id: budget_spending_table
+        order: 1
+        position: after_paragraph:allocations_and_spending
+        include_sub_sections:
+          - budget_allocations_and_spending
+        title: "Budget Allocation and Spending for School Infrastructure"
+        table_question: >
+          What was allocated and spent for school infrastructure each year, by
+          funding source, level of government, and expenditure category, and
+          how much was left unspent?
+        row_definition: >
+          One row is one fiscal year or period for one funding source, one level
+          of government, and one expenditure category, as reported in a
+          retrieved source. Do not create a row for an institution, an
+          individual office-holder or position title, or an unnamed general
+          estimate. A source that reports several sources or
+          categories for the same year produces one row for each.
+        columns:
+          - id: year
+            label: "Year or period"
+            content: >
+              The fiscal year or period, as stated in the source.
+          - id: funding_source
+            label: "Funding source"
+            content: >
+              The financing source or mechanism, as stated in the source.
+          - id: government_level
+            label: "Level of government"
+            content: >
+              National, regional, local, or school level, as stated in the
+              source. Write "N/A" if not stated.
+          - id: expenditure_category
+            label: "Expenditure category"
+            content: >
+              New infrastructure, existing infrastructure, maintenance, or
+              operations, as stated in the source.
+          - id: approved_allocation
+            label: "Approved allocation (currency, price year)"
+            content: >
+              The approved amount in its original currency and price year as
+              stated in the source. Do not convert or adjust.
+          - id: final_execution
+            label: "Final execution (currency, price year)"
+            content: >
+              The amount actually spent in its original currency and price year
+              as stated in the source. Do not convert or adjust.
+          - id: unspent_balance
+            label: "Unspent balance"
+            content: >
+              The remaining or unspent amount as stated in the source. Write
+              "N/A" if the source does not give it.
+          - id: execution_rate
+            label: "Execution rate"
+            content: >
+              The share of the allocation that was spent, as stated in the
+              source. Write "N/A" if the source does not give it.
+          - id: source_date
+            label: "Source reference"
+            content: >
+              The document title, date, and location of the source that gives
+              the figures.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per fiscal year or period, funding source, level of government, and expenditure category found in the usable facts.
+          - Record every figure in its original currency and price year. Do not convert or adjust.
+          - Keep allocation and execution apart. Use "N/A" when a source gives only one of them.
+          - Do not compute an execution rate or an unspent balance that the source does not state.
+          - Do not combine short or ad hoc external funds with the regular budget without labeling them.
+          - Do not create a row for an institution, an individual office-holder, or a position title.
+          - Copy each figure from source_excerpt as the source states it. Use direct source-language quotes or truncated excerpts for the funding source and expenditure category columns.
+          - Truncate quotes only with contiguous source text and an ellipsis.
+          - Order rows from earliest to most recent year.
+          - Use source_document and source_location for the Source reference column and for inline citations.
+
+  - id: funding_scenarios
+    order: 4
+    output_heading: false
+    sub_section_question: >
+      Which financing scenarios, forecasts, costed targets, or financing gaps
+      for school infrastructure do the sources state?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Source-stated scenario"
+      - "CapEx and OpEx"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: fiscal
+          source_types: [statistical_data, diagnostic_assessment, technical_report]
+          weight: 3
+        - name: planning
+          source_types: [strategic_plan, policy_strategy, project_donor_document]
+          weight: 2
+        - name: legal
+          source_types: [legislation, regulation, institutional_organization]
+          weight: 1
+
+    paragraphs:
+      # Paragraph 5.1.4
+      - id: source_stated_scenarios
+        order: 1
+        purpose: >
+          Report the financing scenarios, forecasts, costed targets, and
+          financing gaps that sources already state, and label what kind of
+          figure each one is. This paragraph does not build new scenarios.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Use the Source-stated scenario key definition to decide what to report.
+          - Report only a scenario, forecast, costed target, or financing gap that a source states.
+          - Label each figure as an approved commitment, a planned allocation, a forecast, or a hypothetical scenario.
+          - Repeat the assumptions that the source states, such as predictable financing, execution capacity, CapEx and OpEx, or implementation limits.
+          - Look ahead 5 to 10 years only where a source does so.
+          - Say that the Step 4 findings feed scenario modeling in a later step, only if no source-stated scenario exists.
+          - Do not create new assumptions, sensitivity ranges, asset counts, financing mixes, or recommendations.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - Which scenarios, forecasts, costed targets, or financing gaps do sources state?
+          - Is each one a commitment, a planned allocation, a forecast, or a hypothetical scenario?
+          - What assumptions do the sources state for each one?
+
+narrative:
+  organization: sub_sections
+  relationship_to_tables: >
+    Use the mechanisms table to list each financing source and funding
+    mechanism with its basis, administrator, and rules. Use the budget table to
+    show allocation, execution, and unspent balance by year and source.
+    Narrative paragraphs should explain the main patterns and bottlenecks
+    rather than repeat each table row.
+  paragraph_rules:
+    - Name institutions and bodies as the actors.
+    - Do not name individual office-holders or position titles as actors.
+    - When requires_institution_actor is true, exclude only individual_role actors; category actors such as collectivités territoriales remain eligible.
+    - Keep these pairs apart: allocation and execution, source and mechanism, CapEx and OpEx, approved commitment and hypothetical scenario.
+    - Name a financial actor only for a documented decision, transfer, approval, implementation, or reporting role.
+    - Do not infer a funding mechanism, decision rule, prioritization criterion, spending capacity problem, or scenario assumption from the existence of a budget or program.
+    - Write "N/A" when a source does not separate school infrastructure from the wider education budget, or does not separate approved, executed, and remaining amounts.
+    - Explain a gap between allocation and execution as evidence about implementation capacity. Do not call it a funding shortage unless a source says so.
+    - Record cost and budget figures in the original currency and price year with no conversion.
+    - Report scenarios only when a source states them. The Step 4 diagnosis feeds scenario modeling in a later step, which is outside this section.

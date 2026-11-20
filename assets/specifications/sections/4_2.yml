@@ -1,0 +1,498 @@
+yaml_format_version: "3.0-nov2026"
+section_id: "4.2"
+step_number: 3
+title: "Construction Environment — Design and Construction Practices"
+
+section_question: >
+  What materials, structural systems, and building typologies are used for
+  school construction in the country, what is the quality of construction and
+  maintenance, what technologies are available, and how can design and
+  construction practices improve?
+
+scope:
+  include:
+    - materials, structural systems, and construction techniques used in schools,
+      by region and by urban or rural setting
+    - non-engineered or informally built school buildings and their distribution
+    - construction quality, workmanship, and common defects
+    - typical maintenance practices and who is responsible for them
+    - cultural or local factors affecting school construction
+    - building typologies using GLOSI Tier 1 attributes (main structural system,
+      number of floors, footprint area, and construction year)
+    - share of portfolio and geographic distribution of each building type
+    - data sources and confidence levels for typology information
+    - alternative and innovative construction technologies used or piloted for schools
+    - code permissibility and local supply-chain capacity for new technologies
+    - documented benefits and constraints of each technology for safety, cost,
+      speed, and climate performance
+    - opportunities for strengthening design and construction practices
+  exclude:
+    - institutional mandates, roles, and responsibilities of organizations
+      (covered in section 3.1)
+    - education policies, sector plans, and government programs
+      (covered in section 3.2)
+    - laws, decrees, technical codes, and regulatory standards
+      (covered in section 4.1)
+    - procurement, delivery, construction management, and unit costs
+      (covered in section 4.3)
+    - individual office-holders, position titles, and personnel
+    - vendor or supplier performance claims presented as verified facts
+
+key_definitions:
+  - term: "School infrastructure"
+    definition: >
+      School infrastructure means the physical assets and systems that support
+      education facilities, including school buildings, classrooms, school
+      sites, land, utilities, water and sanitation facilities, accessibility,
+      safety systems, equipment fixed to facilities, standard school designs,
+      construction works, rehabilitation works, repairs, maintenance, operation,
+      and the planning, financing, procurement, monitoring, supervision, and
+      oversight connected to those physical facilities.
+  - term: "Structural system"
+    definition: >
+      A structural system is the combination of materials and load-carrying
+      elements that give a building its strength, stiffness, and stability.
+      Examples include reinforced concrete frame with masonry infill, confined
+      masonry, unreinforced masonry, timber frame, light-gauge steel frame,
+      and hybrid systems. The structural system of a building is recorded from
+      a primary source such as a project document, field inspection report, or
+      technical assessment; it is not inferred from photographs or general
+      descriptions.
+  - term: "Non-engineered building"
+    definition: >
+      A non-engineered building (also called an informally built building) is a
+      structure built without a licensed engineer or architect supervising the
+      design or construction, and without formal compliance with a building code
+      or technical standard. Such buildings are typically constructed by local
+      craftspeople using traditional or locally sourced materials and may not
+      have approved drawings. The presence of non-engineered school buildings is
+      recorded only when a primary source confirms it.
+  - term: "Workmanship defect"
+    definition: >
+      A workmanship defect is a physical flaw in a completed building element
+      that results from poor construction practice rather than inadequate design.
+      Examples include poor aggregate grading, substandard block or concrete
+      compressive strength, missing ring beams, poorly anchored roof trusses,
+      and inadequate drainage. Defects are recorded only when a published study,
+      project audit, or official report identifies them.
+  - term: "Building typology"
+    definition: >
+      A building typology is a grouping of school buildings that share the same
+      GLOSI Tier 1 attributes: main structural system, number of floors, footprint
+      area range, and construction year range. Each typology is assigned a type
+      identifier (T1, T2, etc.) and linked to a data source and a confidence level
+      (high, medium, or low).
+  - term: "Construction technology"
+    definition: >
+      A construction technology is a method, material, or system used to build or
+      improve school buildings. It includes modular or prefabricated systems,
+      engineered vernacular materials such as compressed stabilized earth blocks
+      (CSEB), improved masonry, timber or treated bamboo, rapid-erection methods
+      such as 3D printing, and passive climate-adaptive designs such as ventilated
+      double-roofs or amphibious structures. A technology is described only from
+      primary sources; vendor performance claims are treated as unverified.
+  - term: "Planning phase"
+    definition: >
+      Planning is the foundational phase of the school infrastructure project
+      cycle in which needs assessment, school mapping, demographic demand
+      projections, enrollment pressure, existing deficits, facility condition,
+      utilization, site selection, hazard exposure, financial capacity,
+      prioritization criteria, resource allocation, strategies, investment plans,
+      and intervention programs are developed to guide future school building,
+      rehabilitation, maintenance, and facility investment decisions.
+  - term: "Design phase"
+    definition: >
+      Design is the phase in which physical and technical specifications for
+      school buildings and facilities are prepared. It includes engineering and
+      geotechnical studies, architectural and engineering designs, standard school
+      plans, prototype designs, building codes, national standards, safety
+      requirements, accessibility, environmental and climate resilience measures,
+      natural hazard protection, cost implications, technical review, and
+      compliance approval before construction or rehabilitation.
+  - term: "Construction phase"
+    definition: >
+      Construction is the implementation phase in which school buildings,
+      classrooms, facilities, and rehabilitation works are procured, built,
+      supervised, inspected, quality assured, accepted, and handed over. It
+      includes bidding, contractor selection, works mobilization, site
+      supervision, technical control, quality assurance, fraud and corruption
+      controls, accountability, completion certification, and transfer to the
+      project owner or facility operator.
+  - term: "Operation and maintenance phase"
+    definition: >
+      Operation and maintenance covers the day-to-day physical use, management,
+      safety, utilities, environmental controls, health and safety compliance,
+      preventive maintenance, corrective maintenance, recurrent upkeep,
+      non-structural repairs, maintenance financing, preservation of building
+      condition and functionality, protection of capital investment, and
+      reduction of long-term facility costs after completion and handover.
+
+sub_sections:
+  # RSRS 3.2.1
+  - id: construction_practices_quality
+    order: 1
+    output_heading: false
+    sub_section_question: >
+      What materials, structural systems, and construction techniques are
+      typically used in the country's schools, what is the quality of construction
+      and maintenance, and what local factors shape practice?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Structural system"
+      - "Non-engineered building"
+      - "Workmanship defect"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: practice
+          source_types: [technical_specification, manual_implementation_guide, standards_norms]
+          weight: 3
+        - name: assessment
+          source_types: [diagnostic_assessment, technical_report, damage_incident_report,
+                         project_donor_document]
+          weight: 2
+        - name: data
+          source_types: [statistical_data]
+          weight: 1
+
+    paragraphs:
+      - id: materials_and_systems_by_setting
+        order: 1
+        purpose: >
+          Identify the dominant structural systems and materials used in the
+          country's school buildings, noting differences between regions and between urban
+          and rural settings.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name the dominant structural systems and materials by region and by
+            urban or rural setting where the evidence supports that distinction.
+          - Cite a published study, project audit, or official report for every claim.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What materials, structural systems, and construction techniques are
+            typically used in schools in the country, by region and by urban or rural setting?
+          - Are non-engineered or informally built school buildings present in the country,
+            and where are they found?
+
+      - id: construction_quality_and_defects
+        order: 2
+        purpose: >
+          Explain the typical quality of school construction and the common
+          workmanship defects found in the country's school buildings.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name specific workmanship defects only when a published study, project
+            audit, or official report identifies them.
+          - Distinguish defects that result from substandard initial construction,
+            contractor cost-cutting, or deferred maintenance where the source
+            supports that distinction.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What is the typical quality of construction and workmanship in the
+            country's school buildings, and what are the common defects?
+          - Do defects stem from substandard initial construction, contractor
+            cost-cutting, or deferred maintenance?
+
+      - id: maintenance_and_local_factors
+        order: 3
+        purpose: >
+          Describe typical maintenance practices for school buildings in the country
+          and any cultural or local factors that affect construction practice.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Describe who maintains school buildings, how often, what budget is
+            available, and what protocols exist, only when the source states these.
+          - Note cultural or local factors such as community-built schools or
+            vernacular materials only when a source confirms them.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the typical maintenance practices for school buildings in the country,
+            including who maintains them, how often, what budget exists, and what
+            protocols are in place?
+          - What cultural or local factors affect school construction in the country, such
+            as community-built schools or vernacular materials?
+
+  # RSRS 3.2.2
+  - id: building_typologies
+    order: 2
+    output_heading: false
+    sub_section_question: >
+      What are the dominant building typologies in the country's school portfolio,
+      and how many schools does each represent?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Structural system"
+      - "Building typology"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: practice
+          source_types: [technical_specification, manual_implementation_guide, standards_norms]
+          weight: 3
+        - name: assessment
+          source_types: [diagnostic_assessment, technical_report, damage_incident_report,
+                         project_donor_document]
+          weight: 2
+        - name: data
+          source_types: [statistical_data]
+          weight: 1
+
+    paragraphs:
+      - id: dominant_building_types
+        order: 1
+        purpose: >
+          Describe the dominant school building typologies in the country using GLOSI
+          Tier 1 attributes, state how much of the portfolio each represents, and
+          report the data source and confidence level for each typology.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Describe each typology using GLOSI Tier 1 attributes (main structural
+            system, number of floors, footprint area range, and construction year range).
+          - Report the share of the portfolio each typology represents only as the
+            source states it; do not estimate.
+          - State the data source and confidence level (high, medium, or low) for
+            each typology.
+          - Note where data is limited or where only proxy indicators are available.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the dominant building typologies in the country's school portfolio,
+            described using GLOSI Tier 1 attributes?
+          - How many buildings or schools does each typology represent, by region
+            and by construction period, and what is the data source and confidence
+            level for each estimate?
+
+    tables:
+      # Note: this table needs coordination with the Step 1 baseline data team.
+      - id: building_type_catalogue
+        order: 1
+        position: after_paragraph:dominant_building_types
+        include_sub_sections:
+          - building_typologies
+        title: "School Building Typology Catalogue"
+        table_question: >
+          What are the dominant school building types in the country, what are their
+          GLOSI Tier 1 attributes, what share of the portfolio do they represent,
+          and what data source and confidence level supports each typology?
+        row_definition: >
+          One row is one building typology (T1, T2, etc.) identified in the
+          retrieved sources and described by GLOSI Tier 1 attributes. Do not
+          create a row for an institution, a legal instrument, or an unnamed
+          general reference.
+        columns:
+          - id: type_id
+            label: "Type ID"
+            content: >
+              A short identifier for the typology such as T1, T2, T3.
+          - id: description
+            label: "Description (GLOSI Tier 1)"
+            content: >
+              A short label for the typology based on GLOSI Tier 1 attributes.
+          - id: structural_system
+            label: "Structural system"
+            content: >
+              The main structural system, for example RC frame with masonry
+              infill, unreinforced masonry, or lightweight steel or timber.
+          - id: floors
+            label: "Floors"
+            content: >
+              The typical number of floors.
+          - id: construction_period
+            label: "Typical construction period"
+            content: >
+              The year range when most buildings of this type were built, as
+              stated in the source.
+          - id: portfolio_share
+            label: "Share of portfolio (%)"
+            content: >
+              The share of the portfolio represented by this typology as stated
+              in the source. Do not estimate.
+          - id: region_setting
+            label: "Typical region / setting"
+            content: >
+              The region, province, district, or urban or rural setting where
+              this typology predominates.
+          - id: data_source_confidence
+            label: "Data source and confidence"
+            content: >
+              The data source (such as EMIS, field inspection, or remote sensing)
+              and confidence level (high, medium, or low) for this typology.
+          - id: recommendation
+            label: "Recommendation"
+            content: >
+              A short note on the recommended action for this typology, such as
+              assess for retrofit or prioritize inspection. Write "N/A" if no
+              recommendation is stated in the sources.
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per building typology found in the usable facts.
+          - Do not estimate or interpolate portfolio shares.
+          - State a confidence level on every row when a source gives a basis for one.
+          - Use source_document and source_location for inline citations.
+
+  # RSRS 3.2.3
+  - id: construction_innovation
+    order: 3
+    output_heading: false
+    sub_section_question: >
+      Which construction technologies are used or available for school
+      construction in the country, and which are promising?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Construction technology"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: practice
+          source_types: [technical_specification, manual_implementation_guide, standards_norms]
+          weight: 3
+        - name: assessment
+          source_types: [diagnostic_assessment, technical_report, project_donor_document]
+          weight: 2
+        - name: data
+          source_types: [statistical_data]
+          weight: 1
+
+    paragraphs:
+      - id: technologies_in_use
+        order: 1
+        purpose: >
+          Identify alternative and innovative construction technologies used or
+          piloted for school buildings in the country or in nearby comparable settings.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Look for modular or prefabricated systems, engineered vernacular or
+            low-carbon materials (such as CSEB, improved masonry, timber, treated
+            bamboo), rapid-erection methods, and passive climate-adaptive designs.
+          - For each technology, state where and by whom it was piloted.
+          - Treat vendor or supplier performance claims as unverified assertions and
+            do not present them as confirmed findings.
+          - Cite a primary source, project evaluation, or published study for every entry.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - Which design and construction technologies such as prefabrication, modular
+            systems, light steel frame, improved masonry, or climate-responsive design
+            are used or piloted for schools in the country or in analogous settings?
+          - What documented benefits and constraints do those technologies have for
+            safety, cost, speed, and climate or environmental performance?
+
+      - id: technology_permissibility_and_capacity
+        order: 2
+        purpose: >
+          Explain whether the identified technologies are permitted by the country's
+          building codes and whether local supply chains and labor can support them.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - State whether each technology is formally permitted by the national building
+            code, noting the instrument where possible.
+          - State whether local supply chains and labor can sustain each technology,
+            citing a source for every capacity claim.
+          - Do not assert overall suitability for a technology; describe it objectively.
+          - Treat vendor performance claims as unverified; mark them as such.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - Are the identified construction technologies permitted by the country's national
+            building codes?
+          - Is local supply-chain and labor capacity available to build and maintain
+            these technologies in the country?
+
+  - id: practice_opportunities
+    order: 4
+    output_heading: false
+    sub_section_question: >
+      What are the main opportunities for strengthening design and construction
+      practices for school infrastructure in the country?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Workmanship defect"
+      - "Construction technology"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: practice
+          source_types: [technical_specification, manual_implementation_guide, standards_norms]
+          weight: 3
+        - name: assessment
+          source_types: [diagnostic_assessment, technical_report, damage_incident_report,
+                         project_donor_document]
+          weight: 2
+        - name: data
+          source_types: [statistical_data]
+          weight: 1
+
+    paragraphs:
+      - id: practice_strengthening_opportunities
+        order: 1
+        purpose: >
+          Identify opportunities to improve design and construction practice for
+          school buildings in the country, based only on the gaps found in the
+          construction practices, building typology, and innovation evidence.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Base opportunities only on gaps already stated in the
+            construction_practices_quality, building_typologies, and
+            construction_innovation evidence; do not propose improvements that
+            lack a supporting gap.
+          - Identify which practices (materials, detailing, supervision, maintenance)
+            most affect school safety and what improvements are feasible.
+          - Name the institution that would need to act for each improvement, drawing
+            on the Step 2 institutional framework where available.
+          - Classify each improvement as short, medium, or long term with a one-line reason.
+          - Compare against good-practice references only where a retrieved source
+            cites the reference.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What are the main gaps in design and construction practices for school
+            buildings in the country?
+          - Which practices (materials, detailing, supervision, maintenance) most
+            affect school safety, and what improvements are feasible such as standard
+            design updates, training, or quality control checklists?
+
+narrative:
+  organization: sub_sections
+  relationship_to_tables: >
+    Use the building typology catalogue to present structured typology data with
+    sources and confidence levels. Narrative paragraphs should synthesize patterns
+    in construction practice and the most important quality and innovation findings
+    rather than repeat each table row.
+  paragraph_rules:
+    - Cite a published study, project audit, or official report for every factual claim.
+    - Do not assert overall suitability for any technology; describe objectively.
+    - Treat vendor performance claims as unverified; label them as such.

@@ -231,7 +231,7 @@ def test_stage_prompt_files_have_no_hard_coded_country_names() -> None:
 def test_locale_swap_is_component_path_not_stage_rewrite() -> None:
     registry = load_registry(REPO_ROOT)
     actors = registry["linkkg.stage_a.actors"]
-    assert actors.file == "linkkg/stage_a_ner/actors_v001.md"
+    assert actors.file == "linkkg/stage_a_ner/actors_v002.md"
     assert any(c.startswith("linkkg/locales/") for c in actors.components)
 
     profile = load_project_profile(REPO_ROOT / "assets/prompts/linkkg/project/rsrs_profile.yml")
@@ -243,7 +243,7 @@ def test_locale_swap_is_component_path_not_stage_rewrite() -> None:
         "linkkg/locales/en_v001.md" if c.startswith("linkkg/locales/") else c
         for c in actors.components
     )
-    assert actors.file == "linkkg/stage_a_ner/actors_v001.md"
+    assert actors.file == "linkkg/stage_a_ner/actors_v002.md"
     assert "linkkg/locales/en_v001.md" in swapped_components
     assert "linkkg/locales/fr_v001.md" not in swapped_components
     assert profile.locale_component != "linkkg/locales/en_v001.md"
@@ -302,9 +302,10 @@ def test_compose_french_fixture_through_stages_and_gold_projection() -> None:
         ),
     )
     assert req.prompt_id == "linkkg.stage_a.actors"
-    assert req.user_payload["chunk_text"] == chunk["chunk_text"]
-    assert req.user_payload["country"] == "FR"
-    assert req.user_payload["locale_component"] == "linkkg/locales/fr_v001.md"
+    assert req.user_payload["passages"] == [
+        {"chunk_id": chunk["chunk_id"], "chunk_text": chunk["chunk_text"]}
+    ]
+    assert req.chunk_id == chunk["chunk_id"]
 
     mentions = [_mention_from(m) for m in stage_a["mentions"]]
     validated = validate_mentions(mentions, chunk["chunk_text"], ontology)
@@ -413,9 +414,11 @@ def test_english_and_french_chunks_share_same_stage_a_api() -> None:
         )
         assert req.prompt_id == "linkkg.stage_a.actors"
         assert req.chunk_id == chunk["chunk_id"]
-        assert req.user_payload["chunk_text"] == chunk["chunk_text"]
-        assert req.user_payload["locale_component"] is None
-        assert req.user_payload["source_language"] == ""
+        assert req.user_payload["passages"] == [
+        {"chunk_id": chunk["chunk_id"], "chunk_text": chunk["chunk_text"]}
+    ]
+        # The locale lives in the prompt components, not in the payload.
+        assert "locale_component" not in req.user_payload
 
     assert french["country"] == "FR"
     assert english["country"] == "US"
@@ -440,7 +443,9 @@ def test_spreadsheet_chunk_preserves_sheet_metadata() -> None:
             reasoning_effort="low",
         ),
     )
-    assert req.user_payload["chunk_text"] == chunk["chunk_text"]
+    assert req.user_payload["passages"] == [
+        {"chunk_id": chunk["chunk_id"], "chunk_text": chunk["chunk_text"]}
+    ]
     assert "Budget line 4210" in chunk["chunk_text"]
 
 

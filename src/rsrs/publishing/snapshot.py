@@ -4,6 +4,7 @@ Copies Gold markdown, Gold Word files, section YAML, and prompt files
 into ``.local_data/runs/{timestamp}/``. Writes ``manifest.json`` with
 the prompt ids, file paths, and fingerprints from notebook 09.
 The latest Gold files stay in ``.local_data/gold/``.
+Prompt and YAML files come from the embedded text in the reporting run JSON.
 """
 
 from __future__ import annotations
@@ -15,12 +16,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
-from rsrs.platform.runtime import prompts_dir, specifications_dir
-from rsrs.prompting.registry import load_registry
+import yaml
+
+from rsrs.reporting.artifacts import (
+    reporting_root as default_reporting_root,
+    resolve_run_id,
+    stage_path,
+)
 
 _SUCCESS = {"DONE", "SKIPPED"}
 RUNS_RELATIVE = Path(".local_data") / "runs"
-SILVER_RUNS_RELATIVE = Path(".local_data") / "silver" / "runs"
 
 
 @dataclass(frozen=True)
@@ -46,21 +51,22 @@ def save_publish_snapshot(
     section_status: Mapping[tuple[str, str], str],
     coverage_status: Mapping[tuple[str, str], str],
     run_timestamp: datetime | None = None,
+    reporting_dir: Path | None = None,
+    reporting_run_id: str | None = None,
 ) -> PublishSnapshot | None:
     """Copy successful Gold outputs and the prompts that produced them.
 
     Takes the repo root, enabled countries, and Gold filename stems such as
-    ``2_1``. Takes the Gold markdown and docx directories. Takes status maps
+    ``3_1``. Takes the Gold markdown and docx directories. Takes status maps
     keyed by ``(country, section_stem)``. Status ``DONE`` or ``SKIPPED`` is
     copied. Other statuses are left out.
     Takes an optional UTC timestamp. When omitted, uses the current UTC time.
-    The silver run record ``.local_data/silver/runs/{country}_{stem}_run.json``
-    names the section YAML, prompt ids, and fingerprints.
+    Reads ``run.json`` from the reporting folder notebook 09 wrote.
+    Prompt and YAML files are written from the text stored in that record.
     Returns a :class:`PublishSnapshot`. Returns ``None`` when no section
     succeeded.
     Raises ``FileNotFoundError`` when a successful section is missing a Gold
-    file or its silver run record. Also raises ``FileNotFoundError`` when the
-    section YAML or a prompt file is missing.
+    file or its reporting run record.
     Raises ``ValueError`` when a run record or a prompt path has a bad shape.
     """
     selected = _selected_sections(countries, section_stems, section_status)
@@ -83,6 +89,8 @@ def save_publish_snapshot(
             gold_docx_dir=Path(gold_docx_dir),
             section_status=section_status,
             coverage_status=coverage_status,
+            reporting_dir=reporting_dir,
+            reporting_run_id=reporting_run_id,
         )
     except Exception:
         shutil.rmtree(dest, ignore_errors=True)
@@ -146,27 +154,22 @@ def _write_snapshot(
     gold_docx_dir: Path,
     section_status: Mapping[tuple[str, str], str],
     coverage_status: Mapping[tuple[str, str], str],
+    reporting_dir: Path | None,
+    reporting_run_id: str | None,
 ) -> dict[str, Any]:
     """Copy files into ``dest`` and write ``manifest.json``.
 
     Returns the manifest mapping that was written.
     """
-    prompts_root = prompts_dir(repo_root)
-    registry = load_registry(repo_root)
-    _copy_file(prompts_root / "registry.yml", dest / "prompts" / "registry.yml")
+    reports = reporting_dir or default_reporting_root(repo_root)
+    run_id = resolve_run_id(reports, reporting_run_id)
+    registry_prompts: dict[str, dict[str, Any]] = {}
 
     sections: list[dict[str, Any]] = []
     for country, stem in selected:
-        record_path = repo_root / SILVER_RUNS_RELATIVE / f"{country}_{stem}_run.json"
+        record_path = stage_path(reports, run_id, country, stem, "run")
         record = _load_run_record(record_path)
-        yaml_path = _resolve_section_yaml(
-            _required_str(
-                _required_mapping(record.get("input_paths"), "input_paths"),
-                "section_yaml",
-            ),
-            repo_root,
-        )
-        _copy_file(yaml_path, dest / "specs" / yaml_path.name)
+        yaml_rel = _write_section_yaml(dest, record, stem)
 
         cov_status = coverage_status.get((country, stem), "NOT_RUN")
         markdown_rels, docx_rels = _copy_outputs(
@@ -177,26 +180,32 @@ def _write_snapshot(
             gold_docx_dir=gold_docx_dir,
             include_coverage=cov_status in _SUCCESS,
         )
-        prompts = _copy_prompts(
-            dest=dest,
-            prompts_root=prompts_root,
-            registry=registry,
-            record=record,
-        )
-        spec_version = record.get("spec_version", "")
+        prompts = _write_embedded_prompts(dest, record)
+        for item in prompts:
+            registry_prompts[item["prompt_id"]] = {
+                "file": item["file"].removeprefix("prompts/"),
+                "components": [
+                    part.removeprefix("prompts/") for part in item["components"]
+                ],
+                "status": item.get("status") or "active",
+            }
+        yaml_format_version = record.get("yaml_format_version", "")
         sections.append(
             {
                 "country": country,
                 "section_stem": stem,
                 "section_status": section_status.get((country, stem), "NOT_RUN"),
                 "coverage_status": cov_status,
-                "section_yaml": f"specs/{yaml_path.name}",
-                "spec_version": spec_version if isinstance(spec_version, str) else "",
+                "section_yaml": yaml_rel,
+                "yaml_format_version": (
+                    yaml_format_version if isinstance(yaml_format_version, str) else ""
+                ),
                 "markdown": markdown_rels,
                 "docx": docx_rels,
                 "prompts": prompts,
             }
         )
+    _write_generated_registry(dest, registry_prompts)
 
     manifest = {
         "run_timestamp": stamp,
@@ -257,78 +266,107 @@ def _copy_outputs(
     return markdown_rels, docx_rels
 
 
-def _copy_prompts(
-    *,
+def _write_section_yaml(
     dest: Path,
-    prompts_root: Path,
-    registry: Mapping[str, Any],
+    record: Mapping[str, Any],
+    stem: str,
+) -> str:
+    """Write the section YAML from embedded run-record text.
+
+    Returns the relative path under the snapshot folder.
+    """
+    block = record.get("section_yaml")
+    if not isinstance(block, dict):
+        raise ValueError("section_yaml must be a mapping with path and text")
+    text = block.get("text")
+    if not isinstance(text, str) or not text:
+        raise ValueError("section_yaml.text must be a non-empty string")
+    raw_path = block.get("path") or f"{stem}.yml"
+    if not isinstance(raw_path, str) or not raw_path:
+        raise ValueError("section_yaml.path must be a non-empty string")
+    name = Path(raw_path).name
+    rel = f"specs/{name}"
+    _write_text(dest / rel, text)
+    return rel
+
+
+def _write_embedded_prompts(
+    dest: Path,
     record: Mapping[str, Any],
 ) -> list[dict[str, Any]]:
-    """Copy prompt files named by one silver run record.
+    """Write prompt files from the text stored in one run record.
 
     Returns manifest entries for those prompts.
     """
-    prompt_ids = _string_map(record.get("prompt_files"), "prompt_files")
-    fingerprints = _string_map(
-        record.get("prompt_fingerprints") or {},
-        "prompt_fingerprints",
-    )
-    run_components = _component_map(record.get("components") or {})
+    prompts = record.get("prompts")
+    if not isinstance(prompts, dict):
+        raise ValueError("prompts must be a mapping")
     entries: list[dict[str, Any]] = []
-    for stage in sorted(prompt_ids):
-        prompt_id = prompt_ids[stage]
-        if prompt_id not in registry:
-            raise KeyError(f"Unknown prompt id in silver run record: {prompt_id!r}")
-        entry = registry[prompt_id]
-        rels = [entry.file, *entry.components]
-        for rel in run_components.get(stage, []):
-            if rel not in rels:
-                rels.append(rel)
-        copied: list[str] = []
-        for rel in rels:
-            src = _prompt_file(prompts_root, rel)
-            snapshot_rel = f"prompts/{Path(rel).as_posix()}"
-            _copy_file(src, dest / snapshot_rel)
-            copied.append(snapshot_rel)
+    for stage in sorted(prompts):
+        item = prompts[stage]
+        if not isinstance(item, dict):
+            raise ValueError(f"prompts[{stage!r}] must be a mapping")
+        prompt_id = _required_str(item, "prompt_id")
+        file_rel = _required_str(item, "file")
+        stage_text = item.get("stage_text")
+        if not isinstance(stage_text, str) or not stage_text:
+            raise FileNotFoundError(
+                f"Prompt text not found for stage {stage!r} ({prompt_id})"
+            )
+        snapshot_file = f"prompts/{_safe_prompt_rel(file_rel).as_posix()}"
+        _write_text(dest / snapshot_file, stage_text)
+        component_rels: list[str] = []
+        for component in item.get("components") or []:
+            if not isinstance(component, dict):
+                raise ValueError(f"prompts[{stage!r}].components must be mappings")
+            comp_path = _required_str(component, "path")
+            comp_text = component.get("text")
+            if not isinstance(comp_text, str):
+                raise FileNotFoundError(
+                    f"Prompt component text not found: {comp_path}"
+                )
+            snapshot_comp = f"prompts/{_safe_prompt_rel(comp_path).as_posix()}"
+            _write_text(dest / snapshot_comp, comp_text)
+            component_rels.append(snapshot_comp)
+        fingerprint = item.get("fingerprint") or ""
+        if not isinstance(fingerprint, str):
+            fingerprint = ""
+        status = item.get("status") or "active"
+        if not isinstance(status, str):
+            status = "active"
         entries.append(
             {
                 "stage": stage,
                 "prompt_id": prompt_id,
-                "file": copied[0],
-                "fingerprint": fingerprints.get(stage, ""),
-                "components": copied[1:],
+                "file": snapshot_file,
+                "fingerprint": fingerprint,
+                "status": status,
+                "components": component_rels,
             }
         )
     return entries
 
 
-def _resolve_section_yaml(raw: str, repo_root: Path) -> Path:
-    """Return the section YAML file named by a silver run record.
-
-    Uses the stored path when that file still exists. Otherwise uses the
-    file name under ``assets/specifications/sections/``.
-    """
-    path = Path(raw)
-    if not path.is_absolute():
-        path = repo_root / path
-    if path.is_file():
-        return path
-    fallback = specifications_dir(repo_root) / "sections" / Path(raw).name
-    if fallback.is_file():
-        return fallback
-    raise FileNotFoundError(f"Section YAML not found: {raw}")
+def _write_generated_registry(
+    dest: Path,
+    prompts: Mapping[str, Mapping[str, Any]],
+) -> None:
+    """Write a registry.yml built from the embedded prompt records."""
+    body = {"prompts": dict(prompts)}
+    text = "# prompt registry\n" + yaml.safe_dump(body, sort_keys=False)
+    _write_text(dest / "prompts" / "registry.yml", text)
 
 
 def _load_run_record(path: Path) -> dict[str, Any]:
-    """Read one silver run JSON object."""
+    """Read one reporting run JSON object."""
     if not path.is_file():
         raise FileNotFoundError(
-            f"Silver run record not found: {path}. "
+            f"Reporting run record not found: {path}. "
             "Run notebook 09 before saving a publish snapshot."
         )
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
-        raise ValueError(f"Silver run record must be a JSON object: {path}")
+        raise ValueError(f"Reporting run record must be a JSON object: {path}")
     return data
 
 
@@ -342,24 +380,22 @@ def _copy_file(src: Path, dest: Path) -> None:
     shutil.copy2(src, dest)
 
 
-def _prompt_file(prompts_root: Path, rel: str) -> Path:
-    """Return a prompt file path that stays inside the prompts folder."""
+def _safe_prompt_rel(rel: str) -> Path:
+    """Return a relative prompt path that stays under the prompts folder."""
     if not rel or Path(rel).is_absolute() or ".." in Path(rel).parts:
         raise ValueError(f"Prompt path is not relative to the prompts folder: {rel}")
-    path = (prompts_root / rel).resolve()
-    root = prompts_root.resolve()
-    if path != root and root not in path.parents:
-        raise ValueError(f"Prompt path is not relative to the prompts folder: {rel}")
-    if not path.is_file():
-        raise FileNotFoundError(f"Prompt file not found: {path}")
-    return path
+    return Path(rel)
 
 
-def _required_mapping(value: Any, label: str) -> Mapping[str, Any]:
-    """Return ``value`` when it is a mapping."""
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a mapping")
-    return value
+def _write_text(path: Path, text: str) -> None:
+    """Write UTF-8 text, creating parent folders."""
+    if path.is_file():
+        existing = path.read_text(encoding="utf-8")
+        if existing != text:
+            raise ValueError(f"Snapshot path already has different bytes: {path}")
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
 
 
 def _required_str(mapping: Mapping[str, Any], key: str) -> str:
@@ -368,32 +404,6 @@ def _required_str(mapping: Mapping[str, Any], key: str) -> str:
     if not isinstance(value, str) or not value:
         raise ValueError(f"{key} must be a non-empty string")
     return value
-
-
-def _string_map(value: Any, label: str) -> dict[str, str]:
-    """Return a mapping of strings to strings."""
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a mapping")
-    out: dict[str, str] = {}
-    for key, item in value.items():
-        if not isinstance(key, str) or not isinstance(item, str):
-            raise ValueError(f"{label} must map strings to strings")
-        out[key] = item
-    return out
-
-
-def _component_map(value: Any) -> dict[str, list[str]]:
-    """Return a mapping of stage name to component paths."""
-    if not isinstance(value, dict):
-        raise ValueError("components must be a mapping")
-    out: dict[str, list[str]] = {}
-    for key, item in value.items():
-        if not isinstance(key, str):
-            raise ValueError("components keys must be strings")
-        if not isinstance(item, list) or not all(isinstance(part, str) for part in item):
-            raise ValueError(f"components[{key!r}] must be a list of strings")
-        out[key] = list(item)
-    return out
 
 
 def _write_json(path: Path, payload: Mapping[str, Any]) -> None:

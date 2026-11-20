@@ -6,16 +6,151 @@ Builds :class:`ResolvedChunk` records for graph extraction.
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
-from typing import Iterable, Optional
+from dataclasses import dataclass, field
+from typing import Any, Iterable, Mapping, Optional, Sequence
 
 from rsrs.linkkg.records import (
+    CanonicalEntity,
     MentionMapping,
     Provenance,
     Replacement,
     ResolvedChunk,
 )
+
+
+_LEADING_ARTICLE = re.compile(
+    r"^(?:l\s*['\u2019\u2018`]\s*|(?:le|la|les|un|une)\s+)", flags=re.IGNORECASE
+)
+
+
+@dataclass(frozen=True)
+class LocalLedger:
+    """Result of :func:`build_local_ledger`.
+
+    ``ledger`` holds the approved replacements. ``skipped`` lists
+    ``(mention_id, reason)`` pairs for mentions that were left as printed.
+    ``unresolved_mention_ids`` lists mentions with no mapped entity.
+    """
+
+    ledger: tuple[Replacement, ...] = ()
+    unresolved_mention_ids: tuple[str, ...] = ()
+    skipped: tuple[tuple[str, str], ...] = field(default_factory=tuple)
+
+
+def _replacement_text_for(surface: str, canonical_name: str) -> str:
+    """Return the text that replaces *surface*.
+
+    Uses the entity's final stored French name. When the surface starts with
+    an article (such as *la*) and the name has none, the article stays, so the
+    sentence still reads well.
+    """
+    if _LEADING_ARTICLE.match(canonical_name.strip()):
+        return canonical_name
+    m = _LEADING_ARTICLE.match(surface)
+    prefix = surface[: m.end()] if m else ""
+    return prefix + canonical_name
+
+
+def build_local_ledger(
+    mentions: Sequence[Mapping[str, Any]],
+    mappings: Sequence[Mapping[str, Any] | MentionMapping],
+    entities: Mapping[str, CanonicalEntity],
+    chunk_text: str,
+) -> LocalLedger:
+    """Build a replacement ledger from Stage B results, with no model call.
+
+    Takes the mentions of one chunk (dicts with ``mention_id``,
+    ``surface_text``, ``char_start``, ``char_end``), their mappings, the final
+    stored entities by id, and the original chunk text. Each mapped mention is
+    replaced by the entity's final French name, using that mention's own
+    offsets.
+
+    Skips these cases and records a reason: unresolved mentions, controlled
+    concepts, names that do not change, spans that do not match the text, and
+    spans that overlap an earlier span.
+    """
+    by_mention: dict[str, tuple[str, Optional[str]]] = {}
+    for mp in mappings:
+        if isinstance(mp, MentionMapping):
+            by_mention[mp.mention_id] = (mp.status, mp.canonical_entity_id)
+        else:
+            by_mention[str(mp.get("mention_id"))] = (
+                str(mp.get("status") or "unresolved"),
+                mp.get("canonical_entity_id"),
+            )
+
+    ledger: list[Replacement] = []
+    unresolved: list[str] = []
+    skipped: list[tuple[str, str]] = []
+    ordered = sorted(
+        mentions,
+        key=lambda m: (int(m.get("char_start") or 0), int(m.get("char_end") or 0)),
+    )
+    last_end = -1
+    for m in ordered:
+        mid = str(m.get("mention_id") or "")
+        status, entity_id = by_mention.get(mid, ("unresolved", None))
+        if status != "mapped" or not entity_id:
+            unresolved.append(mid)
+            skipped.append((mid, "unresolved"))
+            continue
+        entity = entities.get(str(entity_id))
+        if entity is None:
+            skipped.append((mid, "entity not found"))
+            continue
+        if entity.node_origin == "controlled_ontology":
+            skipped.append((mid, "controlled concept keeps source wording"))
+            continue
+        surface = str(m.get("surface_text") or "")
+        start, end = m.get("char_start"), m.get("char_end")
+        if start is None or end is None:
+            skipped.append((mid, "missing offsets"))
+            continue
+        start, end = int(start), int(end)
+        if chunk_text[start:end] != surface:
+            skipped.append((mid, "span does not match chunk text"))
+            continue
+        if start < last_end:
+            skipped.append((mid, "overlaps an earlier span"))
+            continue
+        replacement = _replacement_text_for(surface, entity.canonical_name)
+        if not entity.canonical_name or replacement == surface:
+            skipped.append((mid, "name unchanged"))
+            continue
+        ledger.append(
+            Replacement(
+                original_start=start,
+                original_end=end,
+                original_surface=surface,
+                canonical_entity_id=str(entity_id),
+                canonical_name=entity.canonical_name,
+                replacement_text=replacement,
+            )
+        )
+        last_end = end
+    return LocalLedger(tuple(ledger), tuple(unresolved), tuple(skipped))
+
+
+def usable_ledger(row: Mapping[str, Any]) -> tuple[list[dict], str]:
+    """Return the ledger and text that a later stage may use.
+
+    Takes one ``silver_linkkg_resolved`` row dict. When ``fidelity_ok`` is
+    false, it returns an empty ledger and the row's text (the original chunk
+    text, as stored on failure). Otherwise it returns the stored ledger and
+    resolved text. Graph extraction must read ledgers only through this
+    function, so a failed check never leaks a bad ledger.
+    """
+    text = str(row.get("resolved_text") or "")
+    if not row.get("fidelity_ok"):
+        return [], text
+    try:
+        ledger = json.loads(row.get("ledger_json") or "[]")
+    except json.JSONDecodeError:
+        return [], text
+    return list(ledger), text
 
 
 def apply_replacement_ledger(

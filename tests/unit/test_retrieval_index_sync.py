@@ -11,6 +11,7 @@ from rsrs.retrieval.index_sync import (
     SIRS_DOCUMENT_ID,
     assert_index_document_probes,
     gold_fingerprint,
+    gold_has_probe_documents,
     index_pipeline_failed,
     index_state_is_ready,
     search_rows_have_document,
@@ -116,3 +117,23 @@ def test_probe_fails_when_index_not_ready() -> None:
             policy_rows=[{"document_id": NE_PACTE_ID}],
             sirs_scan_rows=[],
         )
+
+
+def test_gold_has_probe_documents_when_both_niger_ids_present() -> None:
+    gold_ids = [NE_NATIONAL_ARRETE_ID, NE_PACTE_ID, "other"]
+    assert gold_has_probe_documents(gold_ids) is True
+
+
+def test_gold_lacks_probe_documents_for_another_country() -> None:
+    # A Guinea-only test run has neither Niger document.
+    assert gold_has_probe_documents(["gn-doc-1", "gn-doc-2"]) is False
+
+
+def test_gold_lacks_probe_documents_when_one_id_missing() -> None:
+    assert gold_has_probe_documents([NE_NATIONAL_ARRETE_ID]) is False
+    assert gold_has_probe_documents([NE_PACTE_ID]) is False
+
+
+def test_gold_has_probe_documents_ignores_blank_ids() -> None:
+    assert gold_has_probe_documents(["", "  ", NE_PACTE_ID]) is False
+    assert gold_has_probe_documents([]) is False

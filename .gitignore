@@ -58,7 +58,8 @@ reference/
 # Agent planning and scratch work
 agents
 
-# Source documents — track top-level files and subfolder structure, not document contents
+# Source documents — track folder structure, not document contents
 \!source_documents/**/*
+!\!source_documents/**/
 !\!source_documents/*
 !\!source_documents/**/.gitkeep

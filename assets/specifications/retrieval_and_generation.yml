@@ -1,0 +1,36 @@
+# Live scope for notebooks 08 through 11.
+# Change this file, not the country and section lists in those notebooks.
+# Quote section stems as '3_1' so YAML does not read them as numbers.
+#
+# countries: ISO country codes to retrieve and write.
+# sections: filesystem stems for assets/specifications/sections/*.yml
+#
+# writing_steps: display names for writing step numbers.
+# reporting.model: Databricks serving endpoint for notebook 09.
+# knowledge_graph.mode:
+#   none: vector search only. No LINK-KG tables.
+#   identity: 06a and 06b. Actor matching on. Graph expansion off.
+#   graph: 06a, 06b, and 06d. Graph expansion and graph facts on.
+
+countries:
+  - GN
+
+sections:
+  - '3_1'
+  - '3_2'
+  - '4_1'
+  - '4_2'
+  - '4_3'
+  - '5_1'
+  - '5_2'
+
+writing_steps:
+  2: School Infrastructure Policy
+  3: Construction Environment
+  4: Financial Environment
+
+reporting:
+  model: databricks-claude-sonnet-5-5
+
+knowledge_graph:
+  mode: identity

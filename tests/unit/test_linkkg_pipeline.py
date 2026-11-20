@@ -7,6 +7,7 @@ from pathlib import Path
 
 from rsrs.linkkg.ontology import (
     INITIAL_PREDICATE_ALLOWLIST,
+    STAGE_A_PROMPT_BY_CATEGORY_NUMBER,
     STAGE_B_PROMPT_BY_CATEGORY_NUMBER,
     load_ontology,
     stage_b_prompt_id,
@@ -20,11 +21,16 @@ from pyspark.sql.types import (
     TimestampType,
 )
 
+import pytest
+
 from rsrs.linkkg.pipeline import (
+    ALL_SUPPORTED_CATEGORY_NUMBERS,
     PILOT_CATEGORY_NUMBERS,
     PILOT_DOCUMENT_ID,
     PILOT_PREDICATE_ALLOWLIST,
     build_graph_entity_context,
+    category_numbers_for_preset,
+    check_category_agreement,
     enabled_categories,
     gold_entity_base_row,
     gold_relationship_base_row,
@@ -263,6 +269,43 @@ def test_pilot_constants_and_category_prompt_ids() -> None:
     assert not any(c.startswith("10.") for c in cats)
     assert not any(c.startswith("12.") for c in cats)
     assert stage_b_prompt_id(cats[0])
+
+
+def test_all_supported_preset_covers_every_category_with_prompts() -> None:
+    assert category_numbers_for_preset("all_supported") == ALL_SUPPORTED_CATEGORY_NUMBERS
+    assert ALL_SUPPORTED_CATEGORY_NUMBERS == (
+        "1", "2", "3", "4", "5", "6", "7", "8", "9", "11"
+    )
+    assert "10" not in ALL_SUPPORTED_CATEGORY_NUMBERS
+    assert "12" not in ALL_SUPPORTED_CATEGORY_NUMBERS
+    for stage in ("a", "b"):
+        prompt_ids = prompt_ids_for_category_numbers(
+            ALL_SUPPORTED_CATEGORY_NUMBERS, stage=stage
+        )
+        assert prompt_ids
+        for number in ALL_SUPPORTED_CATEGORY_NUMBERS:
+            table = (
+                STAGE_A_PROMPT_BY_CATEGORY_NUMBER
+                if stage == "a"
+                else STAGE_B_PROMPT_BY_CATEGORY_NUMBER
+            )
+            assert number in table
+    ontology = load_ontology(REPO_ROOT)
+    cats = enabled_categories(ontology, ALL_SUPPORTED_CATEGORY_NUMBERS)
+    numbers = {c.split(".")[0] for c in cats}
+    assert numbers == set(ALL_SUPPORTED_CATEGORY_NUMBERS)
+
+
+def test_check_category_agreement_warns_on_partial_and_raises_on_empty(capsys) -> None:
+    chosen = check_category_agreement(["1", "2", "3"], ["1", "3"], stage="06b")
+    assert chosen == ("1", "2", "3")
+    out = capsys.readouterr().out
+    assert "WARNING 06b" in out
+    assert "['2']" in out
+    assert check_category_agreement(["1"], ["1", "2"], stage="06b") == ("1",)
+    assert "WARNING" not in capsys.readouterr().out
+    with pytest.raises(ValueError, match="no categories"):
+        check_category_agreement(["1"], [], stage="06c")
 
 
 def test_select_target_document_ids_empty_filters_keep_chunked_ids() -> None:

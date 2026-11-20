@@ -1,5 +1,6 @@
-spec_version: "2.2-draft"
-section_id: "2.2"
+yaml_format_version: "3.0-nov2026"
+section_id: "3.2"
+step_number: 2
 title: "School Infrastructure Policy Framework"
 
 section_question: >
@@ -28,7 +29,7 @@ scope:
     - teaching and learning
     - learning outcomes
     - teacher management, teacher training, and staffing policy without a school facility requirement
-    - the mandates, roles, and responsibilities of institutions, which belong to section 2.1
+    - the mandates, roles, and responsibilities of institutions, which belong to section 3.1
     - detailed technical codes, building codes, standard designs, and construction norms, which belong to the construction regulatory framework section
     - construction practices, procurement procedures, and construction management, which belong to the construction environment section
     - individual office-holders, position titles, and personnel (ministers, directors, heads of unit, chargés, technicians)
@@ -149,7 +150,7 @@ sub_sections:
           - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
           - Name the law, decree, order, national policy, or sector strategy using the official source-language title when it is available.
           - Focus on what the instrument requires or expects of school buildings, classrooms, and facilities.
-          - Do not restate which institution holds a mandate; section 2.1 covers institutional mandates.
+          - Do not restate which institution holds a mandate; section 3.1 covers institutional mandates.
         maximum_words: 170
         requires_institution_actor: false
         paragraph_questions:
@@ -287,7 +288,6 @@ sub_sections:
           - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
           - Name the study, school mapping exercise, or diagnostic using the official source-language title and give its date when the source states it.
           - Report classroom gaps, capacity figures, and utilization rates exactly as the source states them.
-          - Say plainly when no supply and demand study is found in the sources.
         maximum_words: 170
         requires_institution_actor: false
         paragraph_questions:
@@ -379,5 +379,5 @@ narrative:
   paragraph_rules:
     - Name policies, plans, and programs by their official source-language titles.
     - Do not name individual office-holders or position titles as actors.
-    - Describe institutional mandates only when a policy or plan assigns a school infrastructure task; section 2.1 covers mandates in full.
+    - Describe institutional mandates only when a policy or plan assigns a school infrastructure task; section 3.1 covers mandates in full.
     - Report figures, periods, and targets only as the sources state them.

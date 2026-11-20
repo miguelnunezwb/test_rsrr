@@ -26,6 +26,7 @@
 --   confidence              DOUBLE,
 --   reason_code             STRING,
 --   candidate_concept_id    STRING,
+--   ontology_entity         STRING       COMMENT 'Ontology type chosen by the model',
 --   prompt_id               STRING,
 --   prompt_fingerprint      STRING,
 --   ontology_fingerprint    STRING,
@@ -47,6 +48,8 @@
 --   chunk_id                STRING,
 --   document_id             STRING,
 --   entity_category         STRING,
+--   decision_kind           STRING       COMMENT 'existing_entity, new_entity, or unresolved',
+--   decision_source         STRING       COMMENT 'rule or model',
 --   prompt_id               STRING,
 --   prompt_fingerprint      STRING,
 --   ontology_fingerprint    STRING,
@@ -110,3 +113,50 @@
 -- )
 -- USING DELTA
 -- COMMENT 'Silver LINK-KG assertions: category 10 property and assertion records';
+
+-- CREATE TABLE IF NOT EXISTS `${catalog}.${schema}.silver_linkkg_responses` (
+--   request_key             STRING       COMMENT 'Hash of content, step, ontology rows, prompt, model, settings',
+--   stage                   STRING       COMMENT 'A, B, or D',
+--   status                  STRING       COMMENT 'success, empty, parse_failed, or request_failed',
+--   raw_text                STRING       COMMENT 'Raw model answer saved before parsing',
+--   error                   STRING,
+--   document_id             STRING,
+--   chunk_id                STRING,
+--   entity_category         STRING,
+--   model                   STRING,
+--   memory_version          STRING       COMMENT 'Stage B memory version before the call',
+--   step_number             INT,
+--   prompt_tokens           BIGINT       COMMENT 'Null when the endpoint does not report tokens',
+--   completion_tokens       BIGINT,
+--   elapsed_seconds         DOUBLE,
+--   created_at              TIMESTAMP
+-- )
+-- USING DELTA
+-- COMMENT 'Silver LINK-KG responses: raw model answers saved for resume';
+
+-- CREATE TABLE IF NOT EXISTS `${catalog}.${schema}.silver_linkkg_completion` (
+--   document_id             STRING,
+--   stage                   STRING       COMMENT 'A, B, C, or D',
+--   version_key             STRING       COMMENT 'Hash of the inputs this completion belongs to',
+--   expected_units          INT,
+--   done_units              INT,
+--   status                  STRING       COMMENT 'complete or incomplete',
+--   created_at              TIMESTAMP
+-- )
+-- USING DELTA
+-- COMMENT 'Silver LINK-KG completion: expected versus done units per document and stage';
+
+-- CREATE TABLE IF NOT EXISTS `${catalog}.${schema}.gold_kg_entity_mentions` (
+--   entity_id               STRING,
+--   mention_id              STRING,
+--   chunk_id                STRING,
+--   document_id             STRING,
+--   country                 STRING,
+--   surface_text            STRING,
+--   char_start              INT,
+--   char_end                INT,
+--   entity_category         STRING,
+--   created_at              TIMESTAMP
+-- )
+-- USING DELTA
+-- COMMENT 'Gold KG entity mentions: where each canonical entity appears in the source text';

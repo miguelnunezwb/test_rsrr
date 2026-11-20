@@ -1,0 +1,555 @@
+yaml_format_version: "3.0-nov2026"
+section_id: "4.3"
+step_number: 3
+title: "Construction Environment — Construction Management"
+
+section_question: >
+  How are school construction works procured, delivered, and costed in the country,
+  do the actors involved have the capacity to deliver quality school
+  infrastructure, and how can construction management improve?
+
+scope:
+  include:
+    - delivery and management models for school construction, rehabilitation,
+      and maintenance (centralized, decentralized, community, PPP)
+    - procurement methods and contract types used for school works
+    - bottlenecks and quality problems across the construction project cycle
+    - supervision, inspection, and quality assurance arrangements
+    - emergency and post-disaster procurement provisions
+    - unit costs for new construction, rehabilitation, retrofit, and maintenance
+      of school buildings, by building type and by urban or rural setting
+    - cost boundary (what each cost figure includes or excludes)
+    - price year and currency for all cost figures
+    - actors responsible for school design, construction, supervision, and
+      maintenance, and their technical, human, and financial capacity
+    - engineering and construction market size, skill gaps, and absorption capacity
+    - opportunities for strengthening construction management, procurement,
+      quality assurance, maintenance, and stakeholder capacity
+  exclude:
+    - institutional mandates, roles, and responsibilities of organizations
+      (covered in section 3.1)
+    - education policies, sector plans, and government programs
+      (covered in section 3.2)
+    - laws, decrees, technical codes, and regulatory standards
+      (covered in section 4.1)
+    - construction practices, building typologies, and construction technologies
+      (covered in section 4.2)
+    - individual office-holders, position titles, and personnel
+    - cost data converted, inflated, or extrapolated beyond what the source states
+
+key_definitions:
+  - term: "School infrastructure"
+    definition: >
+      School infrastructure means the physical assets and systems that support
+      education facilities, including school buildings, classrooms, school
+      sites, land, utilities, water and sanitation facilities, accessibility,
+      safety systems, equipment fixed to facilities, standard school designs,
+      construction works, rehabilitation works, repairs, maintenance, operation,
+      and the planning, financing, procurement, monitoring, supervision, and
+      oversight connected to those physical facilities.
+  - term: "Delivery model"
+    definition: >
+      A delivery model is the institutional arrangement under which school
+      construction, rehabilitation, or maintenance works are managed. Models
+      include centralized delivery (a national ministry or agency manages works),
+      decentralized delivery (a subnational government manages works), community
+      or school-committee delivery (a local body or community group manages
+      works), and public-private partnership (PPP) delivery (a private party
+      takes on some or all project risks). The delivery model is recorded only
+      when a primary source confirms it.
+  - term: "Procurement method"
+    definition: >
+      A procurement method is the procedure used to select a contractor or
+      supplier for school works. Methods include open competitive tendering,
+      restricted or pre-qualified tendering, direct contracting, force account,
+      and community procurement. The procurement method is recorded only when a
+      primary source (such as a procurement law, project document, or audit
+      report) confirms it.
+  - term: "Contract type"
+    definition: >
+      A contract type is the form of agreement between a client and a contractor
+      for school works. Types include lump sum, unit price, cost-plus, design and
+      build, and framework agreement. The contract type is recorded only when a
+      primary source confirms it.
+  - term: "Unit cost"
+    definition: >
+      A unit cost is the construction, rehabilitation, or maintenance expenditure
+      per standard unit such as per square metre (m²) or per classroom. A unit
+      cost is recorded exactly as the source states it, in the original currency
+      and price year, with no conversion or inflation adjustment applied. The
+      cost boundary (what the figure includes or excludes) is stated alongside
+      the unit cost.
+  - term: "Cost boundary"
+    definition: >
+      The cost boundary is an explicit statement of what a quoted unit cost
+      includes or excludes. Items that may be included or excluded are site
+      preparation, external utilities, furniture and equipment, design fees, and
+      supervision fees.
+  - term: "Price year"
+    definition: >
+      The price year is the calendar year in which a quoted unit cost was
+      collected or to which it applies. The price year is recorded exactly as
+      the source states it. No inflation adjustments or currency conversions are
+      applied.
+  - term: "Stakeholder capacity"
+    definition: >
+      Stakeholder capacity is the documented technical, human, and financial
+      ability of an actor (such as a ministry infrastructure unit, private
+      contractor, consulting firm, or community committee) to deliver, supervise,
+      or maintain school construction works. Capacity metrics include the number
+      of prequalified contractors by tier or region, documented skill gaps in
+      hazard-resistant design or quality assurance, and evidence of supply-chain
+      or absorption bottlenecks during large investment programs. Capacity is
+      recorded only when a primary source states it; it is not estimated or scored
+      without a source.
+  - term: "Planning phase"
+    definition: >
+      Planning is the foundational phase of the school infrastructure project
+      cycle in which needs assessment, school mapping, demographic demand
+      projections, enrollment pressure, existing deficits, facility condition,
+      utilization, site selection, hazard exposure, financial capacity,
+      prioritization criteria, resource allocation, strategies, investment plans,
+      and intervention programs are developed to guide future school building,
+      rehabilitation, maintenance, and facility investment decisions.
+  - term: "Design phase"
+    definition: >
+      Design is the phase in which physical and technical specifications for
+      school buildings and facilities are prepared. It includes engineering and
+      geotechnical studies, architectural and engineering designs, standard school
+      plans, prototype designs, building codes, national standards, safety
+      requirements, accessibility, environmental and climate resilience measures,
+      natural hazard protection, cost implications, technical review, and
+      compliance approval before construction or rehabilitation.
+  - term: "Construction phase"
+    definition: >
+      Construction is the implementation phase in which school buildings,
+      classrooms, facilities, and rehabilitation works are procured, built,
+      supervised, inspected, quality assured, accepted, and handed over. It
+      includes bidding, contractor selection, works mobilization, site
+      supervision, technical control, quality assurance, fraud and corruption
+      controls, accountability, completion certification, and transfer to the
+      project owner or facility operator.
+  - term: "Operation and maintenance phase"
+    definition: >
+      Operation and maintenance covers the day-to-day physical use, management,
+      safety, utilities, environmental controls, health and safety compliance,
+      preventive maintenance, corrective maintenance, recurrent upkeep,
+      non-structural repairs, maintenance financing, preservation of building
+      condition and functionality, protection of capital investment, and
+      reduction of long-term facility costs after completion and handover.
+
+sub_sections:
+  # RSRS 3.3.1
+  - id: procurement_and_delivery
+    order: 1
+    output_heading: false
+    sub_section_question: >
+      How are school construction and maintenance works procured and delivered
+      in the country, what are the main bottlenecks, and do special emergency
+      procurement provisions exist?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Delivery model"
+      - "Procurement method"
+      - "Contract type"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: procurement
+          source_types: [procurement_bidding, regulation, legislation]
+          weight: 3
+        - name: assessment
+          source_types: [project_donor_document, diagnostic_assessment, technical_report]
+          weight: 2
+        - name: organization
+          source_types: [institutional_organization, manual_implementation_guide]
+          weight: 1
+
+    paragraphs:
+      - id: delivery_model_and_procurement
+        order: 1
+        purpose: >
+          Explain how school works are managed and procured, including whether
+          authority is centralized, decentralized, delegated to communities, or
+          structured as a PPP, and which procurement methods and contract types are used.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - State whether delivery authority sits at the national ministry, a
+            subnational government, a school or community committee, or a PPP.
+          - Name the standard contract types and tendering methods used.
+          - Clearly distinguish between national public procurement rules and
+            donor-financed project rules where both apply.
+          - Cite an official audit, procurement law, or project evaluation for
+            every factual finding.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - How are school works procured and delivered in the country, through a central
+            ministry, subnational government, school or community committee, or PPP?
+          - Which procurement methods and contract types are used for school
+            construction and rehabilitation works?
+
+      - id: delivery_bottlenecks_and_quality
+        order: 2
+        purpose: >
+          Identify documented bottlenecks and quality problems across the school
+          construction project cycle in the country.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Name specific bottlenecks such as mandatory lowest-bid selection, payment
+            delays, limited contractor pool in remote areas, weak supervision, or
+            corruption risks, only when a source confirms them.
+          - State where in the project cycle (procurement, construction, maintenance)
+            quality problems most often originate, only when the source states that.
+          - Cite a country procurement audit, PEFA assessment, CoST disclosure, or
+            World Bank project evaluation for every finding.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the main bottlenecks in the school works project cycle in the country,
+            such as delays, cost overruns, low-bid selection, limited contractor pool,
+            weak supervision, or payment delays?
+          - Where in the project cycle do quality problems most often originate?
+
+      - id: emergency_procurement
+        order: 3
+        purpose: >
+          Explain whether the country's procurement framework includes special provisions
+          for post-disaster reconstruction or emergency school works.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - State whether expedited or emergency procurement rules exist, citing the
+            procurement law or regulatory instrument that establishes them.
+          - Note any special thresholds, approval processes, or waivers that apply
+            to post-disaster works.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - Are there special procurement provisions for post-disaster reconstruction
+            or emergency school works in the country?
+          - What expedited procedures or thresholds apply to emergency school
+            construction or rehabilitation?
+
+  # RSRS 3.3.2
+  - id: construction_costs
+    order: 2
+    output_heading: false
+    sub_section_question: >
+      What do school construction, rehabilitation, retrofit, and maintenance
+      cost per square metre or per classroom in the country, by building type and
+      by urban or rural setting?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Unit cost"
+      - "Cost boundary"
+      - "Price year"
+      - "Building typology"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: true
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: procurement
+          source_types: [procurement_bidding, regulation, legislation]
+          weight: 3
+        - name: assessment
+          source_types: [project_donor_document, diagnostic_assessment, technical_report]
+          weight: 2
+        - name: organization
+          source_types: [institutional_organization, manual_implementation_guide]
+          weight: 1
+
+    paragraphs:
+      - id: unit_costs_new_construction
+        order: 1
+        purpose: >
+          Report unit costs for new school construction in the country, by building
+          type and by urban or rural setting, with the original currency, price
+          year, and cost boundary.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Extract unit costs from government bills of quantities, public works rate
+            schedules, awarded tender notices, or World Bank project documents first.
+          - Record every figure in its original currency and price year; do not apply
+            currency conversion or inflation adjustment.
+          - State the cost boundary for every figure when the source states what
+            the figure includes.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the average unit costs (per m² or per classroom) for new school
+            construction in the country, by building type and by region?
+          - What does each unit cost figure include or exclude, and from which source
+            and price year does it come?
+
+      - id: rehabilitation_maintenance_and_location_costs
+        order: 2
+        purpose: >
+          Report unit costs for school repair, rehabilitation, structural retrofit,
+          and annual maintenance in the country, noting how costs vary between urban
+          and rural or remote areas.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Report costs for major rehabilitation, structural retrofitting, and annual
+            routine maintenance separately where the evidence supports that distinction.
+          - Note how costs vary between urban and rural or remote settings only when
+            the source makes that distinction.
+          - Record every figure in its original currency and price year; do not apply
+            currency conversion or inflation adjustment.
+          - State the cost boundary for every figure when the source states what
+            the figure includes.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - What are the typical costs for repair, rehabilitation, and structural
+            retrofit of school buildings in the country?
+          - What are the typical annual maintenance and operation costs per m²?
+          - How do construction and rehabilitation costs vary between urban and rural
+            or remote areas in the country?
+
+    tables:
+      - id: unit_cost_table
+        order: 1
+        position: after_paragraph:rehabilitation_maintenance_and_location_costs
+        include_sub_sections:
+          - construction_costs
+        title: "School Construction and Maintenance Unit Costs"
+        table_question: >
+          What are the documented unit costs for new school construction,
+          rehabilitation, structural retrofit, and annual maintenance in the country,
+          by building type and by urban or rural setting?
+        row_definition: >
+          One row is one documented unit cost figure for one intervention type,
+          one building type, and one urban or rural setting. Do not create a row
+          for an institution, a legal instrument, or an unnamed general estimate.
+          A single source that reports costs for multiple settings produces one
+          row per setting.
+        columns:
+          - id: intervention
+            label: "Intervention"
+            content: >
+              The intervention type: New construction, Rehabilitation or repair,
+              Structural retrofit, or Annual maintenance and operation.
+          - id: building_type
+            label: "Building type"
+            content: >
+              The building typology from the catalogue (T1, T2, etc.) to which
+              the cost applies, or "All" where the source does not distinguish.
+          - id: unit
+            label: "Unit"
+            content: >
+              The unit of measurement such as per m² or per classroom.
+          - id: unit_cost
+            label: "Unit cost (currency, price year)"
+            content: >
+              The unit cost figure in its original currency and price year as
+              stated in the source. Do not convert or adjust.
+          - id: urban_rural
+            label: "Urban / rural"
+            content: >
+              Whether the figure applies to urban or rural settings, as stated
+              in the source.
+          - id: source_date
+            label: "Source and date"
+            content: >
+              The document title and date of the source providing the cost figure.
+          - id: confidence
+            label: "Confidence"
+            content: >
+              The confidence level for the figure: High (from an official rate
+              schedule or awarded tender), Medium (from a project evaluation or
+              sector report), or Low (from a third-party benchmark cited only as
+              a reference).
+        require_citations: true
+        require_source_excerpt: true
+        require_source_document: true
+        missing_evidence_text: "N/A"
+        drafting_rules:
+          - Create one row per documented unit cost figure found in the usable facts.
+          - Record every figure in its original currency and price year; do not convert
+            or adjust.
+          - State the cost boundary in a footnote or parenthetical on each row where
+            the source states it.
+          - Do not estimate or interpolate a missing rate.
+          - Use private-firm publications such as Turner and Townsend or Arcadis strictly
+            as urban baseline benchmarks, not as school-specific rates; label them as such.
+          - Use source_document and source_location for inline citations.
+
+  # RSRS 3.3.3
+  - id: stakeholder_capacity
+    order: 3
+    output_heading: false
+    sub_section_question: >
+      Do the actors responsible for school design, construction, supervision,
+      and maintenance in the country have the technical, human, and financial capacity
+      to deliver quality school infrastructure?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Delivery model"
+      - "Stakeholder capacity"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: procurement
+          source_types: [procurement_bidding, regulation, legislation]
+          weight: 3
+        - name: assessment
+          source_types: [project_donor_document, diagnostic_assessment, technical_report]
+          weight: 2
+        - name: organization
+          source_types: [institutional_organization, manual_implementation_guide]
+          weight: 1
+
+    paragraphs:
+      - id: delivery_actors
+        order: 1
+        purpose: >
+          Map the key actors responsible for school design, construction,
+          supervision, and maintenance in the country, based on the institutional
+          framework from Step 2.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Identify ministry infrastructure directorates, municipal engineering offices,
+            private consulting firms, building contractors, independent supervisors, and
+            community management committees where the evidence confirms each.
+          - Start from the institutional framework established in Step 2.
+          - Distinguish documented roles from inferred roles; cite a source for every actor.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - Who designs, builds, supervises, and maintains school buildings in the country
+            (public entities, private designers, contractors, supervisors, communities)?
+          - How does each actor type relate to the institutional framework established
+            in Step 2?
+
+      - id: capacity_and_skill_gaps
+        order: 2
+        purpose: >
+          Describe the technical, human, and financial capacity of key actors and
+          identify the main skill gaps relevant to school construction quality.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Document verifiable capacity metrics such as the number of prequalified
+            contractors by tier or region, and evidence of skill gaps in hazard-resistant
+            design, site-level quality assurance, or contract management.
+          - Cite contractor licensing boards, professional council rosters, public
+            investment reviews (such as PEFA or MAPS), or donor evaluations for every metric.
+          - Do not assign capacity scores without a source that gives a basis for a judgment.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What are the technical, human, and financial capacities of key actors
+            responsible for school design, construction, and maintenance in the country?
+          - What are the main skill gaps, such as hazard-resistant design, site-level
+            quality assurance, or contract management?
+
+      - id: market_absorption_capacity
+        order: 3
+        purpose: >
+          Assess whether the local engineering and construction market in the country
+          is large and skilled enough to deliver a planned investment program.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - State whether the local sector has historically faced supply-chain
+            bottlenecks or absorption limits during large investment programs, citing
+            a source for every claim.
+          - Do not estimate market size or capacity without a source.
+        maximum_words: 170
+        requires_institution_actor: false
+        paragraph_questions:
+          - Is the local engineering and construction market in the country large and
+            skilled enough to deliver the planned school investment volume?
+          - Has the local construction sector historically faced supply-chain
+            bottlenecks or absorption limits during large investment programs?
+
+  - id: management_opportunities
+    order: 4
+    output_heading: false
+    sub_section_question: >
+      What are the main opportunities for strengthening construction management
+      for school infrastructure in the country?
+    key_definition_terms:
+      - "School infrastructure"
+      - "Delivery model"
+      - "Stakeholder capacity"
+
+    retrieval:
+      section_question: true
+      sub_section_question: true
+      paragraph_questions: true
+      key_definitions: false
+      table_questions: false
+      chunking_method: page_window_v1
+
+      evidence_tiers:
+        - name: procurement
+          source_types: [procurement_bidding, regulation, legislation]
+          weight: 3
+        - name: assessment
+          source_types: [project_donor_document, diagnostic_assessment, technical_report]
+          weight: 2
+        - name: organization
+          source_types: [institutional_organization, manual_implementation_guide]
+          weight: 1
+
+    paragraphs:
+      - id: management_strengthening_opportunities
+        order: 1
+        purpose: >
+          Identify feasible improvements to procurement, delivery, quality
+          assurance, maintenance, and stakeholder capacity, based only on the
+          gaps found in the procurement, cost, and capacity evidence.
+        paragraph_writing_instructions:
+          - Aim for about 80-100 words when the evidence allows; do not exceed the paragraph maximum.
+          - Base opportunities only on gaps already stated in the
+            procurement_and_delivery, construction_costs, and stakeholder_capacity
+            evidence; do not propose improvements that lack a supporting gap.
+          - Consider improvements such as standard designs and bills of quantities,
+            independent supervision, contractor prequalification, training programs,
+            and maintenance protocols.
+          - Name the institution that would need to act for each improvement, drawing
+            on the Step 2 institutional framework where available.
+          - Classify each improvement as short, medium, or long term with a one-line reason.
+          - Compare against references only where a retrieved source cites them.
+        maximum_words: 170
+        requires_institution_actor: true
+        paragraph_questions:
+          - What are the main gaps in procurement, delivery, quality assurance,
+            maintenance, and stakeholder capacity for school infrastructure in the country?
+          - What improvements are feasible, such as standard designs and bills of
+            quantities, independent supervision, contractor prequalification, training
+            programs, or maintenance protocols?
+
+narrative:
+  organization: sub_sections
+  relationship_to_tables: >
+    Use the unit cost table to present structured cost data with sources, price
+    years, and confidence levels. Narrative paragraphs should synthesize the
+    main patterns in procurement, delivery, and capacity rather than repeat
+    each table row. The table holds the figures; the prose explains what they mean.
+  paragraph_rules:
+    - Cite an official audit, procurement law, or project evaluation for every
+      factual finding about procurement or delivery.
+    - Distinguish national public procurement rules from donor-financed project rules.
+    - Record cost figures in the original currency and price year with no conversion.
+    - Do not estimate or score where a source is absent.
+    - Name institutions as actors rather than individual office-holders.

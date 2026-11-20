@@ -35,30 +35,60 @@ export const ASSETS = path.join(REPO_ROOT, "assets");
 export const SPECS_DIR = path.join(ASSETS, "specifications", "sections");
 export const PROMPTS_DIR = path.join(ASSETS, "prompts");
 export const LOCAL_DATA = path.join(REPO_ROOT, ".local_data");
-export const SILVER = path.join(LOCAL_DATA, "silver");
+export const GOLD_ARTIFACTS = path.join(LOCAL_DATA, "gold_artifacts");
+export const REPORTING_DIR = path.join(GOLD_ARTIFACTS, "reporting");
 export const GOLD_MD = path.join(LOCAL_DATA, "gold", "markdown");
 export const EDITOR_DIR = path.join(LOCAL_DATA, "report-editor");
 export const SQLITE_PATH = path.join(EDITOR_DIR, "editor.sqlite");
 export const EXPORT_DIR = path.join(EDITOR_DIR, "exports");
 
+const STAGE_FILES: Record<string, string> = {
+  editing: "edit.json",
+  coverage: "coverage.json",
+  citations: "citation_registry.json",
+  tables: "table.json",
+};
+
 export function sectionSpecPath(stem: string): string {
   return path.join(SPECS_DIR, `${stem}.yml`);
 }
 
+export function reportingLatestPath(): string {
+  return path.join(REPORTING_DIR, "latest.json");
+}
+
+export function readReportingRunId(): string {
+  const file = reportingLatestPath();
+  if (!fs.existsSync(file)) {
+    throw new Error(
+      `Missing reporting latest.json: ${file}. Run notebook 09, then download the reporting folder.`,
+    );
+  }
+  const raw = JSON.parse(fs.readFileSync(file, "utf8")) as { run_id?: string };
+  const runId = String(raw.run_id || "").trim();
+  if (!runId) {
+    throw new Error(`latest.json is missing run_id: ${file}`);
+  }
+  return runId;
+}
+
+export function reportingSectionDir(
+  country: string,
+  sectionFs: string,
+  runId?: string,
+): string {
+  const id = runId || readReportingRunId();
+  return path.join(REPORTING_DIR, id, country, sectionFs);
+}
+
 export function silverRunPath(country: string, sectionFs: string): string {
-  return path.join(SILVER, "runs", `${country}_${sectionFs}_run.json`);
+  return path.join(reportingSectionDir(country, sectionFs), "run.json");
 }
 
 export function silverPath(kind: string, country: string, sectionFs: string): string {
-  const names: Record<string, string> = {
-    editing: `${country}_${sectionFs}_edit.json`,
-    coverage: `${country}_${sectionFs}_coverage.json`,
-    citations: `${country}_${sectionFs}_citation_registry.json`,
-    tables: `${country}_${sectionFs}_table.json`,
-  };
-  const file = names[kind];
+  const file = STAGE_FILES[kind];
   if (!file) throw new Error(`Unknown silver kind ${kind}`);
-  return path.join(SILVER, kind, file);
+  return path.join(reportingSectionDir(country, sectionFs), file);
 }
 
 export function goldMarkdownPath(country: string, sectionFs: string): string {
